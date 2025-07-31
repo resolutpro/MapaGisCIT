@@ -155,10 +155,10 @@ class InfluenceCalculator:
             'poblacion_dentro': poblacion_dentro,
             'poblacion_fuera': poblacion_fuera,
             'porcentaje_poblacion_cubierta': round((poblacion_dentro / poblacion_total * 100) if poblacion_total > 0 else 0, 2),
-            'distancia_media_dentro': round(sum(distancias_dentro) / len(distancias_dentro), 2) if distancias_dentro else 0,
-            'distancia_media_fuera': round(sum(distancias_fuera) / len(distancias_fuera), 2) if distancias_fuera else 0,
-            'distancia_maxima_dentro': max(distancias_dentro) if distancias_dentro else 0,
-            'distancia_minima_fuera': min(distancias_fuera) if distancias_fuera else 0
+            'distancia_media_dentro': round(sum(distancias_dentro) / len(distancias_dentro), 2) if len(distancias_dentro) > 0 else 0,
+            'distancia_media_fuera': round(sum(distancias_fuera) / len(distancias_fuera), 2) if len(distancias_fuera) > 0 else 0,
+            'distancia_maxima_dentro': max(distancias_dentro) if len(distancias_dentro) > 0 else 0,
+            'distancia_minima_fuera': min(distancias_fuera) if len(distancias_fuera) > 0 else 0
         }
     
     def suggest_optimal_radius(self, municipios: List[Dict], 

@@ -7,6 +7,9 @@ CIT Mapper is a GIS web application built with Streamlit that visualizes influen
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+File handling preferences: Support for complex Excel structures with multiple CIT sites per province.
+Geocoding accuracy: Enhanced precision for Spanish locations with improved filtering.
+Mapping requirements: Multiple sites per CIT with proximity-based area calculations.
 
 ## System Architecture
 
@@ -25,26 +28,26 @@ Preferred communication style: Simple, everyday language.
 
 ### Data Processing Flow
 1. Excel file upload and validation
-2. Column mapping and data extraction
-3. Geocoding service queries with caching
-4. Influence area calculations
-5. Interactive map generation
+2. Enhanced column mapping with multiple site detection
+3. Multi-site geocoding service queries with improved accuracy
+4. Proximity-based influence area calculations to nearest site
+5. Interactive map generation with multiple site support
 
 ## Key Components
 
 ### Core Modules
 
-1. **ExcelProcessor** (`modules/excel_processor.py`)
-   - Handles Excel file parsing and validation
-   - Maps various column naming conventions
-   - Extracts municipality and CIT headquarters data
-   - Validates required data fields
+1. **ExcelProcessor** (`modules/excel_processor.py`) - UPDATED 2025-01-31
+   - Enhanced Excel file parsing with multi-site support
+   - Extended column mapping for CIT principal and secondary sites
+   - Intelligent extraction of multiple headquarters per CIT
+   - Flexible validation for complex data structures
 
-2. **GeocodingService** (`modules/geocoding_service.py`)
-   - Integrates with Nominatim (OpenStreetMap) API
-   - Handles coordinate lookup for Spanish locations
-   - Implements rate limiting to respect API constraints
-   - Normalizes location names for consistent geocoding
+2. **GeocodingService** (`modules/geocoding_service.py`) - ENHANCED 2025-01-31
+   - Advanced Nominatim integration with multi-result analysis
+   - Intelligent Spanish location filtering and ranking
+   - Enhanced result selection based on place type priority
+   - Improved location name normalization for better accuracy
 
 3. **CacheManager** (`modules/cache_manager.py`)
    - JSON-based persistent caching system
@@ -58,30 +61,33 @@ Preferred communication style: Simple, everyday language.
    - Supports configurable radius parameters
    - Provides geographic analysis utilities
 
-5. **MapBuilder** (`modules/map_builder.py`)
-   - Creates interactive Folium maps
-   - Manages map layers and feature groups
-   - Implements color coding for different elements
-   - Handles map bounds calculation and centering
+5. **MapBuilder** (`modules/map_builder.py`) - UPDATED 2025-01-31
+   - Multi-site Folium map generation
+   - Enhanced layer management for multiple CIT sites
+   - Differentiated markers for principal vs secondary sites
+   - Improved popup information with site proximity data
 
-### Data Models
+### Data Models - UPDATED 2025-01-31
 
-The application processes Excel files with the following expected structure:
+Enhanced Excel structure support:
 - **Municipality data**: name, population, travel time, influence area status
-- **CIT headquarters**: location/address information
-- **Flexible column mapping**: Supports various naming conventions
+- **CIT principal**: province/region identification
+- **Multiple CIT sites**: primary and secondary locations per CIT
+- **Proximity calculations**: distance to nearest site for each municipality
+- **Flexible column mapping**: Extended support for Spanish naming conventions
 
-## Data Flow
+## Data Flow - ENHANCED 2025-01-31
 
 1. **Input Phase**: User uploads Excel file through Streamlit interface
 2. **Processing Phase**: 
-   - Excel data extraction and validation
-   - Location geocoding with cache lookup
-   - Distance and influence area calculations
+   - Multi-site Excel data extraction and validation
+   - Enhanced geocoding with Spanish location prioritization
+   - Proximity-based influence area calculations to nearest CIT site
+   - Municipality assignment to closest available site
 3. **Visualization Phase**: 
-   - Interactive map generation with Folium
-   - Layer-based display of CIT data
-   - Real-time map updates based on configuration
+   - Multi-site interactive map generation with Folium
+   - Differentiated display for primary/secondary CIT locations
+   - Enhanced popups with proximity and site information
 
 ## External Dependencies
 
@@ -119,4 +125,33 @@ The application processes Excel files with the following expected structure:
 - **Lazy Loading**: On-demand processing of map components
 - **Memory Management**: Session state cleanup and data structure optimization
 
-The architecture prioritizes simplicity, reliability, and ease of deployment while providing comprehensive GIS functionality for analyzing CIT influence areas across Spanish municipalities.
+## Recent Changes - 2025-01-31
+
+### Major Enhancements Implemented:
+
+**✅ Multi-Site CIT Support:**
+- Excel processor now detects and handles multiple sites per CIT
+- Support for primary and secondary CIT locations
+- Enhanced column mapping for complex data structures
+
+**✅ Improved Geocoding Accuracy:**
+- Advanced result ranking system for Spanish locations
+- Multi-result analysis with place type prioritization
+- Better location name normalization and filtering
+
+**✅ Proximity-Based Area Calculations:**
+- Distance calculations to nearest CIT site
+- Flexible influence criteria (distance OR population)
+- Municipality assignment to closest available site
+
+**✅ Enhanced Map Visualization:**
+- Differentiated markers for primary vs secondary sites
+- Multiple areas of influence per CIT
+- Improved popup information with site proximity data
+
+**✅ Flexible Criteria Adjustments:**
+- Increased radius tolerance for large provinces (1.5x factor)
+- Raised population threshold to 10,000 for better coverage
+- Support for complex provincial structures like Badajoz
+
+The architecture now supports complex CIT structures while maintaining simplicity, reliability, and comprehensive GIS functionality for analyzing territorial influence across Spanish municipalities.

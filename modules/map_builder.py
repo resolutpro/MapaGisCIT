@@ -82,40 +82,87 @@ class MapBuilder:
         """
         Añade un CIT específico al mapa con todos sus elementos
         """
-        sede_coords = cit_data['coordenadas_sede']
         radio_km = cit_data['radio_influencia']
+        nombre_cit = cit_data.get('nombre_cit', cit_data.get('nombre_sede', 'CIT'))
         
-        # Marcador para la sede CIT
-        popup_sede = f"""
-        <b>🏢 {cit_data['nombre_sede']}</b><br>
-        <b>Coordenadas:</b> {sede_coords[0]:.4f}, {sede_coords[1]:.4f}<br>
-        <b>Radio influencia:</b> {radio_km} km<br>
-        <b>Municipios totales:</b> {len(cit_data['municipios'])}<br>
-        <b>Cargado:</b> {cit_data['timestamp']}
-        """
+        # Añadir marcadores para todas las sedes
+        if 'sedes' in cit_data and cit_data['sedes']:
+            for i, sede in enumerate(cit_data['sedes']):
+                sede_coords = sede['coordenadas']
+                
+                popup_sede = f"""
+                <b>🏢 {sede['nombre']}</b><br>
+                <b>CIT:</b> {nombre_cit}<br>
+                <b>Tipo:</b> {sede['tipo']}<br>
+                <b>Coordenadas:</b> {sede_coords[0]:.4f}, {sede_coords[1]:.4f}<br>
+                <b>Radio influencia:</b> {radio_km} km<br>
+                <b>Municipios totales:</b> {len(cit_data['municipios'])}<br>
+                <b>Cargado:</b> {cit_data['timestamp']}
+                """
+                
+                # Color diferente para sede principal vs secundarias
+                color = 'red' if sede['tipo'] == 'principal' else 'darkred'
+                icon = 'building' if sede['tipo'] == 'principal' else 'home'
+                
+                folium.Marker(
+                    location=sede_coords,
+                    popup=folium.Popup(popup_sede, max_width=300),
+                    tooltip=f"{sede['tipo'].title()}: {sede['nombre']}",
+                    icon=folium.Icon(
+                        color=color,
+                        icon=icon,
+                        prefix='fa'
+                    )
+                ).add_to(sede_group)
+                
+                # Círculo de área de influencia (solo para la primera sede o sede principal)
+                if i == 0 or sede['tipo'] == 'principal':
+                    folium.Circle(
+                        location=sede_coords,
+                        radius=radio_km * 1000,  # Convertir km a metros
+                        popup=f"Área de influencia: {radio_km} km - {sede['nombre']}",
+                        color=self.colors['area_influencia'],
+                        fillColor=self.colors['area_influencia'],
+                        fillOpacity=0.1,
+                        weight=2,
+                        opacity=0.8
+                    ).add_to(areas_group)
+        else:
+            # Compatibilidad con formato anterior
+            sede_coords = cit_data['coordenadas_sede']
+            
+            popup_sede = f"""
+            <b>🏢 {nombre_cit}</b><br>
+            <b>Coordenadas:</b> {sede_coords[0]:.4f}, {sede_coords[1]:.4f}<br>
+            <b>Radio influencia:</b> {radio_km} km<br>
+            <b>Municipios totales:</b> {len(cit_data['municipios'])}<br>
+            <b>Cargado:</b> {cit_data['timestamp']}
+            """
+            
+            folium.Marker(
+                location=sede_coords,
+                popup=folium.Popup(popup_sede, max_width=300),
+                tooltip=f"CIT: {nombre_cit}",
+                icon=folium.Icon(
+                    color='red',
+                    icon='building',
+                    prefix='fa'
+                )
+            ).add_to(sede_group)
+            
+            # Círculo de área de influencia
+            folium.Circle(
+                location=sede_coords,
+                radius=radio_km * 1000,  # Convertir km a metros
+                popup=f"Área de influencia: {radio_km} km",
+                color=self.colors['area_influencia'],
+                fillColor=self.colors['area_influencia'],
+                fillOpacity=0.1,
+                weight=2,
+                opacity=0.8
+            ).add_to(areas_group)
         
-        folium.Marker(
-            location=sede_coords,
-            popup=folium.Popup(popup_sede, max_width=300),
-            tooltip=f"CIT: {cit_data['nombre_sede']}",
-            icon=folium.Icon(
-                color='red',
-                icon='building',
-                prefix='fa'
-            )
-        ).add_to(sede_group)
-        
-        # Círculo de área de influencia
-        folium.Circle(
-            location=sede_coords,
-            radius=radio_km * 1000,  # Convertir km a metros
-            popup=f"Área de influencia: {radio_km} km",
-            color=self.colors['area_influencia'],
-            fillColor=self.colors['area_influencia'],
-            fillOpacity=0.1,
-            weight=2,
-            opacity=0.8
-        ).add_to(areas_group)
+
         
         # Marcadores para municipios
         municipios_dentro = 0
@@ -129,13 +176,15 @@ class MapBuilder:
             en_area = municipio.get('en_area_influencia', False)
             
             # Información del popup
+            sede_info = municipio.get('sede_mas_cercana', nombre_cit)
             popup_municipio = f"""
             <b>🏘️ {municipio['nombre']}</b><br>
             <b>Población:</b> {municipio.get('poblacion', 'N/A'):,}<br>
             <b>Distancia:</b> {municipio.get('distancia_km', 'N/A')} km<br>
             <b>Tiempo viaje:</b> {municipio.get('tiempo_viaje', 'N/A')} min<br>
             <b>En área influencia:</b> {'✅ Sí' if en_area else '❌ No'}<br>
-            <b>CIT:</b> {cit_data['nombre_sede']}
+            <b>CIT:</b> {nombre_cit}<br>
+            <b>Sede más cercana:</b> {sede_info}
             """
             
             if en_area:
@@ -165,7 +214,7 @@ class MapBuilder:
         Calcula los bounds del mapa para centrar la vista
         """
         if not cit_data_list:
-            return None
+            return []
         
         all_coords = []
         
@@ -179,7 +228,7 @@ class MapBuilder:
                     all_coords.append(municipio['coordenadas'])
         
         if not all_coords:
-            return None
+            return []
         
         # Calcular bounds
         lats = [coord[0] for coord in all_coords]
@@ -206,7 +255,7 @@ class MapBuilder:
         <i style="color:#f39c12;">●</i> Municipios fuera área<br>
         </div>
         '''
-        mapa.get_root().html.add_child(folium.Element(legend_html))
+        mapa.get_root().add_child(folium.Element(legend_html))
     
     def export_to_html(self, mapa: folium.Map, filename: str) -> str:
         """

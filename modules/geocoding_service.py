@@ -40,9 +40,10 @@ class GeocodingService:
             params = {
                 'q': normalized_name,
                 'format': 'json',
-                'limit': 1,
+                'limit': 3,  # Obtener más resultados para mejor selección
                 'countrycodes': 'ES',  # Limitar búsqueda a España
-                'addressdetails': 1
+                'addressdetails': 1,
+                'extratags': 1
             }
             
             # Realizar solicitud
@@ -57,19 +58,22 @@ class GeocodingService:
                 data = response.json()
                 
                 if data and len(data) > 0:
-                    result = data[0]
-                    lat = float(result['lat'])
-                    lon = float(result['lon'])
+                    # Seleccionar el mejor resultado basado en tipo de lugar
+                    best_result = self._select_best_result(data, location_name)
                     
-                    coords = (lat, lon)
-                    
-                    # Guardar en caché
-                    self.cache_manager.save_coordinates(normalized_name, coords)
-                    
-                    # Esperar antes de la siguiente solicitud
-                    time.sleep(self.delay_between_requests)
-                    
-                    return coords
+                    if best_result:
+                        lat = float(best_result['lat'])
+                        lon = float(best_result['lon'])
+                        
+                        coords = (lat, lon)
+                        
+                        # Guardar en caché
+                        self.cache_manager.save_coordinates(normalized_name, coords)
+                        
+                        # Esperar antes de la siguiente solicitud
+                        time.sleep(self.delay_between_requests)
+                        
+                        return coords
                 else:
                     st.warning(f"⚠️ No se encontraron resultados para: {location_name}")
                     
@@ -110,11 +114,86 @@ class GeocodingService:
         """
         normalized = location_name.strip()
         
+        # Limpiar caracteres problemáticos
+        normalized = normalized.replace('(', '').replace(')', '').replace('[', '').replace(']', '')
+        
+        # Si ya tiene información de provincia o país, mantenerla
+        if any(keyword in normalized.lower() for keyword in ['españa', 'spain', 'provincia', 'comunidad']):
+            return normalized
+        
         # Si no tiene país especificado, añadir España
         if 'españa' not in normalized.lower() and 'spain' not in normalized.lower():
             normalized += ', España'
         
         return normalized
+    
+    def _select_best_result(self, results: List[dict], original_name: str) -> Optional[dict]:
+        """
+        Selecciona el mejor resultado de geocodificación basado en el tipo de lugar
+        """
+        if not results:
+            return None
+        
+        # Prioridades por tipo de lugar (mayor número = mayor prioridad)
+        type_priorities = {
+            'municipality': 100,
+            'city': 95,
+            'town': 90,
+            'village': 85,
+            'administrative': 80,
+            'hamlet': 75,
+            'suburb': 70,
+            'neighbourhood': 65,
+            'residential': 60,
+            'building': 50,
+            'house': 45,
+            'address': 40
+        }
+        
+        # Asignar puntuación a cada resultado
+        scored_results = []
+        for result in results:
+            score = 0
+            place_type = result.get('type', '').lower()
+            osm_type = result.get('osm_type', '').lower()
+            place_class = result.get('class', '').lower()
+            
+            # Puntuación por tipo
+            for type_key, priority in type_priorities.items():
+                if type_key in place_type or type_key in place_class:
+                    score += priority
+                    break
+            
+            # Bonificación si es de tipo relation (generalmente más preciso para municipios)
+            if osm_type == 'relation':
+                score += 20
+            
+            # Bonificación si contiene información de dirección detallada
+            if 'address' in result and result['address']:
+                address = result['address']
+                if any(key in address for key in ['municipality', 'city', 'town', 'village']):
+                    score += 15
+            
+            # Penalización por resultados muy genéricos
+            display_name = result.get('display_name', '').lower()
+            if 'españa' in display_name or 'spain' in display_name:
+                # Es bueno que esté en España, pero no debe ser solo España
+                name_parts = display_name.split(',')
+                if len(name_parts) > 2:  # Tiene información específica además del país
+                    score += 10
+                else:
+                    score -= 20  # Demasiado genérico
+            
+            scored_results.append((score, result))
+        
+        # Ordenar por puntuación descendente y devolver el mejor
+        scored_results.sort(key=lambda x: x[0], reverse=True)
+        
+        if scored_results and scored_results[0][0] > 0:
+            return scored_results[0][1]
+        
+        # Si ningún resultado tiene puntuación positiva, devolver el primero
+        return results[0]
     
     def get_cache_stats(self) -> dict:
         """

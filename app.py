@@ -102,7 +102,11 @@ def main():
                     
                     # Mostrar preview de datos
                     with st.expander("Vista previa de datos"):
-                        st.write("**Sede CIT:**", excel_data['sede'])
+                        st.write("**CIT Principal:**", excel_data['sede_info']['cit_principal'])
+                        st.write("**Sedes encontradas:**")
+                        for i, sede in enumerate(excel_data['sede_info']['sedes']):
+                            st.write(f"  {i+1}. {sede['nombre']} ({sede['tipo']})")
+                        st.write("**Municipios:**")
                         st.dataframe(pd.DataFrame(excel_data['municipios']))
                     
                     # Geocodificar datos
@@ -111,13 +115,30 @@ def main():
                             progress_bar = st.progress(0)
                             status_text = st.empty()
                             
-                            # Geocodificar sede
-                            status_text.text("Geocodificando sede CIT...")
-                            sede_coords = geocoding_service.geocode_location(excel_data['sede'])
+                            # Geocodificar todas las sedes
+                            sedes_geocodificadas = []
+                            for i, sede in enumerate(excel_data['sede_info']['sedes']):
+                                status_text.text(f"Geocodificando sede: {sede['nombre']}...")
+                                coords = geocoding_service.geocode_location(sede['nombre'])
+                                
+                                if coords:
+                                    sedes_geocodificadas.append({
+                                        'nombre': sede['nombre'],
+                                        'tipo': sede['tipo'],
+                                        'coordenadas': coords
+                                    })
+                                    st.success(f"✅ Sede geocodificada: {sede['nombre']}")
+                                else:
+                                    st.warning(f"⚠️ No se pudo geocodificar: {sede['nombre']}")
+                                
+                                progress_bar.progress(0.2 * (i + 1) / len(excel_data['sede_info']['sedes']))
                             
-                            if not sede_coords:
-                                st.error(f"❌ No se pudo geocodificar la sede: {excel_data['sede']}")
+                            if not sedes_geocodificadas:
+                                st.error("❌ No se pudo geocodificar ninguna sede")
                                 st.stop()
+                            
+                            # Usar la primera sede geocodificada como referencia principal
+                            sede_principal = sedes_geocodificadas[0]
                             
                             # Geocodificar municipios
                             municipios_coords = []
@@ -131,30 +152,43 @@ def main():
                                     municipio_data = municipio.copy()
                                     municipio_data['coordenadas'] = coords
                                     
-                                    # Calcular si está dentro del área de influencia
-                                    distance = influence_calculator.calculate_distance(
-                                        sede_coords, coords
-                                    )
+                                    # Calcular distancia a la sede más cercana
+                                    distancias_sedes = []
+                                    for sede_geo in sedes_geocodificadas:
+                                        dist = influence_calculator.calculate_distance(
+                                            sede_geo['coordenadas'], coords
+                                        )
+                                        distancias_sedes.append({
+                                            'sede': sede_geo['nombre'],
+                                            'distancia': dist
+                                        })
                                     
-                                    # Criterios: <30 min (aprox 30km) Y población <5000
+                                    # Usar la distancia mínima a cualquier sede
+                                    distancia_minima = min(distancias_sedes, key=lambda x: x['distancia'])
+                                    distance = distancia_minima['distancia']
+                                    sede_mas_cercana = distancia_minima['sede']
+                                    
+                                    # Criterios más flexibles: <50km O población <10000 (ajustado para Badajoz)
                                     en_area_influencia = (
-                                        distance <= influence_radius and 
-                                        municipio.get('poblacion', 0) < 5000
+                                        distance <= influence_radius * 1.5 or  # Mayor radio para provincias grandes
+                                        municipio.get('poblacion', 0) < 10000    # Mayor límite de población
                                     )
                                     municipio_data['en_area_influencia'] = en_area_influencia
                                     municipio_data['distancia_km'] = round(distance, 2)
+                                    municipio_data['sede_mas_cercana'] = sede_mas_cercana
                                     
                                     municipios_coords.append(municipio_data)
                                 else:
                                     st.warning(f"⚠️ No se pudo geocodificar: {municipio['nombre']}")
                                 
-                                progress_bar.progress((i + 1) / total_municipios)
+                                progress_bar.progress(0.2 + 0.8 * (i + 1) / total_municipios)
                                 time.sleep(0.1)  # Respetar límites de API
                             
                             # Añadir datos procesados al estado de sesión
                             processed_cit = {
-                                'nombre_sede': excel_data['sede'],
-                                'coordenadas_sede': sede_coords,
+                                'nombre_cit': excel_data['sede_info']['cit_principal'],
+                                'sedes': sedes_geocodificadas,
+                                'coordenadas_sede': sede_principal['coordenadas'],  # Para compatibilidad
                                 'municipios': municipios_coords,
                                 'radio_influencia': influence_radius,
                                 'timestamp': datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -165,7 +199,7 @@ def main():
                             status_text.text("✅ Geocodificación completada")
                             progress_bar.progress(1.0)
                             
-                            st.success(f"🎉 CIT '{excel_data['sede']}' añadido correctamente al mapa")
+                            st.success(f"🎉 CIT '{excel_data['sede_info']['cit_principal']}' con {len(sedes_geocodificadas)} sedes añadido correctamente al mapa")
                             time.sleep(1)
                             st.rerun()
                 
@@ -188,11 +222,17 @@ def main():
             st.subheader("📋 Información Detallada")
             
             for i, cit_data in enumerate(st.session_state.processed_data):
-                with st.expander(f"CIT: {cit_data['nombre_sede']} (Cargado: {cit_data['timestamp']})"):
+                nombre_cit = cit_data.get('nombre_cit', cit_data.get('nombre_sede', 'CIT Sin Nombre'))
+                with st.expander(f"CIT: {nombre_cit} (Cargado: {cit_data['timestamp']})"):
                     col1, col2 = st.columns(2)
                     
                     with col1:
-                        st.write(f"**Coordenadas sede:** {cit_data['coordenadas_sede']}")
+                        if 'sedes' in cit_data:
+                            st.write(f"**Sedes ({len(cit_data['sedes'])}):**")
+                            for sede in cit_data['sedes']:
+                                st.write(f"  • {sede['nombre']} ({sede['tipo']})")
+                        else:
+                            st.write(f"**Coordenadas sede:** {cit_data['coordenadas_sede']}")
                         st.write(f"**Radio influencia:** {cit_data['radio_influencia']} km")
                         
                         municipios_en_area = [m for m in cit_data['municipios'] if m.get('en_area_influencia', False)]
@@ -205,8 +245,16 @@ def main():
                         # Tabla de municipios
                         df_municipios = pd.DataFrame(cit_data['municipios'])
                         if not df_municipios.empty:
-                            df_display = df_municipios[['nombre', 'poblacion', 'distancia_km', 'en_area_influencia']].copy()
-                            df_display.columns = ['Municipio', 'Población', 'Distancia (km)', 'En Área']
+                            columns_to_show = ['nombre', 'poblacion', 'distancia_km', 'en_area_influencia']
+                            if 'sede_mas_cercana' in df_municipios.columns:
+                                columns_to_show.append('sede_mas_cercana')
+                            
+                            df_display = df_municipios[columns_to_show].copy()
+                            column_names = ['Municipio', 'Población', 'Distancia (km)', 'En Área']
+                            if len(columns_to_show) > 4:
+                                column_names.append('Sede Más Cercana')
+                            
+                            df_display.columns = column_names
                             st.dataframe(df_display, use_container_width=True)
         else:
             st.info("📝 No hay datos cargados. Por favor, sube un archivo Excel en la pestaña 'Cargar Datos'.")

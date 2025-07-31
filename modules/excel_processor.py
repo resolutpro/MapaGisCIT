@@ -10,11 +10,13 @@ class ExcelProcessor:
     def __init__(self):
         # Posibles nombres de columnas que pueden aparecer en el Excel
         self.column_mappings = {
-            'municipio': ['municipio', 'nombre', 'nombre_municipio', 'municipality', 'ciudad'],
-            'poblacion': ['poblacion', 'población', 'habitantes', 'population', 'pop'],
-            'tiempo': ['tiempo', 'tiempo_viaje', 'minutos', 'travel_time', 'time'],
-            'area_influencia': ['area_influencia', 'área_influencia', 'en_area', 'influence_area', 'dentro_area'],
-            'sede': ['sede', 'direccion_sede', 'dirección_sede', 'ubicacion_sede', 'cit_location']
+            'municipio': ['municipio', 'nombre', 'nombre_municipio', 'municipality', 'ciudad', 'localidad'],
+            'poblacion': ['poblacion', 'población', 'habitantes', 'population', 'pop', 'nº habitantes'],
+            'tiempo': ['tiempo', 'tiempo_viaje', 'minutos', 'travel_time', 'time', 'min'],
+            'area_influencia': ['area_influencia', 'área_influencia', 'en_area', 'influence_area', 'dentro_area', 'incluido'],
+            'sede': ['sede', 'direccion_sede', 'dirección_sede', 'ubicacion_sede', 'cit_location', 'centro', 'oficina'],
+            'cit_principal': ['cit', 'cit_principal', 'provincia', 'region', 'centro_principal'],
+            'sede_secundaria': ['sede_secundaria', 'otras_sedes', 'sedes_adicionales', 'sucursal']
         }
     
     def process_file(self, uploaded_file) -> Optional[Dict]:
@@ -48,7 +50,7 @@ class ExcelProcessor:
             municipios_info = self._extract_municipios_info(df, column_map)
             
             return {
-                'sede': sede_info,
+                'sede_info': sede_info,
                 'municipios': municipios_info
             }
             
@@ -65,7 +67,9 @@ class ExcelProcessor:
             'poblacion': None,
             'tiempo': None,
             'area_influencia': None,
-            'sede': None
+            'sede': None,
+            'cit_principal': None,
+            'sede_secundaria': None
         }
         
         for field, possible_names in self.column_mappings.items():
@@ -91,18 +95,61 @@ class ExcelProcessor:
         
         return True
     
-    def _extract_sede_info(self, df: pd.DataFrame, column_map: Dict[str, Optional[str]]) -> str:
+    def _extract_sede_info(self, df: pd.DataFrame, column_map: Dict[str, Optional[str]]) -> Dict:
         """
-        Extrae información de la sede CIT
+        Extrae información de la sede CIT incluyendo CIT principal y sedes secundarias
         """
-        if column_map['sede'] is not None:
-            # Si hay columna específica de sede, tomar el primer valor no nulo
-            sede_values = df[column_map['sede']].dropna().unique()
-            if len(sede_values) > 0:
-                return str(sede_values[0])
+        resultado = {
+            'cit_principal': None,
+            'sedes': []
+        }
         
-        # Si no hay información específica de sede, usar el nombre del archivo o pedir al usuario
-        return "Sede CIT - Sin especificar"
+        # Extraer CIT principal (nombre de la provincia/región)
+        if column_map['cit_principal'] is not None:
+            cit_values = df[column_map['cit_principal']].dropna().unique()
+            if len(cit_values) > 0:
+                resultado['cit_principal'] = str(cit_values[0]).strip()
+        
+        # Extraer sede principal
+        if column_map['sede'] is not None:
+            sede_values = df[column_map['sede']].dropna().unique()
+            for sede in sede_values:
+                if pd.notna(sede) and str(sede).strip():
+                    resultado['sedes'].append({
+                        'nombre': str(sede).strip(),
+                        'tipo': 'principal'
+                    })
+        
+        # Extraer sedes secundarias
+        if column_map['sede_secundaria'] is not None:
+            sede_sec_values = df[column_map['sede_secundaria']].dropna().unique()
+            for sede in sede_sec_values:
+                if pd.notna(sede) and str(sede).strip():
+                    resultado['sedes'].append({
+                        'nombre': str(sede).strip(),
+                        'tipo': 'secundaria'
+                    })
+        
+        # Si no hay CIT principal identificado, usar el primero disponible o el nombre del archivo
+        if not resultado['cit_principal']:
+            if resultado['sedes']:
+                # Intentar extraer provincia del nombre de la sede
+                primera_sede = resultado['sedes'][0]['nombre']
+                if ',' in primera_sede:
+                    resultado['cit_principal'] = primera_sede.split(',')[-1].strip()
+                else:
+                    resultado['cit_principal'] = primera_sede
+            else:
+                resultado['cit_principal'] = "CIT - Sin especificar"
+        
+        # Si no hay sedes, crear una por defecto
+        if not resultado['sedes']:
+            resultado['sedes'] = [{
+                'nombre': f"{resultado['cit_principal']}, España",
+                'tipo': 'principal'
+            }]
+        
+        return resultado
     
     def _extract_municipios_info(self, df: pd.DataFrame, column_map: Dict[str, Optional[str]]) -> List[Dict]:
         """
