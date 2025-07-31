@@ -1,0 +1,121 @@
+Cada CIT tiene una sede física que presta servicios a municipios de su entorno, definidos como su “área de influencia”. El criterio principal para definir dicha área es:
+
+Municipios que se encuentran a menos de 30 minutos en coche desde la sede del CIT.
+
+Municipios con una población inferior a 5.000 habitantes.
+
+El objetivo es construir una aplicación web GIS, ejecutable en Replit, que permita visualizar de forma clara y precisa estas áreas de influencia sobre un mapa, de forma dinámica, a medida que se vayan subiendo ficheros Excel con información territorial.
+
+2. 🗺️ Objetivo de la app
+Crear una aplicación que permita:
+
+Subir archivos Excel con datos de municipios asociados a una sede de CIT.
+
+Obtener automáticamente las coordenadas (latitud y longitud) de esos municipios y de la sede.
+
+Representar gráficamente sobre un mapa de España:
+
+Un icono sobre la sede del CIT.
+
+Una zona sombreada que represente el área de influencia (estimada inicialmente como un círculo de 30 km, o calculada por carretera en una versión más avanzada).
+
+Marcadores sobre los municipios, con colores distintos según estén o no dentro del área de influencia.
+
+Superponer múltiples áreas de influencia a medida que se suben más ficheros.
+
+Exportar o visualizar el mapa interactivo generado en un archivo HTML o en la propia app.
+
+3. 🧩 Funcionalidades principales
+a. Subida de Excel
+El usuario debe poder subir un fichero Excel que contenga:
+
+Nombre del municipio.
+
+Población.
+
+Tiempo estimado de viaje hasta la sede del CIT.
+
+Indicador de si está dentro del área de influencia (<30 minutos).
+
+Dirección o nombre de la sede.
+
+b. Geolocalización automática
+La app debe consultar un servicio gratuito de geocodificación como Nominatim (OpenStreetMap) para transformar las direcciones o nombres de los municipios y sedes en coordenadas geográficas (latitud y longitud). Para mejorar el rendimiento, estas coordenadas pueden guardarse en caché local, de modo que no se repitan llamadas a la API si ya se han resuelto anteriormente.
+
+c. Representación cartográfica
+El sistema debe generar un mapa interactivo con:
+
+Un marcador especial para la sede del CIT.
+
+Una zona de influencia, que puede representarse inicialmente con:
+
+Un círculo de radio fijo (30 km) alrededor de la sede.
+
+Y en una versión más avanzada, con una isocrona real de 30 minutos por carretera obtenida con una API como OpenRouteService.
+
+Marcadores sobre los municipios, de dos colores:
+
+Uno para los que están dentro del área de influencia.
+
+Otro para los que no.
+
+d. Visualización acumulativa
+Cada vez que se sube un nuevo Excel, la aplicación añade la nueva información al mismo mapa, permitiendo comparar y analizar varias áreas de influencia de diferentes CIT en simultáneo.
+
+e. Exportación
+El usuario podrá exportar el mapa generado a un archivo HTML, o verlo directamente dentro de la interfaz de la app (por ejemplo, usando Streamlit).
+
+4. 🏗️ Arquitectura técnica de la aplicación
+a. Carga de datos
+La app debe procesar archivos Excel subidos por el usuario, extrayendo columnas clave como nombre del municipio, tiempo estimado, si está dentro del área de influencia, y dirección de la sede.
+
+b. Geocodificación
+La app debe conectar con una API de geolocalización (Nominatim) para obtener las coordenadas de las ubicaciones mencionadas en los Excel.
+
+c. Cálculo de área de influencia
+El área de influencia puede calcularse de dos formas:
+
+Inicialmente: mediante un buffer circular de 30 km alrededor de la sede.
+
+Posteriormente (opcional): mediante una zona de 30 minutos reales por carretera, calculada con una API como OpenRouteService, que respete las rutas viarias.
+
+d. Generación del mapa
+La representación del mapa se puede realizar con Folium, una biblioteca de Python que permite construir mapas interactivos estilo Leaflet directamente desde código Python. Este mapa debe incluir:
+
+Iconos para las sedes.
+
+Sombras para las áreas de influencia.
+
+Marcadores para los municipios.
+
+e. Exportación y visualización
+El mapa podrá:
+
+Guardarse en formato HTML para compartir o descargar.
+
+Mostrarse en la app mediante herramientas como Streamlit (opción recomendada si se quiere una interfaz rápida y sin montar backend).
+
+5. 🔗 APIs necesarias
+Uso	API recomendada	Gratuita
+Geocodificación (nombre → coordenadas)	Nominatim (OpenStreetMap)	✅ Sí
+Cálculo de isocronas de 30 min por carretera	OpenRouteService	✅ Sí (requiere clave gratuita)
+
+6. 📁 Estructura del proyecto sugerida
+bash
+Copiar
+Editar
+/cit-mapper/
+├── app.py                 # Interfaz principal (por ejemplo, en Streamlit)
+├── geocoding.py           # Funciones para obtener coordenadas
+├── isochrones.py          # Generación de áreas de influencia por tiempo
+├── map_builder.py         # Construcción del mapa con Folium
+├── uploads/               # Excel subidos por el usuario
+├── cache/                 # Almacenamiento local de coordenadas ya resueltas
+├── static/                # Mapas exportados
+├── templates/             # HTML base si se usa Flask
+└── requirements.txt       # Lista de dependencias
+7. ✅ Conclusión
+Con esta guía, se puede construir una aplicación GIS funcional y precisa en Python que automatiza la visualización de las áreas de influencia de los CIT. El uso de bibliotecas especializadas y APIs gratuitas permite representar tanto círculos aproximados como áreas reales de 30 minutos de desplazamiento.
+
+Esta solución es robusta, escalable, y pensada para crecer conforme se vayan añadiendo nuevas provincias o territorios.
+
