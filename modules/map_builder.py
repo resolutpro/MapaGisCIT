@@ -1,0 +1,224 @@
+import folium
+from folium import plugins
+import numpy as np
+from typing import List, Dict, Tuple
+import streamlit as st
+
+class MapBuilder:
+    """
+    Constructor de mapas interactivos usando Folium
+    """
+    
+    def __init__(self):
+        # Coordenadas del centro de España
+        self.spain_center = [40.4168, -3.7038]
+        self.default_zoom = 6
+        
+        # Colores para diferentes elementos
+        self.colors = {
+            'sede_cit': '#e74c3c',  # Rojo para sedes CIT
+            'municipio_dentro': '#27ae60',  # Verde para municipios en área
+            'municipio_fuera': '#f39c12',  # Naranja para municipios fuera
+            'area_influencia': '#3498db'  # Azul para área de influencia
+        }
+    
+    def create_map(self, cit_data_list: List[Dict]) -> folium.Map:
+        """
+        Crea un mapa con todas las áreas de influencia de los CIT
+        
+        Args:
+            cit_data_list: Lista de datos de CIT procesados
+            
+        Returns:
+            Mapa de Folium con todas las capas
+        """
+        # Calcular bounds para centrar el mapa
+        bounds = self._calculate_bounds(cit_data_list)
+        
+        # Crear mapa base
+        mapa = folium.Map(
+            location=self.spain_center,
+            zoom_start=self.default_zoom,
+            tiles='OpenStreetMap'
+        )
+        
+        # Añadir controles de capas
+        sede_group = folium.FeatureGroup(name="Sedes CIT")
+        areas_group = folium.FeatureGroup(name="Áreas de Influencia")
+        municipios_dentro_group = folium.FeatureGroup(name="Municipios en Área")
+        municipios_fuera_group = folium.FeatureGroup(name="Municipios fuera de Área")
+        
+        # Procesar cada CIT
+        for i, cit_data in enumerate(cit_data_list):
+            self._add_cit_to_map(
+                mapa, cit_data, i,
+                sede_group, areas_group,
+                municipios_dentro_group, municipios_fuera_group
+            )
+        
+        # Añadir grupos al mapa
+        sede_group.add_to(mapa)
+        areas_group.add_to(mapa)
+        municipios_dentro_group.add_to(mapa)
+        municipios_fuera_group.add_to(mapa)
+        
+        # Añadir control de capas
+        folium.LayerControl().add_to(mapa)
+        
+        # Ajustar vista si hay datos
+        if bounds:
+            mapa.fit_bounds(bounds, padding=(20, 20))
+        
+        # Añadir leyenda
+        self._add_legend(mapa)
+        
+        return mapa
+    
+    def _add_cit_to_map(self, mapa: folium.Map, cit_data: Dict, index: int,
+                       sede_group: folium.FeatureGroup,
+                       areas_group: folium.FeatureGroup,
+                       municipios_dentro_group: folium.FeatureGroup,
+                       municipios_fuera_group: folium.FeatureGroup):
+        """
+        Añade un CIT específico al mapa con todos sus elementos
+        """
+        sede_coords = cit_data['coordenadas_sede']
+        radio_km = cit_data['radio_influencia']
+        
+        # Marcador para la sede CIT
+        popup_sede = f"""
+        <b>🏢 {cit_data['nombre_sede']}</b><br>
+        <b>Coordenadas:</b> {sede_coords[0]:.4f}, {sede_coords[1]:.4f}<br>
+        <b>Radio influencia:</b> {radio_km} km<br>
+        <b>Municipios totales:</b> {len(cit_data['municipios'])}<br>
+        <b>Cargado:</b> {cit_data['timestamp']}
+        """
+        
+        folium.Marker(
+            location=sede_coords,
+            popup=folium.Popup(popup_sede, max_width=300),
+            tooltip=f"CIT: {cit_data['nombre_sede']}",
+            icon=folium.Icon(
+                color='red',
+                icon='building',
+                prefix='fa'
+            )
+        ).add_to(sede_group)
+        
+        # Círculo de área de influencia
+        folium.Circle(
+            location=sede_coords,
+            radius=radio_km * 1000,  # Convertir km a metros
+            popup=f"Área de influencia: {radio_km} km",
+            color=self.colors['area_influencia'],
+            fillColor=self.colors['area_influencia'],
+            fillOpacity=0.1,
+            weight=2,
+            opacity=0.8
+        ).add_to(areas_group)
+        
+        # Marcadores para municipios
+        municipios_dentro = 0
+        municipios_fuera = 0
+        
+        for municipio in cit_data['municipios']:
+            if 'coordenadas' not in municipio:
+                continue
+                
+            coords = municipio['coordenadas']
+            en_area = municipio.get('en_area_influencia', False)
+            
+            # Información del popup
+            popup_municipio = f"""
+            <b>🏘️ {municipio['nombre']}</b><br>
+            <b>Población:</b> {municipio.get('poblacion', 'N/A'):,}<br>
+            <b>Distancia:</b> {municipio.get('distancia_km', 'N/A')} km<br>
+            <b>Tiempo viaje:</b> {municipio.get('tiempo_viaje', 'N/A')} min<br>
+            <b>En área influencia:</b> {'✅ Sí' if en_area else '❌ No'}<br>
+            <b>CIT:</b> {cit_data['nombre_sede']}
+            """
+            
+            if en_area:
+                color = 'green'
+                icon = 'check'
+                group = municipios_dentro_group
+                municipios_dentro += 1
+            else:
+                color = 'orange'
+                icon = 'times'
+                group = municipios_fuera_group
+                municipios_fuera += 1
+            
+            folium.Marker(
+                location=coords,
+                popup=folium.Popup(popup_municipio, max_width=300),
+                tooltip=municipio['nombre'],
+                icon=folium.Icon(
+                    color=color,
+                    icon=icon,
+                    prefix='fa'
+                )
+            ).add_to(group)
+    
+    def _calculate_bounds(self, cit_data_list: List[Dict]) -> List[List[float]]:
+        """
+        Calcula los bounds del mapa para centrar la vista
+        """
+        if not cit_data_list:
+            return None
+        
+        all_coords = []
+        
+        for cit_data in cit_data_list:
+            # Añadir coordenadas de sede
+            all_coords.append(cit_data['coordenadas_sede'])
+            
+            # Añadir coordenadas de municipios
+            for municipio in cit_data['municipios']:
+                if 'coordenadas' in municipio:
+                    all_coords.append(municipio['coordenadas'])
+        
+        if not all_coords:
+            return None
+        
+        # Calcular bounds
+        lats = [coord[0] for coord in all_coords]
+        lons = [coord[1] for coord in all_coords]
+        
+        return [
+            [min(lats), min(lons)],
+            [max(lats), max(lons)]
+        ]
+    
+    def _add_legend(self, mapa: folium.Map):
+        """
+        Añade una leyenda al mapa
+        """
+        legend_html = '''
+        <div style="position: fixed; 
+                    bottom: 50px; left: 50px; width: 180px; height: 140px; 
+                    background-color: white; border:2px solid grey; z-index:9999; 
+                    font-size:14px; padding: 10px">
+        <h4>Leyenda</h4>
+        <i style="color:#e74c3c;">●</i> Sedes CIT<br>
+        <i style="color:#3498db;">●</i> Área de influencia<br>
+        <i style="color:#27ae60;">●</i> Municipios en área<br>
+        <i style="color:#f39c12;">●</i> Municipios fuera área<br>
+        </div>
+        '''
+        mapa.get_root().html.add_child(folium.Element(legend_html))
+    
+    def export_to_html(self, mapa: folium.Map, filename: str) -> str:
+        """
+        Exporta el mapa a un archivo HTML
+        
+        Args:
+            mapa: Mapa de Folium a exportar
+            filename: Nombre del archivo de destino
+            
+        Returns:
+            Ruta del archivo generado
+        """
+        full_path = f"exports/{filename}"
+        mapa.save(full_path)
+        return full_path

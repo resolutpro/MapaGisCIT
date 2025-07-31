@@ -1,0 +1,264 @@
+import streamlit as st
+import pandas as pd
+import folium
+from streamlit_folium import st_folium
+import os
+import json
+import time
+from datetime import datetime
+
+# Importar módulos locales
+from modules.excel_processor import ExcelProcessor
+from modules.geocoding_service import GeocodingService
+from modules.map_builder import MapBuilder
+from modules.influence_calculator import InfluenceCalculator
+from modules.cache_manager import CacheManager
+
+# Configuración de la página
+st.set_page_config(
+    page_title="CIT Mapper - Áreas de Influencia",
+    page_icon="🗺️",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+
+def main():
+    st.title("🗺️ CIT Mapper - Visualización de Áreas de Influencia")
+    st.markdown("**Aplicación GIS para análisis territorial de Centros de Innovación Tecnológica**")
+    
+    # Inicializar servicios
+    cache_manager = CacheManager()
+    geocoding_service = GeocodingService(cache_manager)
+    excel_processor = ExcelProcessor()
+    influence_calculator = InfluenceCalculator()
+    map_builder = MapBuilder()
+    
+    # Inicializar estado de sesión
+    if 'processed_data' not in st.session_state:
+        st.session_state.processed_data = []
+    if 'current_map' not in st.session_state:
+        st.session_state.current_map = None
+    
+    # Sidebar para configuración
+    with st.sidebar:
+        st.header("⚙️ Configuración")
+        
+        # Radio de influencia
+        influence_radius = st.slider(
+            "Radio de área de influencia (km)",
+            min_value=10,
+            max_value=50,
+            value=30,
+            step=5,
+            help="Radio en kilómetros para el área de influencia de cada CIT"
+        )
+        
+        st.divider()
+        
+        # Botón para limpiar datos
+        if st.button("🗑️ Limpiar todos los datos", type="secondary"):
+            st.session_state.processed_data = []
+            st.session_state.current_map = None
+            st.success("Datos limpiados correctamente")
+            st.rerun()
+        
+        # Mostrar estadísticas
+        if st.session_state.processed_data:
+            st.header("📊 Estadísticas")
+            total_cit = len(st.session_state.processed_data)
+            total_municipios = sum(len(data['municipios']) for data in st.session_state.processed_data)
+            
+            st.metric("CIT cargados", total_cit)
+            st.metric("Total municipios", total_municipios)
+    
+    # Interfaz principal
+    tab1, tab2, tab3 = st.tabs(["📁 Cargar Datos", "🗺️ Visualización", "📥 Exportar"])
+    
+    with tab1:
+        st.header("Cargar archivo Excel")
+        st.markdown("""
+        **Estructura requerida del archivo Excel:**
+        - Nombre del municipio
+        - Población
+        - Tiempo estimado de viaje (minutos)
+        - Indicador si está en área de influencia
+        - Dirección de la sede CIT
+        """)
+        
+        uploaded_file = st.file_uploader(
+            "Selecciona un archivo Excel",
+            type=['xlsx', 'xls'],
+            help="El archivo debe contener información de municipios y sede CIT"
+        )
+        
+        if uploaded_file is not None:
+            try:
+                # Procesar archivo Excel
+                with st.spinner("Procesando archivo Excel..."):
+                    excel_data = excel_processor.process_file(uploaded_file)
+                
+                if excel_data:
+                    st.success(f"✅ Archivo procesado correctamente. {len(excel_data['municipios'])} municipios encontrados.")
+                    
+                    # Mostrar preview de datos
+                    with st.expander("Vista previa de datos"):
+                        st.write("**Sede CIT:**", excel_data['sede'])
+                        st.dataframe(pd.DataFrame(excel_data['municipios']))
+                    
+                    # Geocodificar datos
+                    if st.button("🌍 Geocodificar y añadir al mapa", type="primary"):
+                        with st.spinner("Geocodificando ubicaciones..."):
+                            progress_bar = st.progress(0)
+                            status_text = st.empty()
+                            
+                            # Geocodificar sede
+                            status_text.text("Geocodificando sede CIT...")
+                            sede_coords = geocoding_service.geocode_location(excel_data['sede'])
+                            
+                            if not sede_coords:
+                                st.error(f"❌ No se pudo geocodificar la sede: {excel_data['sede']}")
+                                st.stop()
+                            
+                            # Geocodificar municipios
+                            municipios_coords = []
+                            total_municipios = len(excel_data['municipios'])
+                            
+                            for i, municipio in enumerate(excel_data['municipios']):
+                                status_text.text(f"Geocodificando {municipio['nombre']}...")
+                                coords = geocoding_service.geocode_location(f"{municipio['nombre']}, España")
+                                
+                                if coords:
+                                    municipio_data = municipio.copy()
+                                    municipio_data['coordenadas'] = coords
+                                    
+                                    # Calcular si está dentro del área de influencia
+                                    distance = influence_calculator.calculate_distance(
+                                        sede_coords, coords
+                                    )
+                                    
+                                    # Criterios: <30 min (aprox 30km) Y población <5000
+                                    en_area_influencia = (
+                                        distance <= influence_radius and 
+                                        municipio.get('poblacion', 0) < 5000
+                                    )
+                                    municipio_data['en_area_influencia'] = en_area_influencia
+                                    municipio_data['distancia_km'] = round(distance, 2)
+                                    
+                                    municipios_coords.append(municipio_data)
+                                else:
+                                    st.warning(f"⚠️ No se pudo geocodificar: {municipio['nombre']}")
+                                
+                                progress_bar.progress((i + 1) / total_municipios)
+                                time.sleep(0.1)  # Respetar límites de API
+                            
+                            # Añadir datos procesados al estado de sesión
+                            processed_cit = {
+                                'nombre_sede': excel_data['sede'],
+                                'coordenadas_sede': sede_coords,
+                                'municipios': municipios_coords,
+                                'radio_influencia': influence_radius,
+                                'timestamp': datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                            }
+                            
+                            st.session_state.processed_data.append(processed_cit)
+                            
+                            status_text.text("✅ Geocodificación completada")
+                            progress_bar.progress(1.0)
+                            
+                            st.success(f"🎉 CIT '{excel_data['sede']}' añadido correctamente al mapa")
+                            time.sleep(1)
+                            st.rerun()
+                
+            except Exception as e:
+                st.error(f"❌ Error procesando archivo: {str(e)}")
+    
+    with tab2:
+        st.header("Mapa Interactivo")
+        
+        if st.session_state.processed_data:
+            # Generar mapa
+            with st.spinner("Generando mapa..."):
+                mapa = map_builder.create_map(st.session_state.processed_data)
+                st.session_state.current_map = mapa
+            
+            # Mostrar mapa
+            st_folium(mapa, width=1200, height=600)
+            
+            # Información detallada
+            st.subheader("📋 Información Detallada")
+            
+            for i, cit_data in enumerate(st.session_state.processed_data):
+                with st.expander(f"CIT: {cit_data['nombre_sede']} (Cargado: {cit_data['timestamp']})"):
+                    col1, col2 = st.columns(2)
+                    
+                    with col1:
+                        st.write(f"**Coordenadas sede:** {cit_data['coordenadas_sede']}")
+                        st.write(f"**Radio influencia:** {cit_data['radio_influencia']} km")
+                        
+                        municipios_en_area = [m for m in cit_data['municipios'] if m.get('en_area_influencia', False)]
+                        municipios_fuera_area = [m for m in cit_data['municipios'] if not m.get('en_area_influencia', False)]
+                        
+                        st.metric("Municipios en área", len(municipios_en_area))
+                        st.metric("Municipios fuera área", len(municipios_fuera_area))
+                    
+                    with col2:
+                        # Tabla de municipios
+                        df_municipios = pd.DataFrame(cit_data['municipios'])
+                        if not df_municipios.empty:
+                            df_display = df_municipios[['nombre', 'poblacion', 'distancia_km', 'en_area_influencia']].copy()
+                            df_display.columns = ['Municipio', 'Población', 'Distancia (km)', 'En Área']
+                            st.dataframe(df_display, use_container_width=True)
+        else:
+            st.info("📝 No hay datos cargados. Por favor, sube un archivo Excel en la pestaña 'Cargar Datos'.")
+    
+    with tab3:
+        st.header("Exportar Mapa")
+        
+        if st.session_state.current_map:
+            col1, col2 = st.columns(2)
+            
+            with col1:
+                filename = st.text_input(
+                    "Nombre del archivo",
+                    value=f"mapa_cit_{datetime.now().strftime('%Y%m%d_%H%M%S')}",
+                    help="Nombre del archivo HTML a generar"
+                )
+            
+            with col2:
+                if st.button("📥 Exportar Mapa HTML", type="primary"):
+                    try:
+                        # Crear directorio exports si no existe
+                        os.makedirs("exports", exist_ok=True)
+                        
+                        # Generar archivo
+                        export_path = f"exports/{filename}.html"
+                        st.session_state.current_map.save(export_path)
+                        
+                        st.success(f"✅ Mapa exportado como: {export_path}")
+                        
+                        # Ofrecer descarga
+                        with open(export_path, 'r', encoding='utf-8') as f:
+                            html_content = f.read()
+                        
+                        st.download_button(
+                            label="⬇️ Descargar archivo HTML",
+                            data=html_content,
+                            file_name=f"{filename}.html",
+                            mime="text/html"
+                        )
+                        
+                    except Exception as e:
+                        st.error(f"❌ Error exportando mapa: {str(e)}")
+            
+            # Mostrar archivos exportados
+            if os.path.exists("exports"):
+                exported_files = [f for f in os.listdir("exports") if f.endswith('.html')]
+                if exported_files:
+                    st.subheader("📁 Archivos Exportados")
+                    for file in exported_files:
+                        st.write(f"- {file}")
+        else:
+            st.info("📝 No hay mapa para exportar. Primero carga datos y visualiza el mapa.")
+
+if __name__ == "__main__":
+    main()
