@@ -368,6 +368,37 @@ def main():
             
             st.divider()
             
+            # Eliminar CIT completo
+            st.subheader("🗑️ Eliminar Excel/CIT")
+            try:
+                cit_names = db_manager.get_cit_names()
+                if cit_names:
+                    selected_cit = st.selectbox(
+                        "Seleccionar CIT para eliminar:",
+                        options=[""] + cit_names,
+                        help="Eliminará TODOS los datos de este CIT de la base de datos"
+                    )
+                    
+                    if selected_cit:
+                        col_a, col_b = st.columns(2)
+                        with col_a:
+                            if st.button(f"🗑️ Eliminar {selected_cit}", 
+                                       type="secondary",
+                                       help="¡CUIDADO! Esta acción no se puede deshacer"):
+                                try:
+                                    deleted_count = db_manager.delete_cit_by_name(selected_cit)
+                                    st.success(f"✅ Eliminados {deleted_count} registros de {selected_cit}")
+                                    st.session_state.refresh_data = True
+                                    st.rerun()
+                                except Exception as e:
+                                    st.error(f"❌ Error eliminando: {str(e)}")
+                else:
+                    st.info("No hay CIT para eliminar")
+            except Exception as e:
+                st.error(f"Error cargando lista CIT: {str(e)}")
+            
+            st.divider()
+            
             # Historial completo
             st.subheader("📋 Historial Completo")
             try:

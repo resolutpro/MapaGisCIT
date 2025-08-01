@@ -161,6 +161,37 @@ class DatabaseManager:
         finally:
             session.close()
     
+    def delete_cit_by_name(self, nombre_cit: str) -> int:
+        """
+        Elimina todos los registros de un CIT por nombre
+        """
+        session = self.SessionLocal()
+        try:
+            records = session.query(CITData).filter(CITData.nombre_cit == nombre_cit).all()
+            count = len(records)
+            for record in records:
+                session.delete(record)
+            session.commit()
+            return count
+        except Exception as e:
+            session.rollback()
+            raise Exception(f"Error eliminando CIT {nombre_cit}: {str(e)}")
+        finally:
+            session.close()
+    
+    def get_cit_names(self) -> List[str]:
+        """
+        Obtiene lista de nombres únicos de CIT en la base de datos
+        """
+        session = self.SessionLocal()
+        try:
+            names = session.query(CITData.nombre_cit).distinct().all()
+            return [name[0] for name in names]
+        except Exception as e:
+            raise Exception(f"Error obteniendo nombres CIT: {str(e)}")
+        finally:
+            session.close()
+    
     def delete_cit_data(self, cit_id: int) -> bool:
         """
         Elimina datos de un CIT específico

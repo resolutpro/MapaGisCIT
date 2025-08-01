@@ -115,12 +115,24 @@ class MapBuilder:
                     )
                 ).add_to(sede_group)
                 
+                # Calcular radio ajustado para incluir TODOS los municipios de este CIT
+                max_distance = 0
+                for municipio in cit_data['municipios']:
+                    if municipio.get('coordenadas') and municipio.get('en_area_influencia', True):
+                        distance = self.influence_calculator.calculate_distance(
+                            sede_coords, municipio['coordenadas']
+                        )
+                        max_distance = max(max_distance, distance)
+                
+                # Radio ajustado con 20% de margen para asegurar cobertura completa
+                radio_ajustado = max(radio_km, max_distance * 1.2)
+                
                 # Círculo de área de influencia (solo para la primera sede o sede principal)
                 if i == 0 or sede['tipo'] == 'principal':
                     folium.Circle(
                         location=sede_coords,
-                        radius=radio_km * 1000,  # Convertir km a metros
-                        popup=f"Área de influencia: {radio_km} km - {sede['nombre']}",
+                        radius=radio_ajustado * 1000,  # Convertir km a metros
+                        popup=f"Área de influencia: {radio_ajustado:.1f} km - {sede['nombre']}<br>Ajustado para incluir todos los municipios",
                         color=self.colors['area_influencia'],
                         fillColor=self.colors['area_influencia'],
                         fillOpacity=0.1,
@@ -131,10 +143,21 @@ class MapBuilder:
             # Compatibilidad con formato anterior
             sede_coords = cit_data['coordenadas_sede']
             
+            # Calcular radio ajustado también para formato anterior
+            max_distance = 0
+            for municipio in cit_data['municipios']:
+                if municipio.get('coordenadas') and municipio.get('en_area_influencia', True):
+                    distance = self.influence_calculator.calculate_distance(
+                        sede_coords, municipio['coordenadas']
+                    )
+                    max_distance = max(max_distance, distance)
+            
+            radio_ajustado = max(radio_km, max_distance * 1.2)
+            
             popup_sede = f"""
             <b>🏢 {nombre_cit}</b><br>
             <b>Coordenadas:</b> {sede_coords[0]:.4f}, {sede_coords[1]:.4f}<br>
-            <b>Radio influencia:</b> {radio_km} km<br>
+            <b>Radio influencia:</b> {radio_ajustado:.1f} km (ajustado)<br>
             <b>Municipios totales:</b> {len(cit_data['municipios'])}<br>
             <b>Cargado:</b> {cit_data['timestamp']}
             """
@@ -150,11 +173,11 @@ class MapBuilder:
                 )
             ).add_to(sede_group)
             
-            # Círculo de área de influencia
+            # Círculo de área de influencia ajustado
             folium.Circle(
                 location=sede_coords,
-                radius=radio_km * 1000,  # Convertir km a metros
-                popup=f"Área de influencia: {radio_km} km",
+                radius=radio_ajustado * 1000,  # Convertir km a metros
+                popup=f"Área de influencia: {radio_ajustado:.1f} km<br>Ajustado para incluir todos los municipios",
                 color=self.colors['area_influencia'],
                 fillColor=self.colors['area_influencia'],
                 fillOpacity=0.1,
