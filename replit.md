@@ -1,8 +1,8 @@
-# CIT Mapper - Áreas de Influencia
+# CIT Mapper - Centros de Innovación Territorial
 
 ## Overview
 
-CIT Mapper is a GIS web application built with Streamlit that visualizes influence areas for Technology Innovation Centers (CIT) in Spain. The application processes Excel files containing municipality data, geocodes locations automatically, and displays interactive maps showing CIT headquarters and their areas of influence based on travel time and population criteria.
+CIT Mapper is a GIS web application built with Streamlit that visualizes influence areas for Territorial Innovation Centers (CIT) in Spain. The application processes Excel files containing municipality data, geocodes locations automatically, and displays interactive maps showing CIT headquarters and their areas of influence based on travel time and population criteria.
 
 ## User Preferences
 
@@ -10,6 +10,25 @@ Preferred communication style: Simple, everyday language.
 File handling preferences: Support for complex Excel structures with multiple CIT sites per province.
 Geocoding accuracy: Enhanced precision for Spanish locations with improved filtering.
 Mapping requirements: Multiple sites per CIT with proximity-based area calculations.
+
+## Recent Updates - 2025-01-31
+
+### Diseño Simplificado para Usuario Final:
+**✅ Interfaz Renovada:**
+- Nuevo título "Mapa CIT" con diseño elegante y gradiente colorido
+- Vista principal simplificada sin menús complejos para usuario final
+- Cards de estadísticas con diseño atractivo y colores distintivos
+- Sidebar colapsado por defecto para maximizar espacio del mapa
+
+**✅ Experiencia de Usuario Mejorada:**
+- Mapa principal más grande (1400x700px) con marco decorativo
+- Panel de administración separado y accesible solo cuando es necesario
+- Información compacta de cada CIT mostrada debajo del mapa
+- Navegación intuitiva entre vista principal y panel administrativo
+
+**✅ Terminología Corregida:**
+- Actualización completa a "Centros de Innovación Territorial" (no Tecnológica)
+- Consistencia en todos los textos y títulos de la aplicación
 
 ## System Architecture
 

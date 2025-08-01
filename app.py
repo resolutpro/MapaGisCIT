@@ -17,7 +17,7 @@ from modules.database_manager import DatabaseManager
 
 # Configuración de la página
 st.set_page_config(
-    page_title="Mapa CIT - Áreas de Influencia",
+    page_title="Mapa CIT - Centros de Innovación Territorial",
     page_icon="🏢",
     layout="wide",
     initial_sidebar_state="collapsed"
@@ -33,7 +33,7 @@ def main():
             🏢 Mapa CIT
         </h1>
         <p style="color: white; margin: 0.5rem 0 0 0; font-size: 1.3rem; opacity: 0.95; font-weight: 300;">
-            Centros de Innovación Tecnológica de España
+            Centros de Innovación Territorial de España
         </p>
     </div>
     """, unsafe_allow_html=True)
