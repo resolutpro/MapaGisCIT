@@ -120,24 +120,35 @@ class MapBuilder:
                     )
                 ).add_to(sede_group)
                 
-                # Calcular radio ajustado para incluir TODOS los municipios de este CIT
-                max_distance = 0
-                for municipio in cit_data['municipios']:
-                    if municipio.get('coordenadas') and municipio.get('en_area_influencia', True):
-                        distance = self.influence_calculator.calculate_distance(
-                            sede_coords, municipio['coordenadas']
-                        )
-                        max_distance = max(max_distance, distance)
+                # Calcular radio inteligente basado en la distribución de municipios
+                municipios_coords = [m['coordenadas'] for m in cit_data['municipios'] 
+                                   if m.get('coordenadas') and m.get('en_area_influencia', True)]
                 
-                # Radio ajustado con 20% de margen para asegurar cobertura completa
-                radio_ajustado = max(radio_km, max_distance * 1.2)
+                if municipios_coords:
+                    # Calcular el centro geográfico de los municipios
+                    centro_municipios = [
+                        sum(coord[0] for coord in municipios_coords) / len(municipios_coords),
+                        sum(coord[1] for coord in municipios_coords) / len(municipios_coords)
+                    ]
+                    
+                    # Encontrar la distancia máxima desde el centro geográfico de municipios
+                    max_dist_centro = 0
+                    for coord in municipios_coords:
+                        dist = self.influence_calculator.calculate_distance(centro_municipios, coord)
+                        max_dist_centro = max(max_dist_centro, dist)
+                    
+                    # Usar el radio que mejor cubra el área real, con 15% de margen
+                    radio_por_municipios = max_dist_centro * 1.15
+                    radio_ajustado = max(radio_km * 0.8, radio_por_municipios)  # Reducir el radio base
+                else:
+                    radio_ajustado = radio_km
                 
                 # Círculo de área de influencia (solo para la primera sede o sede principal)
                 if i == 0 or sede['tipo'] == 'principal':
                     folium.Circle(
                         location=sede_coords,
                         radius=radio_ajustado * 1000,  # Convertir km a metros
-                        popup=f"Área de influencia: {radio_ajustado:.1f} km - {sede['nombre']}<br>Ajustado para incluir todos los municipios",
+                        popup=f"Área de influencia: {radio_ajustado:.1f} km - {sede['nombre']}<br>Radio optimizado basado en municipios incluidos",
                         color=self.colors['area_influencia'],
                         fillColor=self.colors['area_influencia'],
                         fillOpacity=0.1,
@@ -148,16 +159,36 @@ class MapBuilder:
             # Compatibilidad con formato anterior
             sede_coords = cit_data['coordenadas_sede']
             
-            # Calcular radio ajustado también para formato anterior
-            max_distance = 0
-            for municipio in cit_data['municipios']:
-                if municipio.get('coordenadas') and municipio.get('en_area_influencia', True):
-                    distance = self.influence_calculator.calculate_distance(
-                        sede_coords, municipio['coordenadas']
-                    )
-                    max_distance = max(max_distance, distance)
+            # Calcular radio inteligente también para formato anterior
+            municipios_coords = [m['coordenadas'] for m in cit_data['municipios'] 
+                               if m.get('coordenadas') and m.get('en_area_influencia', True)]
             
-            radio_ajustado = max(radio_km, max_distance * 1.2)
+            if municipios_coords:
+                # Calcular centro geográfico de municipios
+                centro_municipios = [
+                    sum(coord[0] for coord in municipios_coords) / len(municipios_coords),
+                    sum(coord[1] for coord in municipios_coords) / len(municipios_coords)
+                ]
+                
+                # Distancia máxima desde el centro de municipios
+                max_dist_centro = 0
+                for coord in municipios_coords:
+                    dist = self.influence_calculator.calculate_distance(centro_municipios, coord)
+                    max_dist_centro = max(max_dist_centro, dist)
+                
+                radio_por_municipios = max_dist_centro * 1.15
+                radio_ajustado = max(radio_km * 0.8, radio_por_municipios)
+                
+                # Ajustar la posición del círculo al centro de municipios si está muy lejos de la sede
+                dist_sede_centro = self.influence_calculator.calculate_distance(sede_coords, centro_municipios)
+                if dist_sede_centro > radio_km * 0.5:  # Si el centro está lejos de la sede
+                    # Usar el centro de municipios como centro del círculo
+                    centro_circulo = centro_municipios
+                else:
+                    centro_circulo = sede_coords
+            else:
+                radio_ajustado = radio_km
+                centro_circulo = sede_coords
             
             popup_sede = f"""
             <b>🏢 {nombre_cit}</b><br>
@@ -178,11 +209,11 @@ class MapBuilder:
                 )
             ).add_to(sede_group)
             
-            # Círculo de área de influencia ajustado
+            # Círculo de área de influencia optimizado
             folium.Circle(
-                location=sede_coords,
+                location=centro_circulo,
                 radius=radio_ajustado * 1000,  # Convertir km a metros
-                popup=f"Área de influencia: {radio_ajustado:.1f} km<br>Ajustado para incluir todos los municipios",
+                popup=f"Área de influencia: {radio_ajustado:.1f} km<br>Centro optimizado basado en distribución de municipios",
                 color=self.colors['area_influencia'],
                 fillColor=self.colors['area_influencia'],
                 fillOpacity=0.1,
