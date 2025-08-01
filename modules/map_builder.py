@@ -79,6 +79,65 @@ class MapBuilder:
         
         return mapa
     
+    def _crear_area_municipios(self, municipios_coords, areas_group, nombre_cit):
+        """
+        Crea un área de influencia basada únicamente en la ubicación de los municipios
+        """
+        try:
+            # Intentar crear hull convexo si tenemos scipy
+            import numpy as np
+            from scipy.spatial import ConvexHull
+            
+            coords_array = np.array(municipios_coords)
+            hull = ConvexHull(coords_array)
+            hull_points = coords_array[hull.vertices].tolist()
+            
+            # Expandir ligeramente el polígono (5% hacia afuera)
+            centro = [np.mean([p[0] for p in hull_points]), np.mean([p[1] for p in hull_points])]
+            hull_expandido = []
+            for punto in hull_points:
+                # Mover cada punto 5% más lejos del centro
+                dx = punto[0] - centro[0]
+                dy = punto[1] - centro[1]
+                nuevo_punto = [punto[0] + dx * 0.05, punto[1] + dy * 0.05]
+                hull_expandido.append(nuevo_punto)
+            
+            folium.Polygon(
+                locations=hull_expandido,
+                popup=f"Área real de influencia: {nombre_cit}",
+                color=self.colors['area_influencia'],
+                fillColor=self.colors['area_influencia'],
+                fillOpacity=0.25,
+                weight=3,
+                opacity=0.8
+            ).add_to(areas_group)
+            
+        except ImportError:
+            # Fallback: rectángulo que engloba todos los municipios
+            lats = [coord[0] for coord in municipios_coords]
+            lons = [coord[1] for coord in municipios_coords]
+            
+            # Expandir 5% en cada dirección
+            lat_margin = (max(lats) - min(lats)) * 0.05
+            lon_margin = (max(lons) - min(lons)) * 0.05
+            
+            rectangulo = [
+                [max(lats) + lat_margin, min(lons) - lon_margin],  # NW
+                [max(lats) + lat_margin, max(lons) + lon_margin],  # NE
+                [min(lats) - lat_margin, max(lons) + lon_margin],  # SE
+                [min(lats) - lat_margin, min(lons) - lon_margin]   # SW
+            ]
+            
+            folium.Polygon(
+                locations=rectangulo,
+                popup=f"Área aproximada de influencia: {nombre_cit}",
+                color=self.colors['area_influencia'],
+                fillColor=self.colors['area_influencia'],
+                fillOpacity=0.2,
+                weight=2,
+                opacity=0.7
+            ).add_to(areas_group)
+    
     def _add_cit_to_map(self, mapa: folium.Map, cit_data: Dict, index: int,
                        sede_group: folium.FeatureGroup,
                        areas_group: folium.FeatureGroup,
@@ -120,75 +179,59 @@ class MapBuilder:
                     )
                 ).add_to(sede_group)
                 
-                # Calcular radio inteligente basado en la distribución de municipios
-                municipios_coords = [m['coordenadas'] for m in cit_data['municipios'] 
-                                   if m.get('coordenadas') and m.get('en_area_influencia', True)]
-                
-                if municipios_coords:
-                    # Calcular el centro geográfico de los municipios
-                    centro_municipios = [
-                        sum(coord[0] for coord in municipios_coords) / len(municipios_coords),
-                        sum(coord[1] for coord in municipios_coords) / len(municipios_coords)
-                    ]
-                    
-                    # Encontrar la distancia máxima desde el centro geográfico de municipios
-                    max_dist_centro = 0
-                    for coord in municipios_coords:
-                        dist = self.influence_calculator.calculate_distance(centro_municipios, coord)
-                        max_dist_centro = max(max_dist_centro, dist)
-                    
-                    # Usar el radio que mejor cubra el área real, con 15% de margen
-                    radio_por_municipios = max_dist_centro * 1.15
-                    radio_ajustado = max(radio_km * 0.8, radio_por_municipios)  # Reducir el radio base
-                else:
-                    radio_ajustado = radio_km
-                
-                # Círculo de área de influencia (solo para la primera sede o sede principal)
+                # En lugar de círculos grandes, crear área basada únicamente en municipios
                 if i == 0 or sede['tipo'] == 'principal':
-                    folium.Circle(
-                        location=sede_coords,
-                        radius=radio_ajustado * 1000,  # Convertir km a metros
-                        popup=f"Área de influencia: {radio_ajustado:.1f} km - {sede['nombre']}<br>Radio optimizado basado en municipios incluidos",
-                        color=self.colors['area_influencia'],
-                        fillColor=self.colors['area_influencia'],
-                        fillOpacity=0.1,
-                        weight=2,
-                        opacity=0.8
-                    ).add_to(areas_group)
+                    municipios_coords = [m['coordenadas'] for m in cit_data['municipios'] 
+                                       if m.get('coordenadas') and m.get('en_area_influencia', True)]
+                    
+                    if len(municipios_coords) >= 3:
+                        # Crear polígono que envuelve los municipios
+                        self._crear_area_municipios(municipios_coords, areas_group, sede['nombre'])
+                    else:
+                        # Si hay pocos municipios, usar círculo pequeño alrededor de ellos
+                        if municipios_coords:
+                            # Centro de los municipios existentes
+                            centro_mun = [
+                                sum(coord[0] for coord in municipios_coords) / len(municipios_coords),
+                                sum(coord[1] for coord in municipios_coords) / len(municipios_coords)
+                            ]
+                            # Radio pequeño, máximo 15km
+                            radio_pequeno = min(15, radio_km * 0.3)
+                            
+                            folium.Circle(
+                                location=centro_mun,
+                                radius=radio_pequeno * 1000,
+                                popup=f"Área compacta: {sede['nombre']}<br>Radio: {radio_pequeno:.1f} km",
+                                color=self.colors['area_influencia'],
+                                fillColor=self.colors['area_influencia'],
+                                fillOpacity=0.2,
+                                weight=2,
+                                opacity=0.8
+                            ).add_to(areas_group)
         else:
             # Compatibilidad con formato anterior
             sede_coords = cit_data['coordenadas_sede']
             
-            # Calcular radio inteligente también para formato anterior
+            # Para formato anterior, también usar área basada en municipios
             municipios_coords = [m['coordenadas'] for m in cit_data['municipios'] 
                                if m.get('coordenadas') and m.get('en_area_influencia', True)]
             
-            if municipios_coords:
-                # Calcular centro geográfico de municipios
-                centro_municipios = [
+            if len(municipios_coords) >= 3:
+                # Crear polígono que envuelve los municipios
+                self._crear_area_municipios(municipios_coords, areas_group, nombre_cit)
+            elif municipios_coords:
+                # Centro de los municipios existentes
+                centro_mun = [
                     sum(coord[0] for coord in municipios_coords) / len(municipios_coords),
                     sum(coord[1] for coord in municipios_coords) / len(municipios_coords)
                 ]
-                
-                # Distancia máxima desde el centro de municipios
-                max_dist_centro = 0
-                for coord in municipios_coords:
-                    dist = self.influence_calculator.calculate_distance(centro_municipios, coord)
-                    max_dist_centro = max(max_dist_centro, dist)
-                
-                radio_por_municipios = max_dist_centro * 1.15
-                radio_ajustado = max(radio_km * 0.8, radio_por_municipios)
-                
-                # Ajustar la posición del círculo al centro de municipios si está muy lejos de la sede
-                dist_sede_centro = self.influence_calculator.calculate_distance(sede_coords, centro_municipios)
-                if dist_sede_centro > radio_km * 0.5:  # Si el centro está lejos de la sede
-                    # Usar el centro de municipios como centro del círculo
-                    centro_circulo = centro_municipios
-                else:
-                    centro_circulo = sede_coords
+                # Radio pequeño, máximo 15km
+                radio_pequeno = min(15, radio_km * 0.3)
+                centro_circulo = centro_mun
+                radio_ajustado = radio_pequeno
             else:
-                radio_ajustado = radio_km
                 centro_circulo = sede_coords
+                radio_ajustado = min(20, radio_km * 0.5)  # Radio muy reducido por defecto
             
             popup_sede = f"""
             <b>🏢 {nombre_cit}</b><br>
@@ -209,14 +252,15 @@ class MapBuilder:
                 )
             ).add_to(sede_group)
             
-            # Círculo de área de influencia optimizado
-            folium.Circle(
-                location=centro_circulo,
-                radius=radio_ajustado * 1000,  # Convertir km a metros
-                popup=f"Área de influencia: {radio_ajustado:.1f} km<br>Centro optimizado basado en distribución de municipios",
-                color=self.colors['area_influencia'],
-                fillColor=self.colors['area_influencia'],
-                fillOpacity=0.1,
+            # Solo mostrar círculo si no se creó polígono
+            if len(municipios_coords) < 3:
+                folium.Circle(
+                    location=centro_circulo,
+                    radius=radio_ajustado * 1000,  # Convertir km a metros
+                    popup=f"Área compacta: {radio_ajustado:.1f} km<br>Basada en ubicación de municipios",
+                    color=self.colors['area_influencia'],
+                    fillColor=self.colors['area_influencia'],
+                    fillOpacity=0.2,
                 weight=2,
                 opacity=0.8
             ).add_to(areas_group)
