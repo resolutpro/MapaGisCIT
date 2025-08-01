@@ -17,15 +17,26 @@ from modules.database_manager import DatabaseManager
 
 # Configuración de la página
 st.set_page_config(
-    page_title="CIT Mapper - Áreas de Influencia",
-    page_icon="🗺️",
+    page_title="Mapa CIT - Áreas de Influencia",
+    page_icon="🏢",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="collapsed"
 )
 
 def main():
-    st.title("🗺️ CIT Mapper - Visualización de Áreas de Influencia")
-    st.markdown("**Aplicación GIS para análisis territorial de Centros de Innovación Tecnológica**")
+    # Header elegante
+    st.markdown("""
+    <div style="background: linear-gradient(90deg, #FF6B6B 0%, #4ECDC4 100%); 
+                padding: 2rem; border-radius: 15px; margin-bottom: 2rem; text-align: center;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+        <h1 style="color: white; margin: 0; font-size: 2.8rem; font-weight: 700; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">
+            🏢 Mapa CIT
+        </h1>
+        <p style="color: white; margin: 0.5rem 0 0 0; font-size: 1.3rem; opacity: 0.95; font-weight: 300;">
+            Centros de Innovación Tecnológica de España
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
     
     # Inicializar servicios
     cache_manager = CacheManager()
@@ -56,6 +67,9 @@ def main():
         
     if 'current_map' not in st.session_state:
         st.session_state.current_map = None
+        
+    if 'show_admin' not in st.session_state:
+        st.session_state.show_admin = False
     
     # Sidebar para configuración
     with st.sidebar:
@@ -94,7 +108,162 @@ def main():
                 except Exception as e:
                     st.error(f"Error cargando historial: {str(e)}")
     
-    # Interfaz principal
+    # Comprobar si mostrar panel de administración
+    if st.session_state.show_admin or not st.session_state.processed_data:
+        show_admin_interface(db_manager, excel_processor, geocoding_service, influence_calculator, map_builder)
+    else:
+        # Vista principal para usuario final
+        show_simplified_view(db_manager, map_builder)
+
+def show_simplified_view(db_manager, map_builder):
+    """Vista simplificada para usuario final"""
+    
+    # Estadísticas en cards elegantes
+    col1, col2, col3, col4 = st.columns(4)
+    
+    try:
+        db_stats = db_manager.get_database_stats()
+        
+        with col1:
+            st.markdown("""
+            <div style="background: white; padding: 1.5rem; border-radius: 10px; text-align: center; 
+                        box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #FF6B6B;">
+                <h2 style="color: #FF6B6B; margin: 0; font-size: 2rem;">{}</h2>
+                <p style="color: #666; margin: 0.5rem 0 0 0; font-weight: 500;">CIT Activos</p>
+            </div>
+            """.format(db_stats['cit_activos']), unsafe_allow_html=True)
+        
+        with col2:
+            st.markdown("""
+            <div style="background: white; padding: 1.5rem; border-radius: 10px; text-align: center; 
+                        box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #4ECDC4;">
+                <h2 style="color: #4ECDC4; margin: 0; font-size: 2rem;">{}</h2>
+                <p style="color: #666; margin: 0.5rem 0 0 0; font-weight: 500;">Sedes</p>
+            </div>
+            """.format(db_stats['total_sedes_activas']), unsafe_allow_html=True)
+        
+        with col3:
+            st.markdown("""
+            <div style="background: white; padding: 1.5rem; border-radius: 10px; text-align: center; 
+                        box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #45B7D1;">
+                <h2 style="color: #45B7D1; margin: 0; font-size: 2rem;">{}</h2>
+                <p style="color: #666; margin: 0.5rem 0 0 0; font-weight: 500;">Municipios</p>
+            </div>
+            """.format(db_stats['total_municipios_activos']), unsafe_allow_html=True)
+        
+        with col4:
+            st.markdown("""
+            <div style="background: white; padding: 1.5rem; border-radius: 10px; text-align: center; 
+                        box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #96CEB4;">
+                <h2 style="color: #96CEB4; margin: 0; font-size: 2rem;">{:.1f}%</h2>
+                <p style="color: #666; margin: 0.5rem 0 0 0; font-weight: 500;">Geocodificado</p>
+            </div>
+            """.format(db_stats['porcentaje_geocodificado']), unsafe_allow_html=True)
+    except:
+        pass
+    
+    st.markdown("<br>", unsafe_allow_html=True)
+    
+    # Panel de control minimalista
+    col_left, col_center, col_right = st.columns([1, 2, 1])
+    
+    with col_center:
+        col_refresh, col_admin = st.columns(2)
+        
+        with col_refresh:
+            if st.button("🔄 Actualizar Mapa", use_container_width=True, type="primary"):
+                st.session_state.refresh_data = True
+                st.rerun()
+        
+        with col_admin:
+            if st.button("⚙️ Panel Administración", use_container_width=True):
+                st.session_state.show_admin = True
+                st.rerun()
+    
+    # Mapa principal
+    st.markdown("""
+    <div style="text-align: center; margin: 2rem 0 1rem 0;">
+        <h2 style="color: #333; font-weight: 600;">Mapa Interactivo de Áreas de Influencia</h2>
+        <p style="color: #666; font-size: 1.1rem;">Explora las sedes CIT y sus municipios asociados</p>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    # Generar y mostrar mapa
+    with st.spinner("Cargando mapa..."):
+        mapa = map_builder.create_map(st.session_state.processed_data)
+        st.session_state.current_map = mapa
+    
+    # Mapa con diseño mejorado
+    st.markdown("""
+    <div style="border: 3px solid #f0f0f0; border-radius: 15px; padding: 10px; 
+                background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+    """, unsafe_allow_html=True)
+    
+    map_data = st_folium(
+        mapa, 
+        width=1400, 
+        height=700,
+        returned_objects=["bounds"],
+        debug=False
+    )
+    
+    st.markdown("</div>", unsafe_allow_html=True)
+    
+    # Información adicional compacta
+    if st.session_state.processed_data:
+        st.markdown("""
+        <div style="margin-top: 2rem; background: #f8f9fa; padding: 1.5rem; border-radius: 10px;">
+            <h3 style="color: #333; margin-bottom: 1rem;">💡 Información del Mapa</h3>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        cols = st.columns(len(st.session_state.processed_data))
+        
+        for i, cit_data in enumerate(st.session_state.processed_data):
+            nombre_cit = cit_data.get('nombre_cit', 'CIT Sin Nombre')
+            municipios_en_area = len([m for m in cit_data['municipios'] if m.get('en_area_influencia', False)])
+            num_sedes = len(cit_data.get('sedes', []))
+            
+            with cols[i]:
+                st.markdown(f"""
+                <div style="background: white; padding: 1rem; border-radius: 8px; text-align: center;">
+                    <h4 style="color: #FF6B6B; margin-bottom: 0.5rem;">{nombre_cit}</h4>
+                    <p style="margin: 0.2rem 0; color: #666;"><strong>{num_sedes}</strong> sedes</p>
+                    <p style="margin: 0.2rem 0; color: #666;"><strong>{municipios_en_area}</strong> municipios</p>
+                </div>
+                """, unsafe_allow_html=True)
+
+def show_admin_interface(db_manager, excel_processor, geocoding_service, influence_calculator, map_builder):
+    """Interfaz completa para administración"""
+    
+    # Botón para volver a vista principal
+    col1, col2, col3 = st.columns([1, 2, 1])
+    with col2:
+        if st.button("🏠 Volver a Vista Principal", use_container_width=True, type="secondary"):
+            st.session_state.show_admin = False
+            st.rerun()
+    
+    # Mensaje informativo
+    if not st.session_state.processed_data:
+        st.markdown("""
+        <div style="text-align: center; padding: 3rem; background: #f8f9fa; border-radius: 15px; margin: 2rem 0;">
+            <h2 style="color: #666;">📋 Panel de Administración</h2>
+            <p style="color: #888; font-size: 1.1rem; margin-bottom: 2rem;">
+                No hay datos CIT cargados. Usa las herramientas administrativas para cargar información.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+    else:
+        st.markdown("""
+        <div style="text-align: center; padding: 2rem; background: #e8f5e8; border-radius: 15px; margin: 2rem 0;">
+            <h2 style="color: #2d5a2d;">⚙️ Panel de Administración</h2>
+            <p style="color: #4a4a4a; font-size: 1.1rem;">
+                Gestiona los datos CIT y la configuración de la aplicación.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+    
+    # Interfaz de administración
     tab1, tab2, tab3, tab4 = st.tabs(["📁 Cargar Datos", "🗺️ Visualización", "📥 Exportar", "🗂️ Gestión BD"])
     
     with tab1:
