@@ -40,11 +40,14 @@ class MapBuilder:
         # Calcular bounds para centrar el mapa
         bounds = self._calculate_bounds(cit_data_list)
         
-        # Crear mapa base
+        # Crear mapa base con optimizaciones de rendimiento
         mapa = folium.Map(
             location=self.spain_center,
             zoom_start=self.default_zoom,
-            tiles='OpenStreetMap'
+            tiles='OpenStreetMap',
+            prefer_canvas=True,  # Mejora rendimiento con muchos elementos
+            max_zoom=18,
+            min_zoom=6
         )
         
         # Añadir controles de capas
@@ -67,8 +70,24 @@ class MapBuilder:
         municipios_dentro_group.add_to(mapa)
         municipios_fuera_group.add_to(mapa)
         
-        # Añadir control de capas
-        folium.LayerControl().add_to(mapa)
+        # Añadir control de capas con configuración optimizada
+        folium.LayerControl(
+            position='topright',
+            collapsed=False
+        ).add_to(mapa)
+        
+        # Añadir plugin de clustering para municipios si hay muchos
+        total_municipios = sum(len(cit['municipios']) for cit in cit_data_list)
+        if total_municipios > 50:
+            # Usar clustering para mejor rendimiento con muchos municipios
+            from folium import plugins
+            cluster = plugins.MarkerCluster(
+                name='Cluster Municipios',
+                overlay=True,
+                control=True,
+                maxClusterRadius=30
+            )
+            cluster.add_to(mapa)
         
         # Ajustar vista si hay datos
         if bounds:
@@ -122,9 +141,10 @@ class MapBuilder:
                 popup=f"Área de influencia: {nombre_sede}<br>Municipios incluidos: {len(municipios_coords)}",
                 color=color,
                 fillColor=color,
-                fillOpacity=0.3,
-                weight=3,
-                opacity=0.8
+                fillOpacity=0.25,
+                weight=2,
+                opacity=0.7,
+                smoothFactor=1.0  # Simplificar para mejor rendimiento
             ).add_to(areas_group)
             
         except ImportError:
@@ -148,9 +168,10 @@ class MapBuilder:
                 popup=f"Área aproximada: {nombre_sede}<br>Municipios: {len(municipios_coords)}",
                 color=color,
                 fillColor=color,
-                fillOpacity=0.25,
+                fillOpacity=0.2,
                 weight=2,
-                opacity=0.7
+                opacity=0.6,
+                smoothFactor=1.0
             ).add_to(areas_group)
     
     def _add_cit_to_map(self, mapa: folium.Map, cit_data: Dict, index: int,
@@ -317,15 +338,16 @@ class MapBuilder:
                 group = municipios_fuera_group
                 municipios_fuera += 1
             
-            folium.Marker(
+            # Usar CircleMarker para mejor rendimiento que Marker
+            folium.CircleMarker(
                 location=coords,
+                radius=5,
                 popup=folium.Popup(popup_municipio, max_width=300),
                 tooltip=municipio['nombre'],
-                icon=folium.Icon(
-                    color=color,
-                    icon=icon,
-                    prefix='fa'
-                )
+                color='white',
+                fillColor=color,
+                fillOpacity=0.8,
+                weight=2
             ).add_to(group)
     
     def _calculate_bounds(self, cit_data_list: List[Dict]) -> List[List[float]]:

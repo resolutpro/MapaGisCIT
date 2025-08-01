@@ -247,13 +247,19 @@ def main():
         st.header("Mapa Interactivo")
         
         if st.session_state.processed_data:
-            # Generar mapa
-            with st.spinner("Generando mapa..."):
+            # Generar mapa con optimizaciones
+            with st.spinner("Generando mapa optimizado..."):
                 mapa = map_builder.create_map(st.session_state.processed_data)
                 st.session_state.current_map = mapa
             
-            # Mostrar mapa
-            st_folium(mapa, width=1200, height=600)
+            # Mostrar mapa con configuración optimizada
+            map_data = st_folium(
+                mapa, 
+                width=1200, 
+                height=600,
+                returned_objects=["bounds"],  # Reducir datos retornados
+                debug=False  # Desactivar debug para mejor rendimiento
+            )
             
             # Información detallada
             st.subheader("📋 Información Detallada")
