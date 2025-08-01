@@ -79,9 +79,24 @@ class MapBuilder:
         
         return mapa
     
-    def _crear_area_municipios(self, municipios_coords, areas_group, nombre_cit):
+    def _get_color_for_sede(self, index):
         """
-        Crea un área de influencia basada únicamente en la ubicación de los municipios
+        Retorna un color diferente para cada sede
+        """
+        colores_sedes = [
+            '#FF6B6B',  # Rojo suave
+            '#4ECDC4',  # Turquesa
+            '#45B7D1',  # Azul
+            '#96CEB4',  # Verde menta
+            '#FFEAA7',  # Amarillo suave
+            '#DDA0DD',  # Plum
+            '#98D8C8'   # Menta
+        ]
+        return colores_sedes[index % len(colores_sedes)]
+    
+    def _crear_area_municipios_sede(self, municipios_coords, areas_group, nombre_sede, color):
+        """
+        Crea un área de influencia específica para una sede basada en sus municipios
         """
         try:
             # Intentar crear hull convexo si tenemos scipy
@@ -104,10 +119,10 @@ class MapBuilder:
             
             folium.Polygon(
                 locations=hull_expandido,
-                popup=f"Área real de influencia: {nombre_cit}",
-                color=self.colors['area_influencia'],
-                fillColor=self.colors['area_influencia'],
-                fillOpacity=0.25,
+                popup=f"Área de influencia: {nombre_sede}<br>Municipios incluidos: {len(municipios_coords)}",
+                color=color,
+                fillColor=color,
+                fillOpacity=0.3,
                 weight=3,
                 opacity=0.8
             ).add_to(areas_group)
@@ -130,10 +145,10 @@ class MapBuilder:
             
             folium.Polygon(
                 locations=rectangulo,
-                popup=f"Área aproximada de influencia: {nombre_cit}",
-                color=self.colors['area_influencia'],
-                fillColor=self.colors['area_influencia'],
-                fillOpacity=0.2,
+                popup=f"Área aproximada: {nombre_sede}<br>Municipios: {len(municipios_coords)}",
+                color=color,
+                fillColor=color,
+                fillOpacity=0.25,
                 weight=2,
                 opacity=0.7
             ).add_to(areas_group)
@@ -179,59 +194,60 @@ class MapBuilder:
                     )
                 ).add_to(sede_group)
                 
-                # En lugar de círculos grandes, crear área basada únicamente en municipios
-                if i == 0 or sede['tipo'] == 'principal':
-                    municipios_coords = [m['coordenadas'] for m in cit_data['municipios'] 
-                                       if m.get('coordenadas') and m.get('en_area_influencia', True)]
+                # Crear área específica para cada sede con sus municipios asignados
+                municipios_sede = [m for m in cit_data['municipios'] 
+                                 if m.get('coordenadas') and m.get('en_area_influencia', True) 
+                                 and m.get('sede_mas_cercana') == sede['nombre']]
+                
+                if municipios_sede:
+                    municipios_coords = [m['coordenadas'] for m in municipios_sede]
                     
                     if len(municipios_coords) >= 3:
-                        # Crear polígono que envuelve los municipios
-                        self._crear_area_municipios(municipios_coords, areas_group, sede['nombre'])
-                    else:
-                        # Si hay pocos municipios, usar círculo pequeño alrededor de ellos
-                        if municipios_coords:
-                            # Centro de los municipios existentes
-                            centro_mun = [
-                                sum(coord[0] for coord in municipios_coords) / len(municipios_coords),
-                                sum(coord[1] for coord in municipios_coords) / len(municipios_coords)
-                            ]
-                            # Radio pequeño, máximo 15km
-                            radio_pequeno = min(15, radio_km * 0.3)
-                            
-                            folium.Circle(
-                                location=centro_mun,
-                                radius=radio_pequeno * 1000,
-                                popup=f"Área compacta: {sede['nombre']}<br>Radio: {radio_pequeno:.1f} km",
-                                color=self.colors['area_influencia'],
-                                fillColor=self.colors['area_influencia'],
-                                fillOpacity=0.2,
-                                weight=2,
-                                opacity=0.8
-                            ).add_to(areas_group)
+                        # Crear polígono específico para esta sede
+                        color_sede = self._get_color_for_sede(i)
+                        self._crear_area_municipios_sede(municipios_coords, areas_group, sede['nombre'], color_sede)
+                    elif len(municipios_coords) > 0:
+                        # Si hay pocos municipios, usar círculo pequeño
+                        centro_mun = [
+                            sum(coord[0] for coord in municipios_coords) / len(municipios_coords),
+                            sum(coord[1] for coord in municipios_coords) / len(municipios_coords)
+                        ]
+                        radio_pequeno = min(15, radio_km * 0.3)
+                        color_sede = self._get_color_for_sede(i)
+                        
+                        folium.Circle(
+                            location=centro_mun,
+                            radius=radio_pequeno * 1000,
+                            popup=f"Área de {sede['nombre']}<br>Municipios: {len(municipios_sede)}<br>Radio: {radio_pequeno:.1f} km",
+                            color=color_sede,
+                            fillColor=color_sede,
+                            fillOpacity=0.25,
+                            weight=2,
+                            opacity=0.8
+                        ).add_to(areas_group)
         else:
             # Compatibilidad con formato anterior
             sede_coords = cit_data['coordenadas_sede']
             
-            # Para formato anterior, también usar área basada en municipios
+            # Para formato anterior - crear área única ya que solo hay una sede
             municipios_coords = [m['coordenadas'] for m in cit_data['municipios'] 
                                if m.get('coordenadas') and m.get('en_area_influencia', True)]
             
             if len(municipios_coords) >= 3:
-                # Crear polígono que envuelve los municipios
-                self._crear_area_municipios(municipios_coords, areas_group, nombre_cit)
+                # Crear polígono que envuelve todos los municipios (formato anterior)
+                self._crear_area_municipios_sede(municipios_coords, areas_group, nombre_cit, self.colors['area_influencia'])
             elif municipios_coords:
                 # Centro de los municipios existentes
                 centro_mun = [
                     sum(coord[0] for coord in municipios_coords) / len(municipios_coords),
                     sum(coord[1] for coord in municipios_coords) / len(municipios_coords)
                 ]
-                # Radio pequeño, máximo 15km
                 radio_pequeno = min(15, radio_km * 0.3)
                 centro_circulo = centro_mun
                 radio_ajustado = radio_pequeno
             else:
                 centro_circulo = sede_coords
-                radio_ajustado = min(20, radio_km * 0.5)  # Radio muy reducido por defecto
+                radio_ajustado = min(20, radio_km * 0.5)
             
             popup_sede = f"""
             <b>🏢 {nombre_cit}</b><br>
@@ -348,12 +364,15 @@ class MapBuilder:
         """
         legend_html = '''
         <div style="position: fixed; 
-                    bottom: 50px; left: 50px; width: 180px; height: 140px; 
+                    bottom: 50px; left: 50px; width: 220px; height: 160px; 
                     background-color: white; border:2px solid grey; z-index:9999; 
-                    font-size:14px; padding: 10px">
-        <h4>Leyenda</h4>
-        <i style="color:#e74c3c;">●</i> Sedes CIT<br>
-        <i style="color:#3498db;">●</i> Área de influencia<br>
+                    font-size:13px; padding: 10px">
+        <h4>🗺️ Leyenda</h4>
+        <i style="color:#e74c3c;">●</i> Sede Principal CIT<br>
+        <i style="color:#8b0000;">●</i> Sede Secundaria CIT<br>
+        <i style="color:#FF6B6B;">▬</i> Área sede 1<br>
+        <i style="color:#4ECDC4;">▬</i> Área sede 2<br>
+        <i style="color:#45B7D1;">▬</i> Área sede 3<br>
         <i style="color:#27ae60;">●</i> Municipios en área<br>
         <i style="color:#f39c12;">●</i> Municipios fuera área<br>
         </div>
