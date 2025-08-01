@@ -154,4 +154,17 @@ Enhanced Excel structure support:
 - Raised population threshold to 10,000 for better coverage
 - Support for complex provincial structures like Badajoz
 
-The architecture now supports complex CIT structures while maintaining simplicity, reliability, and comprehensive GIS functionality for analyzing territorial influence across Spanish municipalities.
+**✅ Database Integration - 2025-01-31:**
+- PostgreSQL database for persistent storage of CIT data
+- Progressive map updates - each Excel upload adds to the cumulative map
+- Elimination of automatic radius/population criteria - user defines areas via Excel
+- Historic data management with activate/deactivate functionality
+- Real-time statistics and data management interface
+
+**✅ Simplified Processing Logic:**
+- All municipalities in Excel are automatically included in influence areas
+- No automatic filtering by distance or population criteria
+- User-defined areas of influence through Excel municipality lists
+- Enhanced geocoding precision for better coordinate accuracy
+
+The architecture now supports complex CIT structures with database persistence, progressive data accumulation, and user-controlled area definitions while maintaining simplicity, reliability, and comprehensive GIS functionality for analyzing territorial influence across Spanish municipalities.

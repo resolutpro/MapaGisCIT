@@ -13,6 +13,7 @@ from modules.geocoding_service import GeocodingService
 from modules.map_builder import MapBuilder
 from modules.influence_calculator import InfluenceCalculator
 from modules.cache_manager import CacheManager
+from modules.database_manager import DatabaseManager
 
 # Configuración de la página
 st.set_page_config(
@@ -33,9 +34,26 @@ def main():
     influence_calculator = InfluenceCalculator()
     map_builder = MapBuilder()
     
-    # Inicializar estado de sesión
-    if 'processed_data' not in st.session_state:
-        st.session_state.processed_data = []
+    # Inicializar base de datos
+    try:
+        db_manager = DatabaseManager()
+    except Exception as e:
+        st.error(f"Error conectando a la base de datos: {str(e)}")
+        st.stop()
+    
+    # Cargar datos desde la base de datos
+    @st.cache_data(ttl=60)  # Cache por 1 minuto
+    def load_database_data():
+        return db_manager.get_active_cit_data()
+    
+    # Inicializar estado de sesión con datos de BD
+    if 'refresh_data' not in st.session_state:
+        st.session_state.refresh_data = True
+        
+    if st.session_state.refresh_data:
+        st.session_state.processed_data = load_database_data()
+        st.session_state.refresh_data = False
+        
     if 'current_map' not in st.session_state:
         st.session_state.current_map = None
     
@@ -43,46 +61,52 @@ def main():
     with st.sidebar:
         st.header("⚙️ Configuración")
         
-        # Radio de influencia
-        influence_radius = st.slider(
-            "Radio de área de influencia (km)",
-            min_value=10,
-            max_value=50,
-            value=30,
-            step=5,
-            help="Radio en kilómetros para el área de influencia de cada CIT"
-        )
+        # Estadísticas de la base de datos
+        st.subheader("📊 Estadísticas")
+        try:
+            db_stats = db_manager.get_database_stats()
+            st.metric("CIT Activos", db_stats['cit_activos'])
+            st.metric("Total Municipios", db_stats['total_municipios_activos'])
+            st.metric("Total Sedes", db_stats['total_sedes_activas'])
+            st.metric("Geocodificados", f"{db_stats['porcentaje_geocodificado']:.1f}%")
+        except Exception as e:
+            st.error(f"Error cargando estadísticas: {str(e)}")
         
         st.divider()
         
-        # Botón para limpiar datos
-        if st.button("🗑️ Limpiar todos los datos", type="secondary"):
-            st.session_state.processed_data = []
-            st.session_state.current_map = None
-            st.success("Datos limpiados correctamente")
+        # Botón para refrescar datos
+        if st.button("🔄 Actualizar Mapa", help="Recargar datos desde la base de datos"):
+            st.session_state.refresh_data = True
             st.rerun()
         
-        # Mostrar estadísticas
-        if st.session_state.processed_data:
-            st.header("📊 Estadísticas")
-            total_cit = len(st.session_state.processed_data)
-            total_municipios = sum(len(data['municipios']) for data in st.session_state.processed_data)
-            
-            st.metric("CIT cargados", total_cit)
-            st.metric("Total municipios", total_municipios)
+        # Gestión de datos históricos
+        st.subheader("🗂️ Gestión de Datos")
+        if st.button("📋 Ver Historial", help="Ver todos los CIT cargados"):
+            with st.expander("Historial de CIT", expanded=True):
+                try:
+                    history = db_manager.get_cit_history()
+                    if history:
+                        df_history = pd.DataFrame(history)
+                        st.dataframe(df_history[['nombre_cit', 'fecha_carga', 'activo', 'total_municipios']], 
+                                   use_container_width=True)
+                    else:
+                        st.info("No hay datos en el historial")
+                except Exception as e:
+                    st.error(f"Error cargando historial: {str(e)}")
     
     # Interfaz principal
-    tab1, tab2, tab3 = st.tabs(["📁 Cargar Datos", "🗺️ Visualización", "📥 Exportar"])
+    tab1, tab2, tab3, tab4 = st.tabs(["📁 Cargar Datos", "🗺️ Visualización", "📥 Exportar", "🗂️ Gestión BD"])
     
     with tab1:
         st.header("Cargar archivo Excel")
         st.markdown("""
-        **Estructura requerida del archivo Excel:**
-        - Nombre del municipio
-        - Población
-        - Tiempo estimado de viaje (minutos)
-        - Indicador si está en área de influencia
-        - Dirección de la sede CIT
+        **La aplicación procesará:**
+        - ✅ **Sedes CIT**: Detecta automáticamente sede principal y secundarias
+        - ✅ **Municipios del área**: Geocodifica todos los municipios listados en el Excel
+        - ✅ **Áreas de influencia**: Crea polígonos basados en los municipios incluidos
+        - ✅ **Almacenamiento**: Guarda en base de datos para actualización progresiva del mapa
+        
+        **No necesitas preocuparte por criterios de radio o población** - la app usará exactamente los municipios que incluyas en tu Excel.
         """)
         
         uploaded_file = st.file_uploader(
@@ -168,12 +192,9 @@ def main():
                                     distance = distancia_minima['distancia']
                                     sede_mas_cercana = distancia_minima['sede']
                                     
-                                    # Criterios más flexibles: <50km O población <10000 (ajustado para Badajoz)
-                                    en_area_influencia = (
-                                        distance <= influence_radius * 1.5 or  # Mayor radio para provincias grandes
-                                        municipio.get('poblacion', 0) < 10000    # Mayor límite de población
-                                    )
-                                    municipio_data['en_area_influencia'] = en_area_influencia
+                                    # IMPORTANTE: Todos los municipios en el Excel están en área de influencia
+                                    # No aplicamos criterios automáticos - el usuario ya los ha seleccionado
+                                    municipio_data['en_area_influencia'] = True  # Siempre True
                                     municipio_data['distancia_km'] = round(distance, 2)
                                     municipio_data['sede_mas_cercana'] = sede_mas_cercana
                                     
@@ -184,17 +205,33 @@ def main():
                                 progress_bar.progress(0.2 + 0.8 * (i + 1) / total_municipios)
                                 time.sleep(0.1)  # Respetar límites de API
                             
-                            # Añadir datos procesados al estado de sesión
-                            processed_cit = {
-                                'nombre_cit': excel_data['sede_info']['cit_principal'],
-                                'sedes': sedes_geocodificadas,
-                                'coordenadas_sede': sede_principal['coordenadas'],  # Para compatibilidad
-                                'municipios': municipios_coords,
-                                'radio_influencia': influence_radius,
-                                'timestamp': datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-                            }
-                            
-                            st.session_state.processed_data.append(processed_cit)
+                            # Guardar en base de datos
+                            try:
+                                cit_id = db_manager.save_cit_data(
+                                    nombre_cit=excel_data['sede_info']['cit_principal'],
+                                    archivo_original=uploaded_file.name,
+                                    sedes_data=sedes_geocodificadas,
+                                    municipios_data=municipios_coords,
+                                    radio_influencia=30.0  # Valor fijo, no se usa para criterios
+                                )
+                                
+                                st.success(f"✅ Datos guardados en base de datos (ID: {cit_id})")
+                                
+                                # Refrescar datos de la sesión
+                                st.session_state.refresh_data = True
+                                
+                            except Exception as e:
+                                st.error(f"❌ Error guardando en base de datos: {str(e)}")
+                                # Mantener el comportamiento anterior como fallback
+                                processed_cit = {
+                                    'nombre_cit': excel_data['sede_info']['cit_principal'],
+                                    'sedes': sedes_geocodificadas,
+                                    'coordenadas_sede': sede_principal['coordenadas'],
+                                    'municipios': municipios_coords,
+                                    'radio_influencia': 30.0,
+                                    'timestamp': datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                                }
+                                st.session_state.processed_data.append(processed_cit)
                             
                             status_text.text("✅ Geocodificación completada")
                             progress_bar.progress(1.0)
@@ -307,6 +344,46 @@ def main():
                         st.write(f"- {file}")
         else:
             st.info("📝 No hay mapa para exportar. Primero carga datos y visualiza el mapa.")
+    
+    with tab4:
+        st.header("🗂️ Gestión de Base de Datos")
+        
+        # Estadísticas detalladas
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            st.subheader("📊 Estadísticas Detalladas")
+            try:
+                detailed_stats = db_manager.get_database_stats()
+                st.json(detailed_stats)
+            except Exception as e:
+                st.error(f"Error cargando estadísticas: {str(e)}")
+        
+        with col2:
+            st.subheader("🔧 Acciones")
+            
+            if st.button("🔄 Refrescar todo", help="Recargar todos los datos"):
+                st.session_state.refresh_data = True
+                st.rerun()
+            
+            st.divider()
+            
+            # Historial completo
+            st.subheader("📋 Historial Completo")
+            try:
+                history = db_manager.get_cit_history()
+                if history:
+                    df_history = pd.DataFrame(history)
+                    
+                    # Mostrar tabla
+                    st.dataframe(
+                        df_history[['id', 'nombre_cit', 'fecha_carga', 'activo', 'total_municipios', 'total_sedes']],
+                        use_container_width=True
+                    )
+                else:
+                    st.info("No hay datos en el historial")
+            except Exception as e:
+                st.error(f"Error cargando historial: {str(e)}")
 
 if __name__ == "__main__":
     main()
