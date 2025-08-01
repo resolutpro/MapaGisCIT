@@ -3,6 +3,8 @@ from folium import plugins
 import numpy as np
 from typing import List, Dict, Tuple
 import streamlit as st
+from .influence_calculator import InfluenceCalculator
+from .influence_calculator import InfluenceCalculator
 
 class MapBuilder:
     """
@@ -13,6 +15,9 @@ class MapBuilder:
         # Coordenadas del centro de España
         self.spain_center = [40.4168, -3.7038]
         self.default_zoom = 6
+        
+        # Inicializar calculadora de influencia
+        self.influence_calculator = InfluenceCalculator()
         
         # Colores para diferentes elementos
         self.colors = {
