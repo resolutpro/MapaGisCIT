@@ -293,14 +293,39 @@ def show_admin_interface(db_manager, excel_processor, geocoding_service, influen
                 if excel_data:
                     st.success(f"✅ Archivo procesado correctamente. {len(excel_data['municipios'])} municipios encontrados.")
                     
-                    # Mostrar preview de datos
+                    # Mostrar preview de datos con información de debugging
                     with st.expander("Vista previa de datos"):
                         st.write("**CIT Principal:**", excel_data['sede_info']['cit_principal'])
                         st.write("**Sedes encontradas:**")
                         for i, sede in enumerate(excel_data['sede_info']['sedes']):
                             st.write(f"  {i+1}. {sede['nombre']} ({sede['tipo']})")
+                        
+                        # DEBUGGING: Mostrar información sobre las columnas detectadas
+                        st.write("**🔍 DEBUG - Análisis de columnas del Excel:**")
+                        # Obtener información de columnas identificadas del procesador
+                        debug_info = excel_processor._identify_columns(pd.read_excel(uploaded_file).columns.str.lower().str.strip().tolist())
+                        for campo, columna_detectada in debug_info.items():
+                            if columna_detectada:
+                                st.write(f"  ✅ {campo}: '{columna_detectada}'")
+                            else:
+                                st.write(f"  ❌ {campo}: NO DETECTADA")
+                        
                         st.write("**Municipios:**")
-                        st.dataframe(pd.DataFrame(excel_data['municipios']))
+                        df_municipios = pd.DataFrame(excel_data['municipios'])
+                        st.dataframe(df_municipios)
+                        
+                        # DEBUGGING: Verificar si hay información de sede específica
+                        municipios_con_sede = [m for m in excel_data['municipios'] if m.get('sede_especifica')]
+                        if municipios_con_sede:
+                            st.write(f"**🎯 MUNICIPIOS CON SEDE ESPECÍFICA DETECTADA ({len(municipios_con_sede)}):**")
+                            for m in municipios_con_sede:
+                                st.write(f"  • {m['nombre']} → Sede: '{m['sede_especifica']}'")
+                        else:
+                            st.warning("⚠️ No se detectó ninguna columna con asignación específica de sedes a municipios")
+                            st.write("**Columnas disponibles en tu Excel:**")
+                            cols = pd.read_excel(uploaded_file).columns.tolist()
+                            for col in cols:
+                                st.write(f"  • '{col}'")
                     
                     # Geocodificar datos
                     if st.button("🌍 Geocodificar y añadir al mapa", type="primary"):
