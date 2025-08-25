@@ -210,8 +210,19 @@ class MapBuilder:
                 <b>Cargado:</b> {cit_data['timestamp']}
                 """
                 
-                # Color diferente para sede principal vs secundarias
-                color = 'red' if sede['tipo'] == 'principal' else 'darkred'
+                # Usar color específico para cada sede
+                color_sede = self._get_color_for_sede(i)
+                # Mapear colores hex a colores de iconos de Folium
+                color_map = {
+                    '#FF6B6B': 'red',      # Rojo suave
+                    '#4ECDC4': 'blue',     # Turquesa -> azul
+                    '#45B7D1': 'lightblue', # Azul
+                    '#96CEB4': 'green',    # Verde menta
+                    '#FFEAA7': 'orange',   # Amarillo suave -> naranja
+                    '#DDA0DD': 'purple',   # Plum
+                    '#98D8C8': 'lightgreen' # Menta
+                }
+                color = color_map.get(color_sede, 'red')
                 icon = 'building' if sede['tipo'] == 'principal' else 'home'
                 
                 folium.Marker(
@@ -314,6 +325,13 @@ class MapBuilder:
         
 
         
+        # Crear un diccionario para mapear sede a color
+        sede_colors = {}
+        if 'sedes' in cit_data and cit_data['sedes']:
+            for i, sede in enumerate(cit_data['sedes']):
+                color_hex = self._get_color_for_sede(i)
+                sede_colors[sede['nombre']] = color_hex
+        
         # Marcadores para municipios
         municipios_dentro = 0
         municipios_fuera = 0
@@ -338,25 +356,25 @@ class MapBuilder:
             """
             
             if en_area:
-                color = 'green'
-                icon = 'check'
+                # Usar el color de la sede correspondiente para municipios en área
+                municipio_color = sede_colors.get(sede_info, '#27ae60')  # Verde por defecto
                 group = municipios_dentro_group
                 municipios_dentro += 1
             else:
-                color = 'orange'
-                icon = 'times'
+                # Municipios fuera de área en naranja
+                municipio_color = '#f39c12'  # Naranja
                 group = municipios_fuera_group
                 municipios_fuera += 1
             
             # Usar CircleMarker para mejor rendimiento que Marker
             folium.CircleMarker(
                 location=coords,
-                radius=5,
+                radius=6,  # Ligeramente más grande para mejor visibilidad
                 popup=folium.Popup(popup_municipio, max_width=300),
                 tooltip=municipio['nombre'],
                 color='white',
-                fillColor=color,
-                fillOpacity=0.8,
+                fillColor=municipio_color,
+                fillOpacity=0.85,
                 weight=2
             ).add_to(group)
     
@@ -396,17 +414,17 @@ class MapBuilder:
         """
         legend_html = '''
         <div style="position: fixed; 
-                    bottom: 50px; left: 50px; width: 220px; height: 160px; 
+                    bottom: 50px; left: 50px; width: 270px; height: 180px; 
                     background-color: white; border:2px solid grey; z-index:9999; 
                     font-size:13px; padding: 10px">
         <h4>🗺️ Leyenda</h4>
-        <i style="color:#e74c3c;">●</i> Sede Principal CIT<br>
-        <i style="color:#8b0000;">●</i> Sede Secundaria CIT<br>
-        <i style="color:#FF6B6B;">▬</i> Área sede 1<br>
-        <i style="color:#4ECDC4;">▬</i> Área sede 2<br>
-        <i style="color:#45B7D1;">▬</i> Área sede 3<br>
-        <i style="color:#27ae60;">●</i> Municipios en área<br>
-        <i style="color:#f39c12;">●</i> Municipios fuera área<br>
+        <i style="color:#FF6B6B;">🏢</i> Sede 1 (roja) y sus municipios<br>
+        <i style="color:#4ECDC4;">🏢</i> Sede 2 (azul) y sus municipios<br>
+        <i style="color:#45B7D1;">🏢</i> Sede 3 (azul claro) y sus municipios<br>
+        <i style="color:#96CEB4;">🏢</i> Sede 4 (verde) y sus municipios<br>
+        <i style="color:#FFEAA7;">🏢</i> Sede 5 (naranja) y sus municipios<br>
+        <i style="color:#f39c12;">●</i> Municipios fuera de área<br>
+        <small>Cada sede tiene su color único que comparten sus municipios</small>
         </div>
         '''
         mapa.get_root().add_child(folium.Element(legend_html))
