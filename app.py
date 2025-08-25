@@ -345,21 +345,50 @@ def show_admin_interface(db_manager, excel_processor, geocoding_service, influen
                                     municipio_data = municipio.copy()
                                     municipio_data['coordenadas'] = coords
                                     
-                                    # Calcular distancia a la sede más cercana
-                                    distancias_sedes = []
-                                    for sede_geo in sedes_geocodificadas:
-                                        dist = influence_calculator.calculate_distance(
-                                            sede_geo['coordenadas'], coords
-                                        )
-                                        distancias_sedes.append({
-                                            'sede': sede_geo['nombre'],
-                                            'distancia': dist
-                                        })
+                                    # PRIORIZAR la sede específica del Excel si está disponible
+                                    sede_especifica_excel = municipio.get('sede_especifica')
                                     
-                                    # Usar la distancia mínima a cualquier sede
-                                    distancia_minima = min(distancias_sedes, key=lambda x: x['distancia'])
-                                    distance = distancia_minima['distancia']
-                                    sede_mas_cercana = distancia_minima['sede']
+                                    if sede_especifica_excel:
+                                        # Buscar la sede específica mencionada en el Excel
+                                        sede_encontrada = None
+                                        sede_mas_cercana = None
+                                        distance = None
+                                        
+                                        for sede_geo in sedes_geocodificadas:
+                                            # Buscar coincidencia exacta o parcial con la sede del Excel
+                                            if (sede_especifica_excel.lower() in sede_geo['nombre'].lower() or 
+                                                sede_geo['nombre'].lower() in sede_especifica_excel.lower()):
+                                                sede_encontrada = sede_geo
+                                                distance = influence_calculator.calculate_distance(
+                                                    sede_geo['coordenadas'], coords
+                                                )
+                                                sede_mas_cercana = sede_geo['nombre']
+                                                break
+                                        
+                                        # Si no se encontró coincidencia exacta, usar la primera sede disponible
+                                        if not sede_encontrada:
+                                            st.warning(f"⚠️ No se encontró la sede '{sede_especifica_excel}' para {municipio['nombre']}. Usando sede por defecto.")
+                                            sede_encontrada = sedes_geocodificadas[0]
+                                            distance = influence_calculator.calculate_distance(
+                                                sede_encontrada['coordenadas'], coords
+                                            )
+                                            sede_mas_cercana = sede_encontrada['nombre']
+                                    else:
+                                        # Fallback: Calcular distancia a la sede más cercana (comportamiento anterior)
+                                        distancias_sedes = []
+                                        for sede_geo in sedes_geocodificadas:
+                                            dist = influence_calculator.calculate_distance(
+                                                sede_geo['coordenadas'], coords
+                                            )
+                                            distancias_sedes.append({
+                                                'sede': sede_geo['nombre'],
+                                                'distancia': dist
+                                            })
+                                        
+                                        # Usar la distancia mínima a cualquier sede
+                                        distancia_minima = min(distancias_sedes, key=lambda x: x['distancia'])
+                                        distance = distancia_minima['distancia']
+                                        sede_mas_cercana = distancia_minima['sede']
                                     
                                     # IMPORTANTE: Todos los municipios en el Excel están en área de influencia
                                     # No aplicamos criterios automáticos - el usuario ya los ha seleccionado
