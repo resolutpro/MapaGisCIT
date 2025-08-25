@@ -54,7 +54,7 @@ def main():
     
     # Cargar datos desde la base de datos
     @st.cache_data(ttl=60)  # Cache por 1 minuto
-    def load_database_data():
+    def load_database_data(force_refresh=False):
         return db_manager.get_active_cit_data()
     
     # Inicializar estado de sesión con datos de BD
@@ -62,7 +62,9 @@ def main():
         st.session_state.refresh_data = True
         
     if st.session_state.refresh_data:
-        st.session_state.processed_data = load_database_data()
+        # Limpiar caché cuando se fuerza el refresco
+        load_database_data.clear()
+        st.session_state.processed_data = load_database_data(force_refresh=True)
         st.session_state.refresh_data = False
         
     if 'current_map' not in st.session_state:
