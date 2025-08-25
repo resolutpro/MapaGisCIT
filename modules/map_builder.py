@@ -325,12 +325,15 @@ class MapBuilder:
         
 
         
-        # Crear un diccionario para mapear sede a color
+        # Crear un diccionario para mapear sede a color - ASEGURAR CONSISTENCIA
         sede_colors = {}
         if 'sedes' in cit_data and cit_data['sedes']:
             for i, sede in enumerate(cit_data['sedes']):
                 color_hex = self._get_color_for_sede(i)
                 sede_colors[sede['nombre']] = color_hex
+                # DEBUG: También añadir variaciones posibles del nombre
+                nombre_limpio = sede['nombre'].strip().lower()
+                sede_colors[nombre_limpio] = color_hex
         
         # Marcadores para municipios
         municipios_dentro = 0
@@ -356,8 +359,30 @@ class MapBuilder:
             """
             
             if en_area:
-                # Usar el color de la sede correspondiente para municipios en área
-                municipio_color = sede_colors.get(sede_info, '#27ae60')  # Verde por defecto
+                # Buscar el color de la sede correspondiente con múltiples intentos
+                municipio_color = None
+                
+                # Intento 1: Coincidencia exacta
+                if sede_info in sede_colors:
+                    municipio_color = sede_colors[sede_info]
+                
+                # Intento 2: Coincidencia por nombre limpio
+                elif sede_info.strip().lower() in sede_colors:
+                    municipio_color = sede_colors[sede_info.strip().lower()]
+                
+                # Intento 3: Buscar parcialmente
+                else:
+                    for sede_nombre, color in sede_colors.items():
+                        if (sede_info.lower() in sede_nombre.lower() or 
+                            sede_nombre.lower() in sede_info.lower()):
+                            municipio_color = color
+                            break
+                
+                # Fallback si no se encuentra
+                if not municipio_color:
+                    municipio_color = '#27ae60'  # Verde por defecto
+                    print(f"DEBUG: No se encontró color para sede '{sede_info}' del municipio '{municipio['nombre']}'")
+                
                 group = municipios_dentro_group
                 municipios_dentro += 1
             else:
