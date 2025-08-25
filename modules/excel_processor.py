@@ -13,7 +13,7 @@ class ExcelProcessor:
             'municipio': ['municipio', 'nombre', 'nombre_municipio', 'municipality', 'ciudad', 'localidad'],
             'poblacion': ['poblacion', 'población', 'habitantes', 'population', 'pop', 'nº habitantes'],
             'tiempo': ['tiempo', 'tiempo_viaje', 'minutos', 'travel_time', 'time', 'min'],
-            'area_influencia': ['area_influencia', 'área_influencia', 'en_area', 'influence_area', 'dentro_area', 'incluido'],
+            'area_influencia': ['area_influencia', 'área_influencia', 'area de influencia', 'área de influencia', 'en_area', 'influence_area', 'dentro_area', 'incluido'],
             'sede': ['sede', 'direccion_sede', 'dirección_sede', 'ubicacion_sede', 'cit_location', 'centro', 'oficina'],
             'cit_principal': ['cit', 'cit_principal', 'provincia', 'region', 'centro_principal'],
             'sede_secundaria': ['sede_secundaria', 'otras_sedes', 'sedes_adicionales', 'sucursal'],
