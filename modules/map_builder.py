@@ -144,10 +144,11 @@ class MapBuilder:
                 popup=f"Área de influencia: {nombre_sede}<br>Municipios incluidos: {len(municipios_coords)}<br>🏢 Sede CIT incluida",
                 color=color,
                 fillColor=color,
-                fillOpacity=0.25,
-                weight=2,
-                opacity=0.7,
-                smoothFactor=1.0  # Simplificar para mejor rendimiento
+                fillOpacity=0.15,  # Menor opacidad para reducir superposición
+                weight=3,  # Contorno más grueso
+                opacity=0.9,  # Contorno más visible
+                dashArray="5, 5",  # Líneas discontinuas para diferenciación
+                smoothFactor=1.0
             ).add_to(areas_group)
             
         except ImportError:
@@ -176,9 +177,10 @@ class MapBuilder:
                 popup=f"Área aproximada: {nombre_sede}<br>Municipios: {len(municipios_coords)}<br>🏢 Sede CIT incluida",
                 color=color,
                 fillColor=color,
-                fillOpacity=0.2,
-                weight=2,
-                opacity=0.6,
+                fillOpacity=0.12,  # Menor opacidad
+                weight=3,  # Contorno más grueso
+                opacity=0.8,  # Contorno más visible
+                dashArray="8, 4",  # Líneas discontinuas diferentes
                 smoothFactor=1.0
             ).add_to(areas_group)
     
