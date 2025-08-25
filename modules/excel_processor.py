@@ -186,18 +186,25 @@ class ExcelProcessor:
             else:
                 municipio_data['tiempo_viaje'] = 0
             
-            # Indicador de área de influencia (opcional)
+            # IMPORTANTE: La columna "area de influencia" contiene la sede específica asignada
             if column_map['area_influencia'] is not None and pd.notna(row[column_map['area_influencia']]):
-                valor = str(row[column_map['area_influencia']]).lower()
-                municipio_data['declarado_en_area'] = valor in ['sí', 'si', 'yes', 'true', '1', 'dentro']
+                valor = str(row[column_map['area_influencia']]).strip()
+                
+                # Si contiene texto que parece nombre de sede, usarlo como sede específica
+                if valor and valor.lower() not in ['sí', 'si', 'yes', 'true', '1', 'dentro', 'no', 'false', '0', 'fuera']:
+                    municipio_data['sede_especifica'] = valor
+                    municipio_data['declarado_en_area'] = True  # Si tiene sede asignada, está en área
+                else:
+                    # Si es un valor booleano, tratarlo como indicador tradicional
+                    municipio_data['declarado_en_area'] = valor.lower() in ['sí', 'si', 'yes', 'true', '1', 'dentro']
+                    municipio_data['sede_especifica'] = None
             else:
                 municipio_data['declarado_en_area'] = False
-            
-            # IMPORTANTE: Sede específica asignada a este municipio (prioritaria)
-            if column_map['sede_asignada'] is not None and pd.notna(row[column_map['sede_asignada']]):
-                municipio_data['sede_especifica'] = str(row[column_map['sede_asignada']]).strip()
-            else:
                 municipio_data['sede_especifica'] = None
+            
+            # Fallback: Buscar sede específica en columna dedicada si existe
+            if not municipio_data.get('sede_especifica') and column_map['sede_asignada'] is not None and pd.notna(row[column_map['sede_asignada']]):
+                municipio_data['sede_especifica'] = str(row[column_map['sede_asignada']]).strip()
             
             municipios.append(municipio_data)
         
