@@ -113,32 +113,35 @@ class MapBuilder:
         ]
         return colores_sedes[index % len(colores_sedes)]
     
-    def _crear_area_municipios_sede(self, municipios_coords, areas_group, nombre_sede, color):
+    def _crear_area_municipios_sede(self, municipios_coords, sede_coords, areas_group, nombre_sede, color):
         """
         Crea un área de influencia específica para una sede basada en sus municipios
+        IMPORTANTE: Siempre incluye las coordenadas de la sede CIT en el área
         """
         try:
             # Intentar crear hull convexo si tenemos scipy
             import numpy as np
             from scipy.spatial import ConvexHull
             
-            coords_array = np.array(municipios_coords)
+            # CRUCIAL: Incluir las coordenadas de la sede en el cálculo del área
+            all_coords = municipios_coords + [sede_coords]
+            coords_array = np.array(all_coords)
             hull = ConvexHull(coords_array)
             hull_points = coords_array[hull.vertices].tolist()
             
-            # Expandir ligeramente el polígono (5% hacia afuera)
+            # Expandir ligeramente el polígono (10% hacia afuera para asegurar cobertura)
             centro = [np.mean([p[0] for p in hull_points]), np.mean([p[1] for p in hull_points])]
             hull_expandido = []
             for punto in hull_points:
-                # Mover cada punto 5% más lejos del centro
+                # Mover cada punto 10% más lejos del centro para garantizar que incluye todo
                 dx = punto[0] - centro[0]
                 dy = punto[1] - centro[1]
-                nuevo_punto = [punto[0] + dx * 0.05, punto[1] + dy * 0.05]
+                nuevo_punto = [punto[0] + dx * 0.10, punto[1] + dy * 0.10]
                 hull_expandido.append(nuevo_punto)
             
             folium.Polygon(
                 locations=hull_expandido,
-                popup=f"Área de influencia: {nombre_sede}<br>Municipios incluidos: {len(municipios_coords)}",
+                popup=f"Área de influencia: {nombre_sede}<br>Municipios incluidos: {len(municipios_coords)}<br>🏢 Sede CIT incluida",
                 color=color,
                 fillColor=color,
                 fillOpacity=0.25,
@@ -148,13 +151,18 @@ class MapBuilder:
             ).add_to(areas_group)
             
         except ImportError:
-            # Fallback: rectángulo que engloba todos los municipios
-            lats = [coord[0] for coord in municipios_coords]
-            lons = [coord[1] for coord in municipios_coords]
+            # Fallback: rectángulo que engloba todos los municipios + sede
+            all_coords = municipios_coords + [sede_coords]
+            lats = [coord[0] for coord in all_coords]
+            lons = [coord[1] for coord in all_coords]
             
-            # Expandir 5% en cada dirección
-            lat_margin = (max(lats) - min(lats)) * 0.05
-            lon_margin = (max(lons) - min(lons)) * 0.05
+            # Expandir 10% en cada dirección para asegurar cobertura completa
+            lat_margin = (max(lats) - min(lats)) * 0.10
+            lon_margin = (max(lons) - min(lons)) * 0.10
+            
+            # Margen mínimo para evitar áreas demasiado pequeñas
+            lat_margin = max(lat_margin, 0.01)  # ~1 km mínimo
+            lon_margin = max(lon_margin, 0.01)  # ~1 km mínimo
             
             rectangulo = [
                 [max(lats) + lat_margin, min(lons) - lon_margin],  # NW
@@ -165,7 +173,7 @@ class MapBuilder:
             
             folium.Polygon(
                 locations=rectangulo,
-                popup=f"Área aproximada: {nombre_sede}<br>Municipios: {len(municipios_coords)}",
+                popup=f"Área aproximada: {nombre_sede}<br>Municipios: {len(municipios_coords)}<br>🏢 Sede CIT incluida",
                 color=color,
                 fillColor=color,
                 fillOpacity=0.2,
@@ -226,7 +234,7 @@ class MapBuilder:
                     if len(municipios_coords) >= 3:
                         # Crear polígono específico para esta sede
                         color_sede = self._get_color_for_sede(i)
-                        self._crear_area_municipios_sede(municipios_coords, areas_group, sede['nombre'], color_sede)
+                        self._crear_area_municipios_sede(municipios_coords, sede_coords, areas_group, sede['nombre'], color_sede)
                     elif len(municipios_coords) > 0:
                         # Si hay pocos municipios, usar círculo pequeño
                         centro_mun = [
@@ -256,7 +264,7 @@ class MapBuilder:
             
             if len(municipios_coords) >= 3:
                 # Crear polígono que envuelve todos los municipios (formato anterior)
-                self._crear_area_municipios_sede(municipios_coords, areas_group, nombre_cit, self.colors['area_influencia'])
+                self._crear_area_municipios_sede(municipios_coords, sede_coords, areas_group, nombre_cit, self.colors['area_influencia'])
             elif municipios_coords:
                 # Centro de los municipios existentes
                 centro_mun = [
