@@ -44,8 +44,12 @@ class ExcelProcessor:
                 st.error("❌ El archivo no contiene las columnas requeridas")
                 return None
             
+            # Extraer nombre del CIT del archivo (prioritario)
+            filename = uploaded_file.name
+            cit_name_from_file = self._extract_cit_name_from_filename(filename)
+            
             # Extraer información de la sede
-            sede_info = self._extract_sede_info(df, column_map)
+            sede_info = self._extract_sede_info(df, column_map, cit_name_from_file)
             
             # Extraer información de municipios
             municipios_info = self._extract_municipios_info(df, column_map)
@@ -97,17 +101,42 @@ class ExcelProcessor:
         
         return True
     
-    def _extract_sede_info(self, df: pd.DataFrame, column_map: Dict[str, Optional[str]]) -> Dict:
+    def _extract_cit_name_from_filename(self, filename: str) -> str:
         """
-        Extrae información de la sede CIT incluyendo CIT principal y sedes secundarias
+        Extrae el nombre del CIT del nombre del archivo
+        
+        Args:
+            filename: Nombre del archivo Excel (ej: "CIT Cuenca.xlsx")
+            
+        Returns:
+            Nombre del CIT extraído del archivo
+        """
+        # Remover extensión
+        name_without_ext = filename.rsplit('.', 1)[0]
+        
+        # Si ya empieza con "CIT", usar tal como está
+        if name_without_ext.upper().startswith('CIT'):
+            return name_without_ext.strip()
+        
+        # Si no, agregar "CIT" al principio
+        return f"CIT {name_without_ext.strip()}"
+    
+    def _extract_sede_info(self, df: pd.DataFrame, column_map: Dict[str, Optional[str]], cit_name_from_file: str = None) -> Dict:
+        """
+        Extrae información de la sede CIT
+        
+        Args:
+            df: DataFrame con datos del Excel
+            column_map: Mapeo de columnas identificadas
+            cit_name_from_file: Nombre del CIT extraído del archivo (prioritario)
         """
         resultado = {
-            'cit_principal': None,
+            'cit_principal': cit_name_from_file,  # Usar nombre del archivo como prioritario
             'sedes': []
         }
         
-        # Extraer CIT principal (nombre de la provincia/región)
-        if column_map['cit_principal'] is not None:
+        # Solo si no tenemos nombre del archivo, intentar extraer de columnas
+        if not resultado['cit_principal'] and column_map['cit_principal'] is not None:
             cit_values = df[column_map['cit_principal']].dropna().unique()
             if len(cit_values) > 0:
                 resultado['cit_principal'] = str(cit_values[0]).strip()
@@ -132,22 +161,28 @@ class ExcelProcessor:
                         'tipo': 'secundaria'
                     })
         
-        # Si no hay CIT principal identificado, usar el primero disponible o el nombre del archivo
+        # Fallback solo si no hay nombre de archivo ni de columnas
         if not resultado['cit_principal']:
             if resultado['sedes']:
-                # Intentar extraer provincia del nombre de la sede
+                # Como último recurso, usar nombre de la primera sede pero con prefijo CIT
                 primera_sede = resultado['sedes'][0]['nombre']
                 if ',' in primera_sede:
-                    resultado['cit_principal'] = primera_sede.split(',')[-1].strip()
+                    provincia = primera_sede.split(',')[-1].strip()
+                    resultado['cit_principal'] = f"CIT {provincia}"
                 else:
-                    resultado['cit_principal'] = primera_sede
+                    resultado['cit_principal'] = f"CIT {primera_sede}"
             else:
                 resultado['cit_principal'] = "CIT - Sin especificar"
         
-        # Si no hay sedes, crear una por defecto
+        # Si no hay sedes, crear una por defecto usando el territorio del CIT
         if not resultado['sedes']:
+            # Extraer territorio del nombre del CIT (quitar "CIT" del principio)
+            territorio = resultado['cit_principal']
+            if territorio.upper().startswith('CIT '):
+                territorio = territorio[4:].strip()
+            
             resultado['sedes'] = [{
-                'nombre': f"{resultado['cit_principal']}, España",
+                'nombre': f"{territorio}, España",
                 'tipo': 'principal'
             }]
         
