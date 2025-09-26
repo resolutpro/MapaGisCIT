@@ -77,6 +77,8 @@ const AdminPage = () => {
         alert(`CIT subido correctamente: ${result.message}`);
         setUploadData({ file: null, citName: '', radius: 50 });
         fetchCITs();
+        // Reset file input
+        document.getElementById('file-input').value = '';
       } else {
         const error = await response.json();
         alert(`Error: ${error.detail}`);
@@ -89,7 +91,7 @@ const AdminPage = () => {
   };
 
   const handleDelete = async (citName) => {
-    if (!confirm(`¿Estás seguro de eliminar el CIT "${citName}"?`)) {
+    if (!window.confirm(`¿Estás seguro de eliminar el CIT "${citName}"?`)) {
       return;
     }
 
@@ -112,26 +114,28 @@ const AdminPage = () => {
   if (!isAuthenticated) {
     return (
       <div className="admin-page">
-        <div className="admin-login">
+        <div className="login-container">
           <div className="login-card">
             <div className="login-header">
-              <Lock size={32} />
-              <h2>Panel de Administración</h2>
+              <Lock size={48} color="#2563EB" />
+              <h2>Acceso Administrativo</h2>
               <p>Introduce tu código de administración</p>
             </div>
-            
+
             <form onSubmit={handleLogin} className="login-form">
-              <input
-                type="password"
-                value={adminCode}
-                onChange={(e) => setAdminCode(e.target.value)}
-                placeholder="Código de administración"
-                className="admin-input"
-                required
-              />
-              
+              <div className="form-group">
+                <input
+                  type="password"
+                  value={adminCode}
+                  onChange={(e) => setAdminCode(e.target.value)}
+                  placeholder="Código de administración"
+                  className="form-input"
+                  required
+                />
+              </div>
+
               {error && <div className="error-message">{error}</div>}
-              
+
               <button type="submit" className="login-button">
                 Acceder
               </button>
@@ -146,114 +150,99 @@ const AdminPage = () => {
     <div className="admin-page">
       <div className="admin-header">
         <h1>Panel de Administración</h1>
-        <div className="admin-status">
-          <CheckCircle size={16} />
-          <span>Autenticado</span>
-        </div>
+        <p>Gestiona los datos de los CITs</p>
       </div>
 
-      {/* Formulario de subida */}
-      <section className="upload-section">
+      {/* Upload Section */}
+      <section className="admin-section">
         <h2>Subir Nuevo CIT</h2>
         <form onSubmit={handleUpload} className="upload-form">
-          <div className="form-group">
-            <label>Archivo Excel:</label>
-            <input
-              type="file"
-              accept=".xlsx,.xls"
-              onChange={(e) => setUploadData({...uploadData, file: e.target.files[0]})}
-              className="file-input"
-              required
-            />
+          <div className="form-row">
+            <div className="form-group">
+              <label>Archivo Excel</label>
+              <input
+                id="file-input"
+                type="file"
+                accept=".xlsx,.xls"
+                onChange={(e) => setUploadData({
+                  ...uploadData,
+                  file: e.target.files[0]
+                })}
+                className="form-input"
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Nombre del CIT</label>
+              <input
+                type="text"
+                value={uploadData.citName}
+                onChange={(e) => setUploadData({
+                  ...uploadData,
+                  citName: e.target.value
+                })}
+                placeholder="Ej: CIT Valencia"
+                className="form-input"
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Radio de influencia (km)</label>
+              <input
+                type="number"
+                value={uploadData.radius}
+                onChange={(e) => setUploadData({
+                  ...uploadData,
+                  radius: parseFloat(e.target.value)
+                })}
+                min="1"
+                max="200"
+                className="form-input"
+                required
+              />
+            </div>
           </div>
-          
-          <div className="form-group">
-            <label>Nombre del CIT:</label>
-            <input
-              type="text"
-              value={uploadData.citName}
-              onChange={(e) => setUploadData({...uploadData, citName: e.target.value})}
-              placeholder="Ej: Madrid Norte"
-              className="admin-input"
-              required
-            />
-          </div>
-          
-          <div className="form-group">
-            <label>Radio de influencia (km):</label>
-            <input
-              type="number"
-              value={uploadData.radius}
-              onChange={(e) => setUploadData({...uploadData, radius: parseFloat(e.target.value)})}
-              min="1"
-              max="200"
-              className="admin-input"
-              required
-            />
-          </div>
-          
-          <button 
-            type="submit" 
-            className="upload-button"
+
+          <button
+            type="submit"
             disabled={uploading}
+            className="upload-button"
           >
-            {uploading ? (
-              <>
-                <div className="spinner"></div>
-                Procesando...
-              </>
-            ) : (
-              <>
-                <Upload size={16} />
-                Subir CIT
-              </>
-            )}
+            <Upload size={20} />
+            {uploading ? 'Subiendo...' : 'Subir CIT'}
           </button>
         </form>
       </section>
 
-      {/* Lista de CITs */}
-      <section className="cits-section">
+      {/* CITs List */}
+      <section className="admin-section">
         <h2>CITs Existentes</h2>
         {cits.length === 0 ? (
-          <p className="no-data">No hay CITs cargados</p>
+          <div className="empty-state">
+            <p>No hay CITs configurados</p>
+          </div>
         ) : (
-          <div className="cits-grid">
+          <div className="cits-list">
             {cits.map(([citName, citData]) => (
-              <div key={citName} className="cit-card">
-                <div className="cit-header">
-                  <h3>CIT {citName}</h3>
-                  <button
-                    onClick={() => handleDelete(citName)}
-                    className="delete-button"
-                    title="Eliminar CIT"
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                </div>
-                
-                <div className="cit-stats">
-                  <div className="stat">
-                    <span className="stat-label">Sedes:</span>
-                    <span className="stat-value">{citData.sedes?.length || 0}</span>
-                  </div>
-                  <div className="stat">
-                    <span className="stat-label">Municipios:</span>
-                    <span className="stat-value">{citData.municipios?.length || 0}</span>
-                  </div>
-                  <div className="stat">
-                    <span className="stat-label">En área:</span>
-                    <span className="stat-value">
-                      {citData.municipios?.filter(m => m.en_area_influencia).length || 0}
-                    </span>
+              <div key={citName} className="cit-item">
+                <div className="cit-info">
+                  <h3>{citName}</h3>
+                  <div className="cit-stats">
+                    <span>Sedes: {citData.sedes?.length || 0}</span>
+                    <span>Municipios: {citData.municipios?.length || 0}</span>
+                    <span>Radio: {citData.area_influencia?.radio_km || 0} km</span>
                   </div>
                 </div>
-                
-                {citData.fecha_subida && (
-                  <div className="cit-date">
-                    Subido: {new Date(citData.fecha_subida).toLocaleDateString()}
-                  </div>
-                )}
+
+                <button
+                  onClick={() => handleDelete(citName)}
+                  className="delete-button"
+                >
+                  <Trash2 size={16} />
+                  Eliminar
+                </button>
               </div>
             ))}
           </div>

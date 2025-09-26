@@ -1,32 +1,16 @@
 
 import React, { useState, useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Circle } from 'react-leaflet';
-import L from 'leaflet';
+import { Building2, MapPin } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
+import L from 'leaflet';
 
-// Fix para iconos de Leaflet en React
+// Fix para los iconos de Leaflet
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
-  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
-});
-
-// Iconos personalizados
-const citIcon = new L.Icon({
-  iconUrl: 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/images/marker-icon.png',
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  className: 'cit-marker'
-});
-
-const municipioIcon = new L.Icon({
-  iconUrl: 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/images/marker-icon.png',
-  iconSize: [20, 33],
-  iconAnchor: [10, 33],
-  popupAnchor: [1, -28],
-  className: 'municipio-marker'
+  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
+  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
+  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
 });
 
 const MapPage = () => {
@@ -36,7 +20,7 @@ const MapPage = () => {
     municipalities: []
   });
   const [loading, setLoading] = useState(true);
-  const [selectedCIT, setSelectedCIT] = useState('all');
+  const [selectedLayer, setSelectedLayer] = useState('all');
 
   useEffect(() => {
     fetchMapData();
@@ -54,43 +38,28 @@ const MapPage = () => {
     }
   };
 
-  const getCITNames = () => {
-    const citNames = new Set();
-    mapData.centers.forEach(center => {
-      const citName = center.name.split(' - ')[0].replace('CIT ', '');
-      citNames.add(citName);
-    });
-    return Array.from(citNames);
-  };
+  const centerIcon = new L.Icon({
+    iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
+    shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
+    iconSize: [25, 41],
+    iconAnchor: [12, 41],
+    popupAnchor: [1, -34],
+    shadowSize: [41, 41]
+  });
 
-  const getFilteredData = () => {
-    if (selectedCIT === 'all') return mapData;
-    
-    return {
-      centers: mapData.centers.filter(center => 
-        center.name.includes(`CIT ${selectedCIT}`)
-      ),
-      areas: mapData.areas.filter(area => 
-        area.cit_name === selectedCIT
-      ),
-      municipalities: mapData.municipalities.filter(municipality => 
-        municipality.cit_name === selectedCIT
-      )
-    };
-  };
-
-  const getMapCenter = () => {
-    const filteredData = getFilteredData();
-    if (filteredData.centers.length > 0) {
-      return [filteredData.centers[0].lat, filteredData.centers[0].lon];
-    }
-    return [40.4168, -3.7038]; // Madrid por defecto
-  };
+  const municipalityIcon = new L.Icon({
+    iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
+    shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
+    iconSize: [25, 41],
+    iconAnchor: [12, 41],
+    popupAnchor: [1, -34],
+    shadowSize: [41, 41]
+  });
 
   if (loading) {
     return (
       <div className="map-page">
-        <div className="map-loading">
+        <div className="loading-container">
           <div className="loading-spinner"></div>
           <p>Cargando mapa...</p>
         </div>
@@ -98,107 +67,120 @@ const MapPage = () => {
     );
   }
 
-  const filteredData = getFilteredData();
+  const defaultCenter = mapData.centers.length > 0 
+    ? [mapData.centers[0].lat, mapData.centers[0].lon]
+    : [40.4168, -3.7038]; // Madrid por defecto
 
   return (
     <div className="map-page">
-      <div className="map-header">
-        <h1>Mapa Interactivo CIT</h1>
-        
-        <div className="map-controls">
-          <select 
-            value={selectedCIT} 
-            onChange={(e) => setSelectedCIT(e.target.value)}
-            className="cit-selector"
-          >
-            <option value="all">Todos los CIT</option>
-            {getCITNames().map(citName => (
-              <option key={citName} value={citName}>CIT {citName}</option>
-            ))}
-          </select>
+      <div className="map-controls">
+        <h2>Mapa de CITs</h2>
+        <div className="layer-controls">
+          <label>
+            <input
+              type="radio"
+              name="layer"
+              value="all"
+              checked={selectedLayer === 'all'}
+              onChange={(e) => setSelectedLayer(e.target.value)}
+            />
+            Mostrar todo
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="layer"
+              value="centers"
+              checked={selectedLayer === 'centers'}
+              onChange={(e) => setSelectedLayer(e.target.value)}
+            />
+            Solo CITs
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="layer"
+              value="areas"
+              checked={selectedLayer === 'areas'}
+              onChange={(e) => setSelectedLayer(e.target.value)}
+            />
+            Áreas de influencia
+          </label>
         </div>
       </div>
 
       <div className="map-container">
         <MapContainer
-          center={getMapCenter()}
-          zoom={8}
-          style={{ height: '70vh', width: '100%' }}
+          center={defaultCenter}
+          zoom={6}
+          style={{ height: '100%', width: '100%' }}
         >
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
-          
-          {/* Áreas de influencia */}
-          {filteredData.areas.map(area => (
-            <Circle
-              key={area.id}
-              center={[area.center_lat, area.center_lon]}
-              radius={area.radius_km * 1000}
-              pathOptions={{
-                color: '#2563EB',
-                fillColor: '#2563EB',
-                fillOpacity: 0.1,
-                weight: 2
-              }}
-            >
-              <Popup>
-                <strong>Área de Influencia</strong><br />
-                CIT: {area.cit_name}<br />
-                Radio: {area.radius_km} km
-              </Popup>
-            </Circle>
-          ))}
-          
-          {/* Sedes CIT */}
-          {filteredData.centers.map(center => (
-            <Marker
-              key={center.id}
-              position={[center.lat, center.lon]}
-              icon={citIcon}
-            >
-              <Popup>
-                <strong>{center.name}</strong><br />
-                Tipo: Sede CIT
-              </Popup>
-            </Marker>
-          ))}
-          
-          {/* Municipios */}
-          {filteredData.municipalities.map(municipality => (
-            <Marker
-              key={municipality.id}
-              position={[municipality.lat, municipality.lon]}
-              icon={municipioIcon}
-            >
-              <Popup>
-                <strong>{municipality.name}</strong><br />
-                CIT: {municipality.cit_name}<br />
-                Población: {municipality.population.toLocaleString()}<br />
-                Distancia: {municipality.distance_km.toFixed(1)} km<br />
-                En área: {municipality.in_influence_area ? 'Sí' : 'No'}
-              </Popup>
-            </Marker>
-          ))}
-        </MapContainer>
-      </div>
 
-      <div className="map-stats">
-        <div className="stat-item">
-          <span className="stat-label">CITs mostrados:</span>
-          <span className="stat-value">{filteredData.centers.length}</span>
-        </div>
-        <div className="stat-item">
-          <span className="stat-label">Municipios:</span>
-          <span className="stat-value">{filteredData.municipalities.length}</span>
-        </div>
-        <div className="stat-item">
-          <span className="stat-label">En área de influencia:</span>
-          <span className="stat-value">
-            {filteredData.municipalities.filter(m => m.in_influence_area).length}
-          </span>
-        </div>
+          {/* CIT Centers */}
+          {(selectedLayer === 'all' || selectedLayer === 'centers') &&
+            mapData.centers.map((center) => (
+              <Marker
+                key={center.id}
+                position={[center.lat, center.lon]}
+                icon={centerIcon}
+              >
+                <Popup>
+                  <div className="popup-content">
+                    <h4>{center.name}</h4>
+                    <p><strong>Tipo:</strong> Centro CIT</p>
+                    <p><strong>Coordenadas:</strong> {center.lat.toFixed(4)}, {center.lon.toFixed(4)}</p>
+                  </div>
+                </Popup>
+              </Marker>
+            ))}
+
+          {/* Influence Areas */}
+          {(selectedLayer === 'all' || selectedLayer === 'areas') &&
+            mapData.areas.map((area) => (
+              <Circle
+                key={area.id}
+                center={[area.center_lat, area.center_lon]}
+                radius={area.radius_km * 1000}
+                pathOptions={{
+                  color: '#2563EB',
+                  fillColor: '#2563EB',
+                  fillOpacity: 0.1
+                }}
+              >
+                <Popup>
+                  <div className="popup-content">
+                    <h4>{area.cit_name}</h4>
+                    <p><strong>Radio:</strong> {area.radius_km} km</p>
+                    <p><strong>Centro:</strong> {area.center_lat.toFixed(4)}, {area.center_lon.toFixed(4)}</p>
+                  </div>
+                </Popup>
+              </Circle>
+            ))}
+
+          {/* Municipalities */}
+          {selectedLayer === 'all' &&
+            mapData.municipalities.map((municipality) => (
+              <Marker
+                key={municipality.id}
+                position={[municipality.lat, municipality.lon]}
+                icon={municipalityIcon}
+              >
+                <Popup>
+                  <div className="popup-content">
+                    <h4>{municipality.name}</h4>
+                    <p><strong>CIT:</strong> {municipality.cit_name}</p>
+                    <p><strong>Población:</strong> {municipality.population.toLocaleString()}</p>
+                    <p><strong>Distancia:</strong> {municipality.distance_km.toFixed(1)} km</p>
+                    <p><strong>En área:</strong> {municipality.in_influence_area ? 'Sí' : 'No'}</p>
+                  </div>
+                </Popup>
+              </Marker>
+            ))}
+        </MapContainer>
       </div>
     </div>
   );
