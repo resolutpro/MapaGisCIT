@@ -1,0 +1,25 @@
+
+# Nuevo workflow para desarrollo
+[[workflows.workflow]]
+name = "Dev Full Stack"
+author = "migration"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd backend && python main.py"
+waitForPort = 8000
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd frontend && npm start"
+waitForPort = 3000
+
+# Workflow para solo backend
+[[workflows.workflow]]
+name = "Backend API"
+author = "migration"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd backend && python main.py"
+waitForPort = 8000
