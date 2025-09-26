@@ -9,7 +9,7 @@ deploymentTarget = "autoscale"
 run = ["streamlit", "run", "app.py", "--server.port", "5000"]
 
 [workflows]
-runButton = "Full Stack Dev"
+runButton = "Full Stack CIT"
 
 [[workflows.workflow]]
 name = "Project"
@@ -52,6 +52,19 @@ args = "cd frontend && npm start"
 
 [[workflows.workflow]]
 name = "Full Stack Dev"
+author = 38179434
+mode = "parallel"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd backend && python main.py"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd frontend && npm start"
+
+[[workflows.workflow]]
+name = "Full Stack CIT"
 author = 38179434
 mode = "parallel"
 
