@@ -1,105 +1,75 @@
-
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import styled from 'styled-components';
-import { Home, Map, Download, HelpCircle, Settings } from 'lucide-react';
+import { Home, Map, Settings, Download } from 'lucide-react';
 
-const NavContainer = styled.nav`
-  background: white;
-  border-bottom: 1px solid #E5E7EB;
-  padding: 1rem 0;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-`;
-
-const NavContent = styled.div`
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0 1rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-`;
-
-const Logo = styled.div`
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #2563EB;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-`;
-
-const NavMenu = styled.div`
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-
-  @media (max-width: 768px) {
-    gap: 0.5rem;
-  }
-`;
-
-const NavLink = styled(Link)`
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  border-radius: 8px;
-  text-decoration: none;
-  color: ${props => props.$active ? '#2563EB' : '#6B7280'};
-  background: ${props => props.$active ? '#EBF4FF' : 'transparent'};
-  font-weight: 500;
-  transition: all 0.2s;
-
-  &:hover {
-    background: #F3F4F6;
-    color: #2563EB;
-  }
-
-  @media (max-width: 768px) {
-    padding: 0.5rem;
-    span {
-      display: none;
-    }
-  }
-`;
-
-function Navigation() {
+const Navigation = () => {
   const location = useLocation();
 
-  const navItems = [
-    { path: '/', label: 'Inicio', icon: Home },
-    { path: '/mapa', label: 'Mapa', icon: Map },
-    { path: '/exportar', label: 'Exportar', icon: Download },
-    { path: '/ayuda', label: 'Ayuda', icon: HelpCircle },
-    { path: '/admin', label: 'Admin', icon: Settings },
-  ];
+  const handleExport = async () => {
+    try {
+      const response = await fetch('/api/export/html');
+      if (response.ok) {
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `mapa_cit_${new Date().toISOString().split('T')[0]}.html`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+      } else {
+        alert('Error al exportar el mapa');
+      }
+    } catch (error) {
+      alert('Error al exportar el mapa');
+    }
+  };
 
   return (
-    <NavContainer>
-      <NavContent>
-        <Logo>
-          🏢 Mapa CIT
-        </Logo>
-        
-        <NavMenu>
-          {navItems.map(({ path, label, icon: Icon }) => (
-            <NavLink
-              key={path}
-              to={path}
-              $active={location.pathname === path}
-            >
-              <Icon size={18} />
-              <span>{label}</span>
-            </NavLink>
-          ))}
-        </NavMenu>
-      </NavContent>
-    </NavContainer>
+    <nav className="navigation">
+      <div className="nav-container">
+        <div className="nav-brand">
+          <h1>Mapa CIT</h1>
+          <span className="nav-subtitle">Centros de Innovación Territorial</span>
+        </div>
+
+        <div className="nav-links">
+          <Link
+            to="/"
+            className={`nav-link ${location.pathname === '/' ? 'active' : ''}`}
+          >
+            <Home size={20} />
+            <span>Inicio</span>
+          </Link>
+
+          <Link
+            to="/mapa"
+            className={`nav-link ${location.pathname === '/mapa' ? 'active' : ''}`}
+          >
+            <Map size={20} />
+            <span>Mapa</span>
+          </Link>
+
+          <button
+            onClick={handleExport}
+            className="nav-link nav-button"
+          >
+            <Download size={20} />
+            <span>Exportar HTML</span>
+          </button>
+
+          <Link
+            to="/admin"
+            className={`nav-link ${location.pathname === '/admin' ? 'active' : ''}`}
+          >
+            <Settings size={20} />
+            <span>Admin</span>
+          </Link>
+        </div>
+      </div>
+    </nav>
   );
-}
+};
 
 export default Navigation;

@@ -9,7 +9,7 @@ deploymentTarget = "autoscale"
 run = ["streamlit", "run", "app.py", "--server.port", "5000"]
 
 [workflows]
-runButton = "Full Stack Dev"
+runButton = "Project"
 
 [[workflows.workflow]]
 name = "Project"
@@ -18,11 +18,31 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "CIT Mapper App"
+args = "Full Stack Dev"
+
+[[workflows.workflow]]
+name = "Full Stack Dev"
+mode = "parallel"
+author = "migration"
 
 [[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "install_dependencies"
+task = "shell.exec"
+args = "cd backend && python main.py"
+waitForPort = 8000
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd frontend && npm start"
+waitForPort = 3000
+
+[[workflows.workflow]]
+name = "Backend Only"
+author = "migration"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd backend && python main.py"
+waitForPort = 8000
 
 [[workflows.workflow]]
 name = "CIT Mapper App"
@@ -32,36 +52,6 @@ author = "agent"
 task = "shell.exec"
 args = "streamlit run app.py --server.port 5000"
 waitForPort = 5000
-
-[[workflows.workflow]]
-name = "install_dependencies"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "uv add folium streamlit-folium requests pandas openpyxl"
-
-[[workflows.workflow]]
-name = "Frontend React"
-author = 38179434
-mode = "sequential"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "cd frontend && npm start"
-
-[[workflows.workflow]]
-name = "Full Stack Dev"
-author = 38179434
-mode = "parallel"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "cd backend && python main.py"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "cd frontend && npm start"
 
 [[ports]]
 localPort = 5000
