@@ -42,15 +42,54 @@ class CITData(Base):
     def __repr__(self):
         return f"<CITData(nombre='{self.nombre_cit}', archivo='{self.archivo_original}')>"
 
+# Función global cacheada para datos CIT (fuera de la clase para hash correcto)
+@st.cache_data(ttl=3600, show_spinner=False)
+def _get_cached_cit_data(db_url: str, cache_key: str) -> List[Dict]:
+    """
+    Obtiene datos CIT de la base de datos (CACHEADO GLOBALMENTE)
+    
+    Args:
+        db_url: URL de conexión a la base de datos
+        cache_key: Timestamp para invalidación de caché
+    """
+    engine = create_engine(db_url)
+    SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    session = SessionLocal()
+    
+    try:
+        records = session.query(CITData).filter(CITData.activo.is_(True)).all()
+        
+        result = []
+        for record in records:
+            result.append({
+                'id': record.id,
+                'nombre_cit': record.nombre_cit,
+                'archivo_original': record.archivo_original,
+                'fecha_carga': record.fecha_carga.strftime("%Y-%m-%d %H:%M:%S"),
+                'sedes': record.sedes_data,
+                'municipios': record.municipios_data,
+                'radio_influencia': record.radio_influencia,
+                'total_municipios': record.total_municipios,
+                'total_sedes': record.total_sedes,
+                'municipios_geocodificados': record.municipios_geocodificados,
+                'coordenadas_sede': record.sedes_data[0]['coordenadas'] if record.sedes_data else None,
+                'timestamp': record.fecha_carga.strftime("%Y-%m-%d %H:%M:%S")
+            })
+        
+        return result
+        
+    finally:
+        session.close()
+
 class DatabaseManager:
     """Gestor de base de datos para la aplicación CIT Mapper"""
     
     def __init__(self):
-        self.database_url = os.getenv('DATABASE_URL')
-        if not self.database_url:
+        self.db_url = os.getenv('DATABASE_URL')
+        if not self.db_url:
             raise ValueError("DATABASE_URL no está configurada")
         
-        self.engine = create_engine(self.database_url)
+        self.engine = create_engine(self.db_url)
         self.SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=self.engine)
         
         # Crear tablas si no existen
@@ -114,47 +153,13 @@ class DatabaseManager:
         finally:
             session.close()
     
-    @st.cache_data(ttl=3600, show_spinner=False)
-    def get_active_cit_data_cached(_self, cache_key: str) -> List[Dict]:
-        """
-        Obtiene todos los CIT activos para mostrar en el mapa (CACHEADO)
-        
-        Args:
-            cache_key: Timestamp de última actualización para invalidar caché
-        """
-        session = _self.SessionLocal()
-        try:
-            records = session.query(CITData).filter(CITData.activo.is_(True)).all()
-            
-            result = []
-            for record in records:
-                result.append({
-                    'id': record.id,
-                    'nombre_cit': record.nombre_cit,
-                    'archivo_original': record.archivo_original,
-                    'fecha_carga': record.fecha_carga.strftime("%Y-%m-%d %H:%M:%S"),
-                    'sedes': record.sedes_data,
-                    'municipios': record.municipios_data,
-                    'radio_influencia': record.radio_influencia,
-                    'total_municipios': record.total_municipios,
-                    'total_sedes': record.total_sedes,
-                    'municipios_geocodificados': record.municipios_geocodificados,
-                    # Para compatibilidad con el formato anterior
-                    'coordenadas_sede': record.sedes_data[0]['coordenadas'] if record.sedes_data else None,
-                    'timestamp': record.fecha_carga.strftime("%Y-%m-%d %H:%M:%S")
-                })
-            
-            return result
-            
-        finally:
-            session.close()
-    
     def get_active_cit_data(self) -> List[Dict]:
         """
-        Obtiene todos los CIT activos (usa caché inteligente)
+        Obtiene todos los CIT activos (usa caché global inteligente)
         """
         cache_key = self.get_last_update_timestamp()
-        return self.get_active_cit_data_cached(cache_key)
+        # Usar función global cacheada con parámetros hasheables
+        return _get_cached_cit_data(self.db_url, cache_key)
     
     def get_cit_history(self, nombre_cit: Optional[str] = None) -> List[Dict]:
         """
