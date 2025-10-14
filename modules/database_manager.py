@@ -5,6 +5,7 @@ Almacena datos de excels cargados y mantiene el historial de mapas
 
 import os
 import json
+import streamlit as st
 from datetime import datetime
 from typing import Dict, List, Optional, Any
 from sqlalchemy import create_engine, Column, Integer, String, Text, DateTime, Boolean, Float
@@ -100,11 +101,28 @@ class DatabaseManager:
         finally:
             session.close()
     
-    def get_active_cit_data(self) -> List[Dict]:
+    def get_last_update_timestamp(self) -> str:
         """
-        Obtiene todos los CIT activos para mostrar en el mapa
+        Obtiene el timestamp de la última actualización para invalidación de caché
         """
         session = self.SessionLocal()
+        try:
+            latest = session.query(CITData).filter(CITData.activo.is_(True)).order_by(CITData.fecha_carga.desc()).first()
+            if latest:
+                return latest.fecha_carga.strftime("%Y-%m-%d %H:%M:%S")
+            return "no_data"
+        finally:
+            session.close()
+    
+    @st.cache_data(ttl=3600, show_spinner=False)
+    def get_active_cit_data_cached(_self, cache_key: str) -> List[Dict]:
+        """
+        Obtiene todos los CIT activos para mostrar en el mapa (CACHEADO)
+        
+        Args:
+            cache_key: Timestamp de última actualización para invalidar caché
+        """
+        session = _self.SessionLocal()
         try:
             records = session.query(CITData).filter(CITData.activo.is_(True)).all()
             
@@ -130,6 +148,13 @@ class DatabaseManager:
             
         finally:
             session.close()
+    
+    def get_active_cit_data(self) -> List[Dict]:
+        """
+        Obtiene todos los CIT activos (usa caché inteligente)
+        """
+        cache_key = self.get_last_update_timestamp()
+        return self.get_active_cit_data_cached(cache_key)
     
     def get_cit_history(self, nombre_cit: Optional[str] = None) -> List[Dict]:
         """
