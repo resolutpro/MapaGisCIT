@@ -426,25 +426,43 @@ def show_kpi_cards():
         """, unsafe_allow_html=True)
 
 def show_data_summary():
-    """Mostrar resumen de datos disponibles"""
-    if not st.session_state.processed_data:
-        return
-    
-    for cit_data in st.session_state.processed_data:
-        nombre_cit = cit_data.get('nombre_cit', 'CIT Sin Nombre')
-        municipios_en_area = len([m for m in cit_data['municipios'] if m.get('en_area_influencia', False)])
-        num_sedes = len(cit_data.get('sedes', []))
+    """Resumen de datos procesados desde base de datos"""
+    try:
+        from modules.database_manager import DatabaseManager
         
-        st.markdown(f"""
-        <div style="background: white; padding: 1rem; border-radius: 8px; margin: 0.5rem 0; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-            <h4 style="color: #2563EB; margin-bottom: 0.5rem;">{nombre_cit}</h4>
-            <div style="display: flex; gap: 1rem; font-size: 0.875rem; color: #6B7280;">
-                <span><strong>{num_sedes}</strong> sedes</span>
-                <span><strong>{municipios_en_area}</strong> municipios</span>
-                <span>Cargado: {cit_data.get('timestamp', 'N/A')}</span>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        db_manager = DatabaseManager()
+        stats = db_manager.get_database_stats()
+        
+        st.markdown("### 📊 Estadísticas Detalladas")
+        
+        col1, col2, col3, col4 = st.columns(4)
+        
+        with col1:
+            st.metric("Total CIT", stats['total_cit_registros'])
+        
+        with col2:
+            st.metric("CIT Activos", stats['cit_activos'])
+        
+        with col3:
+            st.metric("Total Sedes", stats['total_sedes_activas'])
+        
+        with col4:
+            st.metric("Geocodificación", f"{stats['porcentaje_geocodificado']:.0f}%")
+        
+        # Historial reciente
+        st.markdown("#### 📋 Últimas Cargas")
+        history = db_manager.get_cit_history()
+        if history:
+            import pandas as pd
+            df = pd.DataFrame(history[:5])  # Solo últimas 5
+            st.dataframe(
+                df[['nombre_cit', 'fecha_carga', 'activo', 'total_municipios']], 
+                use_container_width=True,
+                hide_index=True
+            )
+        
+    except Exception as e:
+        st.error(f"Error cargando estadísticas: {str(e)}")
 
 def show_mapa_page():
     """Página del mapa (carga diferida)"""
