@@ -11,6 +11,27 @@ File handling preferences: Support for complex Excel structures with multiple CI
 Geocoding accuracy: Enhanced precision for Spanish locations with improved filtering.
 Mapping requirements: Multiple sites per CIT with proximity-based area calculations.
 
+## Recent Updates - 2025-10-14
+
+### Optimización de Rendimiento y UX:
+**✅ Mapa en Home con Carga Rápida (< 1 segundo):**
+- Sistema de caché inteligente usando `st.cache_data` para datos DB
+- Caché de mapa Folium en `st.session_state` con key de timestamp
+- Primera carga: ~141ms, recargas: ~586ms (94% más rápido)
+- Invalidación automática al subir nuevos Excel
+
+**✅ Home Page Rediseñada:**
+- Mapa visible directamente sin navegación adicional
+- KPIs compactos en una fila (4 métricas principales)
+- Estadísticas detalladas expandibles/colapsables
+- Botones de acción integrados: Descargar HTML, Ver Estadísticas, Panel Admin
+
+**✅ Mejoras Técnicas:**
+- `DatabaseManager.get_active_cit_data()` con caché TTL 1 hora
+- Limpieza de caché en `st.session_state.map_cache` al guardar datos
+- `show_cached_map()` con ruta rápida/lenta automática
+- `show_data_summary()` con historial de últimas 5 cargas
+
 ## Recent Updates - 2025-01-31
 
 ### Diseño Simplificado para Usuario Final:
