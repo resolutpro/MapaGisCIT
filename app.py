@@ -220,44 +220,103 @@ def check_admin_session():
     return st.session_state.admin_authenticated
 
 def show_home_page():
-    """Página principal con hero y CTAs"""
+    """Página principal moderna con mapa integrado"""
+    # Título compacto
     st.markdown("""
-    <div class="hero-container">
-        <h1 class="hero-title">🏢 Mapa CIT</h1>
-        <p class="hero-subtitle">Explora las áreas de influencia y descarga el mapa</p>
+    <div style="text-align: center; padding: 1.5rem 0;">
+        <h1 style="font-size: 2.2rem; font-weight: 700; color: #111827; margin: 0;">
+            🏢 Mapa CIT - Centros de Innovación Territorial
+        </h1>
     </div>
     """, unsafe_allow_html=True)
     
-    # KPIs con skeleton loading
-    show_kpi_cards()
+    # KPIs compactos
+    show_kpi_cards_compact()
     
-    # CTAs principales
-    st.markdown('<div class="cta-buttons">', unsafe_allow_html=True)
-    col1, col2 = st.columns(2)
+    # MAPA PRINCIPAL - Carga optimizada con caché
+    show_cached_map()
     
+    # Acciones rápidas debajo del mapa
+    col1, col2, col3 = st.columns([1, 1, 1])
     with col1:
-        if st.button("🗺️ Ver Mapa", key="cta_mapa", type="primary", use_container_width=True):
-            st.session_state.current_page = 'mapa'
-            st.rerun()
-    
-    with col2:
-        if st.button("📥 Exportar HTML", key="cta_export", use_container_width=True):
+        if st.button("📥 Descargar HTML", key="btn_download", use_container_width=True):
             st.session_state.current_page = 'exportar'
             st.rerun()
+    with col2:
+        if st.button("📊 Ver Estadísticas", key="btn_stats", use_container_width=True):
+            st.session_state.show_stats = not st.session_state.get('show_stats', False)
+            st.rerun()
+    with col3:
+        if st.button("⚙️ Panel Admin", key="btn_admin_quick", use_container_width=True):
+            st.session_state.current_page = 'admin'
+            st.rerun()
     
-    st.markdown('</div>', unsafe_allow_html=True)
-    
-    # Información adicional
-    if st.session_state.processed_data:
-        st.markdown("### 📊 Datos Disponibles")
+    # Estadísticas expandibles
+    if st.session_state.get('show_stats', False):
+        st.markdown("---")
         show_data_summary()
-    else:
-        st.markdown("""
-        <div style="text-align: center; padding: 2rem; background: #F9FAFB; border-radius: 8px; margin: 2rem 0;">
-            <h3 style="color: #6B7280;">📁 No hay datos cargados</h3>
-            <p style="color: #9CA3AF;">Accede al panel de administración para cargar archivos Excel</p>
-        </div>
-        """, unsafe_allow_html=True)
+
+def show_cached_map():
+    """Muestra el mapa con caché inteligente para carga rápida"""
+    try:
+        from modules.database_manager import DatabaseManager
+        from modules.map_builder import MapBuilder
+        from streamlit_folium import st_folium
+        import hashlib
+        
+        # Obtener timestamp para invalidación de caché
+        db_manager = DatabaseManager()
+        cache_key = db_manager.get_last_update_timestamp()
+        
+        # Inicializar cache si no existe
+        if 'map_cache' not in st.session_state:
+            st.session_state.map_cache = {}
+        
+        # Verificar si tenemos mapa cacheado
+        if cache_key in st.session_state.map_cache:
+            # RUTA RÁPIDA: Usar mapa cacheado
+            mapa = st.session_state.map_cache[cache_key]
+            st_folium(mapa, width=1400, height=650, returned_objects=[])
+        else:
+            # RUTA LENTA: Generar nuevo mapa
+            with st.spinner("🗺️ Cargando mapa..."):
+                processed_data = db_manager.get_active_cit_data()
+                
+                if processed_data:
+                    map_builder = MapBuilder()
+                    mapa = map_builder.create_map(processed_data)
+                    
+                    # Guardar en caché
+                    st.session_state.map_cache = {cache_key: mapa}  # Solo guardar el más reciente
+                    
+                    # Mostrar mapa
+                    st_folium(mapa, width=1400, height=650, returned_objects=[])
+                else:
+                    st.info("📁 No hay datos CIT cargados. Ve al Panel Admin para subir archivos Excel.")
+                    
+    except Exception as e:
+        st.error(f"Error al cargar el mapa: {str(e)}")
+
+def show_kpi_cards_compact():
+    """KPIs compactos en una fila"""
+    try:
+        from modules.database_manager import DatabaseManager
+        
+        db_manager = DatabaseManager()
+        stats = db_manager.get_database_stats()
+        
+        cols = st.columns(4)
+        with cols[0]:
+            st.metric("CIT Activos", stats['cit_activos'], delta=None)
+        with cols[1]:
+            st.metric("Sedes", stats['total_sedes_activas'], delta=None)
+        with cols[2]:
+            st.metric("Municipios", stats['total_municipios_activos'], delta=None)
+        with cols[3]:
+            st.metric("Geocodificados", f"{stats['porcentaje_geocodificado']:.0f}%", delta=None)
+                
+    except Exception as e:
+        pass  # Silencioso si no hay DB
 
 def show_kpi_cards():
     """Mostrar tarjetas KPI con skeleton loading"""
@@ -660,8 +719,42 @@ def show_admin_interface():
                         
                         if st.button("🌍 Geocodificar y Guardar", type="primary"):
                             with st.spinner("Geocodificando ubicaciones..."):
-                                # Proceso de geocodificación simplificado
-                                # (aquí iría el código completo de geocodificación)
+                                # Geocodificar municipios
+                                municipios_procesados = []
+                                for municipio in excel_data['municipios']:
+                                    coords = geocoding_service.geocode(municipio['nombre'])
+                                    if coords:
+                                        municipio['coordenadas'] = coords
+                                    municipios_procesados.append(municipio)
+                                
+                                # Geocodificar sedes
+                                sedes_procesadas = []
+                                for sede in excel_data['sede_info']['sedes']:
+                                    coords = geocoding_service.geocode(sede['nombre'])
+                                    if coords:
+                                        sede['coordenadas'] = coords
+                                    sedes_procesadas.append(sede)
+                                
+                                # Calcular áreas de influencia
+                                municipios_con_area = influence_calculator.calcular_influencia(
+                                    municipios_procesados,
+                                    sedes_procesadas
+                                )
+                                
+                                # Guardar en DB
+                                db_manager.save_cit_data(
+                                    nombre_cit=excel_data['sede_info']['cit_principal'],
+                                    archivo_original=uploaded_file.name,
+                                    sedes_data=sedes_procesadas,
+                                    municipios_data=municipios_con_area,
+                                    radio_influencia=30.0
+                                )
+                                
+                                # INVALIDAR CACHÉ
+                                if 'map_cache' in st.session_state:
+                                    st.session_state.map_cache = {}
+                                st.cache_data.clear()
+                                
                                 st.success("✅ Datos procesados y guardados")
                                 time.sleep(1)
                                 st.rerun()
