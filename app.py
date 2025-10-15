@@ -465,34 +465,37 @@ def show_estadisticas_page():
                 total_sedes = len(cit_data.get('sedes', []))
                 total_poblacion = sum([m.get('poblacion', 0) for m in cit_data['municipios'] if m.get('en_area_influencia', False)])
                 
-                # Colores alternos para las tarjetas
+                # Colores suaves para las tarjetas
                 gradients = [
-                    "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-                    "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
-                    "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
-                    "linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)",
-                    "linear-gradient(135deg, #fa709a 0%, #fee140 100%)"
+                    "linear-gradient(135deg, #a8c0ff 0%, #c2e9fb 100%)",
+                    "linear-gradient(135deg, #fbc2eb 0%, #fad0c4 100%)",
+                    "linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%)",
+                    "linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)",
+                    "linear-gradient(135deg, #d299c2 0%, #fef9d7 100%)"
                 ]
                 gradient = gradients[idx % len(gradients)]
+                
+                # Formatear población con punto como separador de miles
+                poblacion_formateada = f"{total_poblacion:,}".replace(",", ".")
                 
                 # Tarjeta con diseño atractivo
                 st.markdown(f"""
                 <div style="background: {gradient}; 
-                            padding: 2rem; border-radius: 16px; margin-bottom: 1.5rem; color: white;
-                            box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
-                    <h2 style="margin: 0 0 1.5rem 0; color: white; font-size: 1.8rem;">{nombre_cit}</h2>
+                            padding: 2rem; border-radius: 16px; margin-bottom: 1.5rem; color: #333;
+                            box-shadow: 0 10px 30px rgba(0,0,0,0.15);">
+                    <h2 style="margin: 0 0 1.5rem 0; color: #333; font-size: 1.8rem;">{nombre_cit}</h2>
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1.5rem;">
-                        <div style="background: rgba(255,255,255,0.2); padding: 1rem; border-radius: 12px; text-align: center;">
-                            <div style="font-size: 2.5rem; font-weight: bold;">{municipios_en_area}</div>
-                            <div style="opacity: 0.95; margin-top: 0.5rem;">Municipios</div>
+                        <div style="background: rgba(255,255,255,0.5); padding: 1rem; border-radius: 12px; text-align: center;">
+                            <div style="font-size: 2.5rem; font-weight: bold; color: #333;">{municipios_en_area}</div>
+                            <div style="opacity: 0.8; margin-top: 0.5rem; color: #555;">Municipios</div>
                         </div>
-                        <div style="background: rgba(255,255,255,0.2); padding: 1rem; border-radius: 12px; text-align: center;">
-                            <div style="font-size: 2.5rem; font-weight: bold;">{total_sedes}</div>
-                            <div style="opacity: 0.95; margin-top: 0.5rem;">Sedes</div>
+                        <div style="background: rgba(255,255,255,0.5); padding: 1rem; border-radius: 12px; text-align: center;">
+                            <div style="font-size: 2.5rem; font-weight: bold; color: #333;">{total_sedes}</div>
+                            <div style="opacity: 0.8; margin-top: 0.5rem; color: #555;">Sedes</div>
                         </div>
-                        <div style="background: rgba(255,255,255,0.2); padding: 1rem; border-radius: 12px; text-align: center;">
-                            <div style="font-size: 2.5rem; font-weight: bold;">{total_poblacion:,}</div>
-                            <div style="opacity: 0.95; margin-top: 0.5rem;">Población Total</div>
+                        <div style="background: rgba(255,255,255,0.5); padding: 1rem; border-radius: 12px; text-align: center;">
+                            <div style="font-size: 2.5rem; font-weight: bold; color: #333;">{poblacion_formateada}</div>
+                            <div style="opacity: 0.8; margin-top: 0.5rem; color: #555;">Población Total</div>
                         </div>
                     </div>
                 </div>
