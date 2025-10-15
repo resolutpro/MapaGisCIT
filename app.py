@@ -191,7 +191,7 @@ def render_header():
     """Renderizar cabecera con logo y título"""
     col1, col2 = st.columns([1, 4])
     with col1:
-        st.image("attached_assets/image_1760518979467.png", width=120)
+        st.image("attached_assets/REDCIT_H_POS_COMP_RGB_versión digital (2) (2)_1760513937741.png", width=150)
     with col2:
         st.markdown("""
         <div style="display: flex; align-items: center; height: 100%;">
