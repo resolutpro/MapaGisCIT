@@ -825,7 +825,14 @@ def show_admin_interface():
                             if st.button(f"🗑️ Eliminar {selected_cit}", type="secondary"):
                                 try:
                                     deleted_count = db_manager.delete_cit_by_name(selected_cit)
+                                    
+                                    # INVALIDAR CACHÉ después de eliminar
+                                    if 'map_cache' in st.session_state:
+                                        st.session_state.map_cache = {}
+                                    st.cache_data.clear()
+                                    
                                     st.success(f"✅ Eliminados {deleted_count} registros")
+                                    time.sleep(0.5)
                                     st.rerun()
                                 except Exception as e:
                                     st.error(f"❌ Error: {str(e)}")
