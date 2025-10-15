@@ -3,89 +3,130 @@ import streamlit as st
 import pandas as pd
 import time
 from datetime import datetime
-from pathlib import Path
 
 # Configuración de la página
 st.set_page_config(
-    page_title="CIT Mapper - Centros de Innovación Territorial",
-    page_icon="🗺️",
+    page_title="Mapa CIT - Centros de Innovación Territorial",
+    page_icon="🏢",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
 
-# Cargar CSS externo
-def load_css():
-    css_file = Path("static/styles.css")
-    if css_file.exists():
-        with open(css_file) as f:
-            st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+# CSS personalizado para el diseño limpio
+st.markdown("""
+<style>
+    /* Navegación superior */
+    .nav-container {
+        background: white;
+        border-bottom: 1px solid #E5E7EB;
+        padding: 1rem 0;
+        margin: -1rem -1rem 2rem -1rem;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
     
-    # CSS adicional inline para integraciones Streamlit
-    st.markdown("""
-    <style>
-        /* Ocultar elementos Streamlit por defecto */
-        #MainMenu {visibility: hidden;}
-        footer {visibility: hidden;}
-        header {visibility: hidden;}
-        
-        /* Ajustar padding del contenedor principal */
-        .main .block-container {
-            padding-top: 1rem;
-            padding-bottom: 2rem;
-            max-width: 100%;
-        }
-        
-        /* Botones Streamlit con nuevo estilo */
-        .stButton > button {
-            border-radius: 8px;
-            font-weight: 500;
-            transition: all 0.2s;
-        }
-        
-        .stButton > button:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-        }
-        
-        /* Selectbox y inputs */
-        .stSelectbox, .stTextInput, .stDateInput {
-            font-size: 14px;
-        }
-        
-        /* Tabs modernos */
-        .stTabs [data-baseweb="tab-list"] {
-            gap: 8px;
-        }
-        
-        .stTabs [data-baseweb="tab"] {
-            border-radius: 8px;
-            padding: 8px 16px;
-        }
-        
-        /* Métricas de Streamlit con diseño personalizado */
-        [data-testid="stMetricValue"] {
-            font-size: 32px;
-            font-weight: 700;
-        }
-        
-        [data-testid="stMetricLabel"] {
-            font-size: 13px;
-            color: #6B7280;
-            font-weight: 500;
-        }
-        
-        /* Skeleton loading */
-        .skeleton {
-            background: linear-gradient(90deg, #E5E7EB 25%, #F3F4F6 50%, #E5E7EB 75%);
-            background-size: 200% 100%;
-            animation: skeleton-loading 1.5s ease-in-out infinite;
-            border-radius: 8px;
-        }
-        
-        @keyframes skeleton-loading {
-            0% { background-position: 200% 0; }
-            100% { background-position: -200% 0; }
-        }
+    .nav-menu {
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        align-items: center;
+    }
+    
+    .nav-item {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        text-decoration: none;
+        color: #6B7280;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+    
+    .nav-item:hover {
+        background: #F3F4F6;
+        color: #2563EB;
+    }
+    
+    .nav-item.active {
+        background: #2563EB;
+        color: white;
+    }
+    
+    /* Hero section */
+    .hero-container {
+        text-align: center;
+        padding: 3rem 0;
+        background: white;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .hero-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 1rem;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.25rem;
+        color: #6B7280;
+        margin-bottom: 2rem;
+        font-weight: 400;
+    }
+    
+    /* KPI Cards */
+    .kpi-container {
+        display: flex;
+        gap: 1.5rem;
+        margin: 2rem 0;
+        justify-content: center;
+    }
+    
+    .kpi-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        min-width: 150px;
+        flex: 1;
+        max-width: 200px;
+    }
+    
+    .kpi-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #2563EB;
+        display: block;
+        line-height: 1;
+    }
+    
+    .kpi-label {
+        font-size: 0.875rem;
+        color: #6B7280;
+        font-weight: 500;
+        margin-top: 0.5rem;
+    }
+    
+    /* Botones principales */
+    .cta-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin: 2rem 0;
+    }
+    
+    .btn-primary {
+        background: #2563EB !important;
+        color: white !important;
+        padding: 0.75rem 2rem !important;
+        border-radius: 8px !important;
+        border: none !important;
+        font-weight: 600 !important;
+        font-size: 1rem !important;
+        min-height: 44px !important;
         transition: all 0.2s !important;
     }
     
@@ -195,18 +236,18 @@ def show_home_page():
     # MAPA PRINCIPAL - Carga optimizada con caché
     show_cached_map()
     
-    # Acciones rápidas debajo del mapa (Textos actualizados según UX writing)
+    # Acciones rápidas debajo del mapa
     col1, col2, col3 = st.columns([1, 1, 1])
     with col1:
-        if st.button("📥 Exportar", key="btn_download", use_container_width=True, help="Exportar mapa interactivo (HTML)"):
+        if st.button("📥 Descargar HTML", key="btn_download", use_container_width=True):
             st.session_state.current_page = 'exportar'
             st.rerun()
     with col2:
-        if st.button("📊 Estadísticas", key="btn_stats", use_container_width=True, help="Ver estadísticas detalladas"):
+        if st.button("📊 Ver Estadísticas", key="btn_stats", use_container_width=True):
             st.session_state.show_stats = not st.session_state.get('show_stats', False)
             st.rerun()
     with col3:
-        if st.button("⚙️ Panel Admin", key="btn_admin_quick", use_container_width=True, help="Acceder al panel de administración"):
+        if st.button("⚙️ Panel Admin", key="btn_admin_quick", use_container_width=True):
             st.session_state.current_page = 'admin'
             st.rerun()
     
@@ -257,70 +298,22 @@ def show_cached_map():
         st.error(f"Error al cargar el mapa: {str(e)}")
 
 def show_kpi_cards_compact():
-    """KPIs compactos mejorados con iconos y tooltips"""
+    """KPIs compactos en una fila"""
     try:
         from modules.database_manager import DatabaseManager
         
         db_manager = DatabaseManager()
         stats = db_manager.get_database_stats()
         
-        # KPIs con iconos y diseño mejorado
-        st.markdown("""
-        <div class="kpi-grid">
-            <div class="kpi-card">
-                <div class="kpi-header">
-                    <div class="kpi-icon primary">🏢</div>
-                    <span class="kpi-label">CIT Activos</span>
-                </div>
-                <div class="kpi-value">{cit}</div>
-                <div class="tooltip">
-                    <span style="font-size: 12px; color: #6B7280; cursor: help;">ℹ️</span>
-                    <span class="tooltiptext">Centros de Innovación Territorial activos</span>
-                </div>
-            </div>
-            
-            <div class="kpi-card">
-                <div class="kpi-header">
-                    <div class="kpi-icon success">📍</div>
-                    <span class="kpi-label">Sedes</span>
-                </div>
-                <div class="kpi-value">{sedes}</div>
-                <div class="tooltip">
-                    <span style="font-size: 12px; color: #6B7280; cursor: help;">ℹ️</span>
-                    <span class="tooltiptext">Ubicaciones físicas de los CIT</span>
-                </div>
-            </div>
-            
-            <div class="kpi-card">
-                <div class="kpi-header">
-                    <div class="kpi-icon warning">🏘️</div>
-                    <span class="kpi-label">Municipios</span>
-                </div>
-                <div class="kpi-value">{municipios}</div>
-                <div class="tooltip">
-                    <span style="font-size: 12px; color: #6B7280; cursor: help;">ℹ️</span>
-                    <span class="tooltiptext">Total de municipios en áreas de influencia</span>
-                </div>
-            </div>
-            
-            <div class="kpi-card">
-                <div class="kpi-header">
-                    <div class="kpi-icon info">🌍</div>
-                    <span class="kpi-label">Geocodificación</span>
-                </div>
-                <div class="kpi-value">{geo:.0f}%</div>
-                <div class="tooltip">
-                    <span style="font-size: 12px; color: #6B7280; cursor: help;">ℹ️</span>
-                    <span class="tooltiptext">Porcentaje de ubicaciones geocodificadas</span>
-                </div>
-            </div>
-        </div>
-        """.format(
-            cit=stats['cit_activos'],
-            sedes=stats['total_sedes_activas'],
-            municipios=stats['total_municipios_activos'],
-            geo=stats['porcentaje_geocodificado']
-        ), unsafe_allow_html=True)
+        cols = st.columns(4)
+        with cols[0]:
+            st.metric("CIT Activos", stats['cit_activos'], delta=None)
+        with cols[1]:
+            st.metric("Sedes", stats['total_sedes_activas'], delta=None)
+        with cols[2]:
+            st.metric("Municipios", stats['total_municipios_activos'], delta=None)
+        with cols[3]:
+            st.metric("Geocodificados", f"{stats['porcentaje_geocodificado']:.0f}%", delta=None)
                 
     except Exception as e:
         pass  # Silencioso si no hay DB
@@ -845,43 +838,9 @@ def show_admin_interface():
     except ImportError as e:
         st.error(f"Error importando módulos: {str(e)}")
 
-def render_top_bar():
-    """Barra superior mínima con búsqueda global"""
-    st.markdown("""
-    <div class="top-bar">
-        <div class="top-bar-brand">
-            <span style="font-size: 24px;">🗺️</span>
-            <span>CIT Mapper</span>
-        </div>
-        <div class="global-search">
-            <input type="text" placeholder="Buscar municipios, CITs...  " id="global-search-input" />
-            <span class="global-search-kbd">⌘K</span>
-        </div>
-        <div class="top-bar-actions">
-            <button class="btn btn-ghost" onclick="toggleSidebar()">
-                <span style="font-size: 20px;">☰</span>
-            </button>
-        </div>
-    </div>
-    <script>
-        function toggleSidebar() {
-            document.querySelector('.sidebar')?.classList.toggle('open');
-        }
-        // Búsqueda global con ⌘K/Ctrl+K
-        document.addEventListener('keydown', function(e) {
-            if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-                e.preventDefault();
-                document.getElementById('global-search-input')?.focus();
-            }
-        });
-    </script>
-    """, unsafe_allow_html=True)
-
 def main():
     """Función principal"""
-    load_css()  # Cargar CSS externo
     init_session_state()
-    render_top_bar()  # Barra superior moderna
     render_navigation()
     
     # Enrutamiento de páginas
