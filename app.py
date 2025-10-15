@@ -190,16 +190,15 @@ def init_session_state():
 def render_navigation():
     """Renderizar navegación lateral (sidebar)"""
     with st.sidebar:
-        # Logo de REDCIT
-        st.image("attached_assets/REDCIT_H_POS_COMP_RGB_versión digital (2) (2)_1760513937741.png", use_container_width=True)
-        st.markdown("---")
-        
-        st.markdown("### Mapa - Centros de Innovación Territorial")
+        # Logo de REDCIT más pequeño
+        col1, col2, col3 = st.columns([1, 2, 1])
+        with col2:
+            st.image("attached_assets/REDCIT_H_POS_COMP_RGB_versión digital (2) (2)_1760513937741.png", use_container_width=True)
         st.markdown("---")
         
         pages = {
             'home': 'Inicio',
-            'mapa': 'Mapa',
+            'estadisticas': 'Estadísticas',
             'exportar': 'Exportar',
             'ayuda': 'Ayuda',
             'admin': 'Admin'
@@ -223,9 +222,13 @@ def check_admin_session():
 
 def show_home_page():
     """Página principal moderna con mapa integrado"""
-    # Título compacto
+    # Logo y título
+    col1, col2, col3 = st.columns([1, 2, 1])
+    with col2:
+        st.image("attached_assets/REDCIT_H_POS_COMP_RGB_versión digital (2) (2)_1760513937741.png", use_container_width=True)
+    
     st.markdown("""
-    <div style="text-align: center; padding: 1.5rem 0;">
+    <div style="text-align: center; padding: 1rem 0;">
         <h1 style="font-size: 2.2rem; font-weight: 700; color: #111827; margin: 0;">
             Mapa - Centros de Innovación Territorial
         </h1>
@@ -237,15 +240,6 @@ def show_home_page():
     
     # MAPA PRINCIPAL - Carga optimizada con caché
     show_cached_map()
-    
-    # Estadísticas expandibles
-    if st.button("Ver Estadísticas Detalladas"):
-        st.session_state.show_stats = not st.session_state.get('show_stats', False)
-        st.rerun()
-    
-    if st.session_state.get('show_stats', False):
-        st.markdown("---")
-        show_data_summary()
 
 def show_cached_map():
     """Muestra el mapa con caché inteligente para carga rápida"""
@@ -453,79 +447,71 @@ def show_data_summary():
     except Exception as e:
         st.error(f"Error cargando estadísticas: {str(e)}")
 
-def show_mapa_page():
-    """Página del mapa (carga diferida)"""
-    st.markdown("## Mapa Interactivo")
-    st.markdown("*Cargando geometrías y configurando visualización...*")
+def show_estadisticas_page():
+    """Página de estadísticas de CITs sin mapa"""
+    st.markdown("## Estadísticas")
     
-    # Importar módulos solo cuando sea necesario
     try:
         from modules.database_manager import DatabaseManager
-        from modules.map_builder import MapBuilder
-        from streamlit_folium import st_folium
         
-        with st.spinner("Preparando mapa..."):
-            db_manager = DatabaseManager()
-            map_builder = MapBuilder()
-            
-            # Cargar datos
-            processed_data = db_manager.get_active_cit_data()
-            
-            if processed_data:
-                # Crear mapa
-                mapa = map_builder.create_map(processed_data)
+        db_manager = DatabaseManager()
+        processed_data = db_manager.get_active_cit_data()
+        
+        if processed_data:
+            # Diseño de tarjetas mejorado para estadísticas
+            for idx, cit_data in enumerate(processed_data):
+                nombre_cit = cit_data.get('nombre_cit', 'CIT Sin Nombre')
+                municipios_en_area = len([m for m in cit_data['municipios'] if m.get('en_area_influencia', False)])
+                total_sedes = len(cit_data.get('sedes', []))
+                total_poblacion = sum([m.get('poblacion', 0) for m in cit_data['municipios'] if m.get('en_area_influencia', False)])
                 
-                # Mostrar mapa
-                map_data = st_folium(
-                    mapa, 
-                    width=1400, 
-                    height=700,
-                    returned_objects=["bounds"],
-                    debug=False
-                )
+                # Colores alternos para las tarjetas
+                gradients = [
+                    "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                    "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
+                    "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
+                    "linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)",
+                    "linear-gradient(135deg, #fa709a 0%, #fee140 100%)"
+                ]
+                gradient = gradients[idx % len(gradients)]
                 
-                # Información adicional en tarjetas atractivas
-                st.markdown("---")
-                st.markdown("### Información del Mapa")
-                
-                for cit_data in processed_data:
-                    nombre_cit = cit_data.get('nombre_cit', 'CIT Sin Nombre')
-                    municipios_en_area = len([m for m in cit_data['municipios'] if m.get('en_area_influencia', False)])
-                    total_sedes = len(cit_data.get('sedes', []))
-                    
-                    # Tarjeta con diseño mejorado
-                    with st.container():
-                        st.markdown(f"""
-                        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
-                                    padding: 1.5rem; border-radius: 12px; margin-bottom: 1rem; color: white;">
-                            <h3 style="margin: 0 0 1rem 0; color: white;">CIT: {nombre_cit}</h3>
-                            <div style="display: flex; gap: 2rem;">
-                                <div>
-                                    <div style="font-size: 2rem; font-weight: bold;">{municipios_en_area}</div>
-                                    <div style="opacity: 0.9;">Municipios en área</div>
-                                </div>
-                                <div>
-                                    <div style="font-size: 2rem; font-weight: bold;">{total_sedes}</div>
-                                    <div style="opacity: 0.9;">Total sedes</div>
-                                </div>
-                            </div>
+                # Tarjeta con diseño atractivo
+                st.markdown(f"""
+                <div style="background: {gradient}; 
+                            padding: 2rem; border-radius: 16px; margin-bottom: 1.5rem; color: white;
+                            box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+                    <h2 style="margin: 0 0 1.5rem 0; color: white; font-size: 1.8rem;">{nombre_cit}</h2>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1.5rem;">
+                        <div style="background: rgba(255,255,255,0.2); padding: 1rem; border-radius: 12px; text-align: center;">
+                            <div style="font-size: 2.5rem; font-weight: bold;">{municipios_en_area}</div>
+                            <div style="opacity: 0.95; margin-top: 0.5rem;">Municipios</div>
                         </div>
-                        """, unsafe_allow_html=True)
-                        
-                        # Mostrar tabla de municipios en un contenedor expandible
-                        if st.checkbox(f"Ver municipios de {nombre_cit}", key=f"show_{nombre_cit}"):
-                            df_municipios = pd.DataFrame(cit_data['municipios'])
-                            if not df_municipios.empty:
-                                st.dataframe(
-                                    df_municipios[['nombre', 'poblacion', 'distancia_km', 'en_area_influencia']],
-                                    use_container_width=True,
-                                    hide_index=True
-                                )
-            else:
-                st.info("No hay datos para mostrar en el mapa. Carga archivos Excel desde el panel de administración.")
+                        <div style="background: rgba(255,255,255,0.2); padding: 1rem; border-radius: 12px; text-align: center;">
+                            <div style="font-size: 2.5rem; font-weight: bold;">{total_sedes}</div>
+                            <div style="opacity: 0.95; margin-top: 0.5rem;">Sedes</div>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.2); padding: 1rem; border-radius: 12px; text-align: center;">
+                            <div style="font-size: 2.5rem; font-weight: bold;">{total_poblacion:,}</div>
+                            <div style="opacity: 0.95; margin-top: 0.5rem;">Población Total</div>
+                        </div>
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
                 
+                # Mostrar tabla de municipios en un contenedor expandible
+                with st.expander(f"Ver detalle de municipios - {nombre_cit}"):
+                    df_municipios = pd.DataFrame(cit_data['municipios'])
+                    if not df_municipios.empty:
+                        st.dataframe(
+                            df_municipios[['nombre', 'poblacion', 'distancia_km', 'en_area_influencia']],
+                            use_container_width=True,
+                            hide_index=True
+                        )
+        else:
+            st.info("No hay datos disponibles. Carga archivos Excel desde el panel de administración.")
+            
     except Exception as e:
-        st.error(f"Error cargando el mapa: {str(e)}")
+        st.error(f"Error cargando estadísticas: {str(e)}")
         if st.button("Reintentar", type="primary"):
             st.rerun()
 
@@ -854,8 +840,8 @@ def main():
     # Enrutamiento de páginas
     if st.session_state.current_page == 'home':
         show_home_page()
-    elif st.session_state.current_page == 'mapa':
-        show_mapa_page()
+    elif st.session_state.current_page == 'estadisticas':
+        show_estadisticas_page()
     elif st.session_state.current_page == 'exportar':
         show_exportar_page()
     elif st.session_state.current_page == 'ayuda':
