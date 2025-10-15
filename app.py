@@ -484,23 +484,42 @@ def show_mapa_page():
                     debug=False
                 )
                 
-                # Información adicional
+                # Información adicional en tarjetas atractivas
+                st.markdown("---")
                 st.markdown("### Información del Mapa")
+                
                 for cit_data in processed_data:
                     nombre_cit = cit_data.get('nombre_cit', 'CIT Sin Nombre')
                     municipios_en_area = len([m for m in cit_data['municipios'] if m.get('en_area_influencia', False)])
+                    total_sedes = len(cit_data.get('sedes', []))
                     
-                    with st.expander(f"CIT: {nombre_cit}"):
-                        col1, col2 = st.columns(2)
-                        with col1:
-                            st.metric("Municipios en área", municipios_en_area)
-                            st.metric("Total sedes", len(cit_data.get('sedes', [])))
-                        with col2:
+                    # Tarjeta con diseño mejorado
+                    with st.container():
+                        st.markdown(f"""
+                        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                                    padding: 1.5rem; border-radius: 12px; margin-bottom: 1rem; color: white;">
+                            <h3 style="margin: 0 0 1rem 0; color: white;">CIT: {nombre_cit}</h3>
+                            <div style="display: flex; gap: 2rem;">
+                                <div>
+                                    <div style="font-size: 2rem; font-weight: bold;">{municipios_en_area}</div>
+                                    <div style="opacity: 0.9;">Municipios en área</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 2rem; font-weight: bold;">{total_sedes}</div>
+                                    <div style="opacity: 0.9;">Total sedes</div>
+                                </div>
+                            </div>
+                        </div>
+                        """, unsafe_allow_html=True)
+                        
+                        # Mostrar tabla de municipios en un contenedor expandible
+                        if st.checkbox(f"Ver municipios de {nombre_cit}", key=f"show_{nombre_cit}"):
                             df_municipios = pd.DataFrame(cit_data['municipios'])
                             if not df_municipios.empty:
                                 st.dataframe(
                                     df_municipios[['nombre', 'poblacion', 'distancia_km', 'en_area_influencia']],
-                                    use_container_width=True
+                                    use_container_width=True,
+                                    hide_index=True
                                 )
             else:
                 st.info("No hay datos para mostrar en el mapa. Carga archivos Excel desde el panel de administración.")
