@@ -740,7 +740,7 @@ def show_admin_interface():
                                 # Geocodificar municipios
                                 municipios_procesados = []
                                 for municipio in excel_data['municipios']:
-                                    coords = geocoding_service.geocode(municipio['nombre'])
+                                    coords = geocoding_service.geocode_location(municipio['nombre'])
                                     if coords:
                                         municipio['coordenadas'] = coords
                                     municipios_procesados.append(municipio)
@@ -748,7 +748,7 @@ def show_admin_interface():
                                 # Geocodificar sedes
                                 sedes_procesadas = []
                                 for sede in excel_data['sede_info']['sedes']:
-                                    coords = geocoding_service.geocode(sede['nombre'])
+                                    coords = geocoding_service.geocode_location(sede['nombre'])
                                     if coords:
                                         sede['coordenadas'] = coords
                                     sedes_procesadas.append(sede)
