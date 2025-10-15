@@ -187,25 +187,14 @@ def init_session_state():
     if 'processed_data' not in st.session_state:
         st.session_state.processed_data = []
 
-def render_navigation():
-    """Renderizar navegación lateral (sidebar)"""
+def render_sidebar_logo():
+    """Renderizar logo en sidebar"""
     with st.sidebar:
         # Logo de REDCIT más pequeño
         col1, col2, col3 = st.columns([1, 2, 1])
         with col2:
             st.image("attached_assets/REDCIT_H_POS_COMP_RGB_versión digital (2) (2)_1760513937741.png", use_container_width=True)
         st.markdown("---")
-        
-        pages = {
-            'home': 'Inicio',
-            'estadisticas': 'Estadísticas',
-            'exportar': 'Exportar',
-            'admin': 'Admin'
-        }
-        
-        for page_key, page_label in pages.items():
-            if st.button(page_label, key=f"nav_{page_key}", use_container_width=True):
-                st.session_state.current_page = page_key
 
 def check_admin_session():
     """Verificar sesión de administrador"""
@@ -836,16 +825,21 @@ def show_admin_interface():
 def main():
     """Función principal"""
     init_session_state()
-    render_navigation()
+    render_sidebar_logo()
     
-    # Enrutamiento de páginas
-    if st.session_state.current_page == 'home':
+    # Navegación con tabs (más fluida, sin recargas)
+    tab1, tab2, tab3, tab4 = st.tabs(["Inicio", "Estadísticas", "Exportar", "Admin"])
+    
+    with tab1:
         show_home_page()
-    elif st.session_state.current_page == 'estadisticas':
+    
+    with tab2:
         show_estadisticas_page()
-    elif st.session_state.current_page == 'exportar':
+    
+    with tab3:
         show_exportar_page()
-    elif st.session_state.current_page == 'admin':
+    
+    with tab4:
         show_admin_page()
 
 if __name__ == "__main__":
