@@ -15,7 +15,7 @@ class GeocodingService:
         self.headers = {
             'User-Agent': 'CIT-Mapper/1.0 (Educational Purpose)'
         }
-        self.delay_between_requests = 1.0  # Respetar límites de Nominatim
+        self.delay_between_requests = 0.6  # Respetar límites de Nominatim (optimizado)
     
     def geocode_location(self, location_name: str) -> Optional[Tuple[float, float]]:
         """

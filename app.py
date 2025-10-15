@@ -736,46 +736,75 @@ def show_admin_interface():
                             st.dataframe(df_preview, use_container_width=True)
                         
                         if st.button("🌍 Geocodificar y Guardar", type="primary"):
-                            with st.spinner("Geocodificando ubicaciones..."):
-                                # Geocodificar municipios
-                                municipios_procesados = []
-                                for municipio in excel_data['municipios']:
-                                    coords = geocoding_service.geocode_location(municipio['nombre'])
-                                    if coords:
-                                        municipio['coordenadas'] = coords
-                                    municipios_procesados.append(municipio)
+                            # Geocodificar municipios con barra de progreso
+                            st.markdown("**Geocodificando municipios...**")
+                            progress_bar_municipios = st.progress(0)
+                            status_text_municipios = st.empty()
+                            
+                            municipios_procesados = []
+                            total_municipios = len(excel_data['municipios'])
+                            
+                            for i, municipio in enumerate(excel_data['municipios']):
+                                # Actualizar progreso
+                                progress = (i + 1) / total_municipios
+                                progress_bar_municipios.progress(progress)
+                                status_text_municipios.text(f"Procesando {i+1}/{total_municipios}: {municipio['nombre']}")
                                 
-                                # Geocodificar sedes
-                                sedes_procesadas = []
-                                for sede in excel_data['sede_info']['sedes']:
-                                    coords = geocoding_service.geocode_location(sede['nombre'])
-                                    if coords:
-                                        sede['coordenadas'] = coords
-                                    sedes_procesadas.append(sede)
+                                coords = geocoding_service.geocode_location(municipio['nombre'])
+                                if coords:
+                                    municipio['coordenadas'] = coords
+                                municipios_procesados.append(municipio)
+                            
+                            progress_bar_municipios.progress(1.0)
+                            status_text_municipios.text(f"✅ {total_municipios} municipios geocodificados")
+                            
+                            # Geocodificar sedes con barra de progreso
+                            st.markdown("**Geocodificando sedes CIT...**")
+                            progress_bar_sedes = st.progress(0)
+                            status_text_sedes = st.empty()
+                            
+                            sedes_procesadas = []
+                            total_sedes = len(excel_data['sede_info']['sedes'])
+                            
+                            for i, sede in enumerate(excel_data['sede_info']['sedes']):
+                                # Actualizar progreso
+                                progress = (i + 1) / total_sedes
+                                progress_bar_sedes.progress(progress)
+                                status_text_sedes.text(f"Procesando {i+1}/{total_sedes}: {sede['nombre']}")
                                 
-                                # Calcular áreas de influencia
-                                municipios_con_area = influence_calculator.calcular_influencia(
-                                    municipios_procesados,
-                                    sedes_procesadas
-                                )
-                                
-                                # Guardar en DB
-                                db_manager.save_cit_data(
-                                    nombre_cit=excel_data['sede_info']['cit_principal'],
-                                    archivo_original=uploaded_file.name,
-                                    sedes_data=sedes_procesadas,
-                                    municipios_data=municipios_con_area,
-                                    radio_influencia=30.0
-                                )
-                                
-                                # INVALIDAR CACHÉ
-                                if 'map_cache' in st.session_state:
-                                    st.session_state.map_cache = {}
-                                st.cache_data.clear()
-                                
-                                st.success("✅ Datos procesados y guardados")
-                                time.sleep(1)
-                                st.rerun()
+                                coords = geocoding_service.geocode_location(sede['nombre'])
+                                if coords:
+                                    sede['coordenadas'] = coords
+                                sedes_procesadas.append(sede)
+                            
+                            progress_bar_sedes.progress(1.0)
+                            status_text_sedes.text(f"✅ {total_sedes} sedes geocodificadas")
+                            
+                            # Calcular áreas de influencia
+                            st.markdown("**Calculando áreas de influencia...**")
+                            municipios_con_area = influence_calculator.calcular_influencia(
+                                municipios_procesados,
+                                sedes_procesadas
+                            )
+                            
+                            # Guardar en DB
+                            st.markdown("**Guardando en base de datos...**")
+                            db_manager.save_cit_data(
+                                nombre_cit=excel_data['sede_info']['cit_principal'],
+                                archivo_original=uploaded_file.name,
+                                sedes_data=sedes_procesadas,
+                                municipios_data=municipios_con_area,
+                                radio_influencia=30.0
+                            )
+                            
+                            # INVALIDAR CACHÉ
+                            if 'map_cache' in st.session_state:
+                                st.session_state.map_cache = {}
+                            st.cache_data.clear()
+                            
+                            st.success("✅ Datos procesados y guardados correctamente")
+                            time.sleep(1)
+                            st.rerun()
                 
                 except Exception as e:
                     st.error(f"❌ Error procesando archivo: {str(e)}")
