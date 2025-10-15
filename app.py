@@ -206,7 +206,6 @@ def render_navigation():
         for page_key, page_label in pages.items():
             if st.button(page_label, key=f"nav_{page_key}", use_container_width=True):
                 st.session_state.current_page = page_key
-                st.rerun()
 
 def check_admin_session():
     """Verificar sesión de administrador"""
