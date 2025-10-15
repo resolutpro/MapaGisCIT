@@ -257,70 +257,47 @@ def show_cached_map():
         st.error(f"Error al cargar el mapa: {str(e)}")
 
 def show_kpi_cards_compact():
-    """KPIs compactos mejorados con iconos y tooltips"""
+    """KPIs compactos mejorados con iconos y tooltips usando componentes Streamlit"""
     try:
         from modules.database_manager import DatabaseManager
         
         db_manager = DatabaseManager()
         stats = db_manager.get_database_stats()
         
-        # KPIs con iconos y diseño mejorado
-        st.markdown("""
-        <div class="kpi-grid">
-            <div class="kpi-card">
-                <div class="kpi-header">
-                    <div class="kpi-icon primary">🏢</div>
-                    <span class="kpi-label">CIT Activos</span>
-                </div>
-                <div class="kpi-value">{cit}</div>
-                <div class="tooltip">
-                    <span style="font-size: 12px; color: #6B7280; cursor: help;">ℹ️</span>
-                    <span class="tooltiptext">Centros de Innovación Territorial activos</span>
-                </div>
-            </div>
-            
-            <div class="kpi-card">
-                <div class="kpi-header">
-                    <div class="kpi-icon success">📍</div>
-                    <span class="kpi-label">Sedes</span>
-                </div>
-                <div class="kpi-value">{sedes}</div>
-                <div class="tooltip">
-                    <span style="font-size: 12px; color: #6B7280; cursor: help;">ℹ️</span>
-                    <span class="tooltiptext">Ubicaciones físicas de los CIT</span>
-                </div>
-            </div>
-            
-            <div class="kpi-card">
-                <div class="kpi-header">
-                    <div class="kpi-icon warning">🏘️</div>
-                    <span class="kpi-label">Municipios</span>
-                </div>
-                <div class="kpi-value">{municipios}</div>
-                <div class="tooltip">
-                    <span style="font-size: 12px; color: #6B7280; cursor: help;">ℹ️</span>
-                    <span class="tooltiptext">Total de municipios en áreas de influencia</span>
-                </div>
-            </div>
-            
-            <div class="kpi-card">
-                <div class="kpi-header">
-                    <div class="kpi-icon info">🌍</div>
-                    <span class="kpi-label">Geocodificación</span>
-                </div>
-                <div class="kpi-value">{geo:.0f}%</div>
-                <div class="tooltip">
-                    <span style="font-size: 12px; color: #6B7280; cursor: help;">ℹ️</span>
-                    <span class="tooltiptext">Porcentaje de ubicaciones geocodificadas</span>
-                </div>
-            </div>
-        </div>
-        """.format(
-            cit=stats['cit_activos'],
-            sedes=stats['total_sedes_activas'],
-            municipios=stats['total_municipios_activos'],
-            geo=stats['porcentaje_geocodificado']
-        ), unsafe_allow_html=True)
+        # KPIs usando st.metric con diseño mejorado
+        cols = st.columns(4)
+        
+        with cols[0]:
+            st.markdown('<div class="kpi-icon primary" style="margin: 0 auto 8px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: rgba(37, 99, 235, 0.1); font-size: 20px;">🏢</div>', unsafe_allow_html=True)
+            st.metric(
+                label="CIT Activos",
+                value=stats['cit_activos'],
+                help="Centros de Innovación Territorial activos"
+            )
+        
+        with cols[1]:
+            st.markdown('<div class="kpi-icon success" style="margin: 0 auto 8px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: rgba(22, 163, 74, 0.1); font-size: 20px;">📍</div>', unsafe_allow_html=True)
+            st.metric(
+                label="Sedes",
+                value=stats['total_sedes_activas'],
+                help="Ubicaciones físicas de los CIT"
+            )
+        
+        with cols[2]:
+            st.markdown('<div class="kpi-icon warning" style="margin: 0 auto 8px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: rgba(245, 158, 11, 0.1); font-size: 20px;">🏘️</div>', unsafe_allow_html=True)
+            st.metric(
+                label="Municipios",
+                value=stats['total_municipios_activos'],
+                help="Total de municipios en áreas de influencia"
+            )
+        
+        with cols[3]:
+            st.markdown('<div class="kpi-icon info" style="margin: 0 auto 8px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: rgba(14, 165, 233, 0.1); font-size: 20px;">🌍</div>', unsafe_allow_html=True)
+            st.metric(
+                label="Geocodificación",
+                value=f"{stats['porcentaje_geocodificado']:.0f}%",
+                help="Porcentaje de ubicaciones geocodificadas"
+            )
                 
     except Exception as e:
         pass  # Silencioso si no hay DB
@@ -747,7 +724,7 @@ def show_admin_interface():
                                 # Geocodificar municipios
                                 municipios_procesados = []
                                 for municipio in excel_data['municipios']:
-                                    coords = geocoding_service.geocode(municipio['nombre'])
+                                    coords = geocoding_service.geocode_location(municipio['nombre'])
                                     if coords:
                                         municipio['coordenadas'] = coords
                                     municipios_procesados.append(municipio)
@@ -755,16 +732,15 @@ def show_admin_interface():
                                 # Geocodificar sedes
                                 sedes_procesadas = []
                                 for sede in excel_data['sede_info']['sedes']:
-                                    coords = geocoding_service.geocode(sede['nombre'])
+                                    coords = geocoding_service.geocode_location(sede['nombre'])
                                     if coords:
                                         sede['coordenadas'] = coords
                                     sedes_procesadas.append(sede)
                                 
-                                # Calcular áreas de influencia
-                                municipios_con_area = influence_calculator.calcular_influencia(
-                                    municipios_procesados,
-                                    sedes_procesadas
-                                )
+                                # Calcular áreas de influencia (todos los municipios están en el área)
+                                municipios_con_area = municipios_procesados
+                                for municipio in municipios_con_area:
+                                    municipio['en_area_influencia'] = True
                                 
                                 # Guardar en DB
                                 db_manager.save_cit_data(
