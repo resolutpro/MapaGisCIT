@@ -40,42 +40,15 @@ class MapBuilder:
         # Calcular bounds para centrar el mapa
         bounds = self._calculate_bounds(cit_data_list)
         
-        # Crear mapa base con optimizaciones de rendimiento (sin tiles por defecto)
+        # Crear mapa base con optimizaciones de rendimiento
         mapa = folium.Map(
             location=self.spain_center,
             zoom_start=self.default_zoom,
-            tiles=None,  # No agregar tiles por defecto para control manual
+            tiles='OpenStreetMap',
             prefer_canvas=True,  # Mejora rendimiento con muchos elementos
             max_zoom=18,
             min_zoom=6
         )
-        
-        # SELECTOR DE MAPAS BASE (OSM / Satélite / Gris) - P0
-        # 1. OpenStreetMap (por defecto)
-        folium.TileLayer(
-            tiles='OpenStreetMap',
-            name='Calles (OSM)',
-            overlay=False,
-            control=True,
-            show=True
-        ).add_to(mapa)
-        
-        # 2. Vista Satélite
-        folium.TileLayer(
-            tiles='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-            attr='Esri',
-            name='Satélite',
-            overlay=False,
-            control=True
-        ).add_to(mapa)
-        
-        # 3. Mapa Gris (CartoDB Positron)
-        folium.TileLayer(
-            tiles='CartoDB positron',
-            name='Gris (Minimalista)',
-            overlay=False,
-            control=True
-        ).add_to(mapa)
         
         # Añadir controles de capas
         sede_group = folium.FeatureGroup(name="Sedes CIT")
@@ -103,83 +76,16 @@ class MapBuilder:
             collapsed=False
         ).add_to(mapa)
         
-        # CONTROLES MEJORADOS (P0)
-        
-        # 1. Botón Fullscreen
-        plugins.Fullscreen(
-            position='topright',
-            title='Pantalla completa',
-            title_cancel='Salir de pantalla completa',
-            force_separate_button=True
-        ).add_to(mapa)
-        
-        # 2. Geocoder - Búsqueda de ubicaciones
-        plugins.Geocoder(
-            collapsed=True,
-            position='topright',
-            placeholder='Buscar municipio o CIT...',
-            error_message='No encontrado'
-        ).add_to(mapa)
-        
-        # 3. Localizarme - Ubicación del usuario
-        plugins.LocateControl(
-            position='topright',
-            strings={
-                'title': 'Ver mi ubicación',
-                'popup': 'Estás aquí'
-            }
-        ).add_to(mapa)
-        
-        # 4. Minimapa
-        minimap = plugins.MiniMap(
-            tile_layer='OpenStreetMap',
-            position='bottomleft',
-            width=150,
-            height=150,
-            collapsed_width=25,
-            collapsed_height=25,
-            zoom_level_offset=-5,
-            toggle_display=True
-        )
-        mapa.add_child(minimap)
-        
-        # 5. Medidor de distancias
-        plugins.MeasureControl(
-            position='bottomright',
-            primary_length_unit='kilometers',
-            secondary_length_unit='meters',
-            primary_area_unit='hectares',
-            secondary_area_unit='sqmeters'
-        ).add_to(mapa)
-        
-        # 6. Control de dibujo (para buffers)
-        plugins.Draw(
-            export=True,
-            filename='cit_shapes.geojson',
-            position='topleft',
-            draw_options={
-                'polyline': True,
-                'rectangle': True,
-                'polygon': True,
-                'circle': True,
-                'marker': False,
-                'circlemarker': False
-            },
-            edit_options={'edit': True}
-        ).add_to(mapa)
-        
         # Añadir plugin de clustering para municipios si hay muchos
         total_municipios = sum(len(cit['municipios']) for cit in cit_data_list)
         if total_municipios > 50:
             # Usar clustering para mejor rendimiento con muchos municipios
+            from folium import plugins
             cluster = plugins.MarkerCluster(
                 name='Cluster Municipios',
                 overlay=True,
                 control=True,
-                maxClusterRadius=30,
-                spiderfyOnMaxZoom=True,  # Spiderfy para separar marcadores superpuestos
-                showCoverageOnHover=True,
-                zoomToBoundsOnClick=True
+                maxClusterRadius=30
             )
             cluster.add_to(mapa)
         

@@ -178,96 +178,6 @@ def check_admin_session():
             return False
     return st.session_state.admin_authenticated
 
-def render_filters_sidebar():
-    """Sidebar con filtros para el mapa - P0"""
-    from modules.database_manager import DatabaseManager
-    from datetime import datetime, timedelta
-    
-    db_manager = DatabaseManager()
-    
-    with st.sidebar:
-        st.markdown("### 🔍 Filtros")
-        st.markdown("---")
-        
-        # Filtro por CIT
-        cit_names = db_manager.get_cit_names()
-        selected_cits = st.multiselect(
-            "📍 Seleccionar CIT",
-            options=cit_names,
-            default=None,
-            help="Filtrar por Centros de Innovación específicos"
-        )
-        
-        # Filtro por provincia
-        provincias = db_manager.get_provincias_from_cit()
-        selected_provincias = st.multiselect(
-            "🗺️ Provincia/Comunidad",
-            options=provincias,
-            default=None,
-            help="Filtrar por provincia o comunidad autónoma"
-        )
-        
-        # Filtro por estado
-        estado = st.selectbox(
-            "⚡ Estado",
-            options=['Todos', 'Activo', 'Inactivo'],
-            index=0,
-            help="Filtrar por estado de activación"
-        )
-        
-        # Filtro por fecha
-        st.markdown("📅 **Rango de Fechas**")
-        col1, col2 = st.columns(2)
-        with col1:
-            fecha_desde = st.date_input(
-                "Desde",
-                value=None,
-                help="Fecha mínima de carga"
-            )
-        with col2:
-            fecha_hasta = st.date_input(
-                "Hasta",
-                value=None,
-                help="Fecha máxima de carga"
-            )
-        
-        # Botón aplicar filtros
-        if st.button("✅ Aplicar Filtros", use_container_width=True, type="primary"):
-            # Guardar filtros en session_state
-            st.session_state.filters_applied = {
-                'cit_names': selected_cits if selected_cits else None,
-                'provincias': selected_provincias if selected_provincias else None,
-                'estado': estado.lower() if estado != 'Todos' else None,
-                'fecha_desde': datetime.combine(fecha_desde, datetime.min.time()) if fecha_desde else None,
-                'fecha_hasta': datetime.combine(fecha_hasta, datetime.max.time()) if fecha_hasta else None
-            }
-            # Invalidar caché del mapa
-            st.session_state.map_cache = {}
-            st.rerun()
-        
-        # Limpiar filtros
-        if st.button("🔄 Limpiar Filtros", use_container_width=True):
-            st.session_state.filters_applied = {}
-            st.session_state.map_cache = {}
-            st.rerun()
-        
-        # Mostrar chips de filtros activos
-        if st.session_state.get('filters_applied', {}):
-            st.markdown("---")
-            st.markdown("**Filtros Activos:**")
-            filters = st.session_state.filters_applied
-            
-            if filters.get('cit_names'):
-                st.markdown(f"🏢 CIT: `{', '.join(filters['cit_names'][:2])}{'...' if len(filters['cit_names']) > 2 else ''}`")
-            if filters.get('provincias'):
-                st.markdown(f"📍 Provincias: `{', '.join(filters['provincias'][:2])}{'...' if len(filters['provincias']) > 2 else ''}`")
-            if filters.get('estado'):
-                st.markdown(f"⚡ Estado: `{filters['estado'].title()}`")
-            if filters.get('fecha_desde') or filters.get('fecha_hasta'):
-                desde = filters.get('fecha_desde', '').strftime('%d/%m/%Y') if filters.get('fecha_desde') else '...'
-                hasta = filters.get('fecha_hasta', '').strftime('%d/%m/%Y') if filters.get('fecha_hasta') else '...'
-                st.markdown(f"📅 Fechas: `{desde} - {hasta}`")
-
 def show_home_page():
     """Página principal moderna con mapa integrado"""
     # Título compacto
@@ -278,9 +188,6 @@ def show_home_page():
         </h1>
     </div>
     """, unsafe_allow_html=True)
-    
-    # Renderizar sidebar con filtros (P0)
-    render_filters_sidebar()
     
     # KPIs compactos
     show_kpi_cards_compact()
@@ -309,23 +216,16 @@ def show_home_page():
         show_data_summary()
 
 def show_cached_map():
-    """Muestra el mapa con caché inteligente para carga rápida y filtros aplicados"""
+    """Muestra el mapa con caché inteligente para carga rápida"""
     try:
         from modules.database_manager import DatabaseManager
         from modules.map_builder import MapBuilder
         from streamlit_folium import st_folium
         import hashlib
-        import json
         
         # Obtener timestamp para invalidación de caché
         db_manager = DatabaseManager()
         cache_key = db_manager.get_last_update_timestamp()
-        
-        # Agregar filtros a la cache key si existen (P0)
-        filters = st.session_state.get('filters_applied', {})
-        if filters:
-            filter_key = json.dumps(filters, sort_keys=True, default=str)
-            cache_key = f"{cache_key}_{hashlib.md5(filter_key.encode()).hexdigest()}"
         
         # Inicializar cache si no existe
         if 'map_cache' not in st.session_state:
@@ -339,75 +239,88 @@ def show_cached_map():
         else:
             # RUTA LENTA: Generar nuevo mapa
             with st.spinner("🗺️ Cargando mapa..."):
-                # Aplicar filtros si existen
-                if filters:
-                    processed_data = db_manager.filter_cit_data(
-                        cit_names=filters.get('cit_names'),
-                        provincias=filters.get('provincias'),
-                        estado=filters.get('estado'),
-                        fecha_desde=filters.get('fecha_desde'),
-                        fecha_hasta=filters.get('fecha_hasta')
-                    )
-                else:
-                    processed_data = db_manager.get_active_cit_data()
+                processed_data = db_manager.get_active_cit_data()
                 
                 if processed_data:
                     map_builder = MapBuilder()
                     mapa = map_builder.create_map(processed_data)
                     
                     # Guardar en caché
-                    st.session_state.map_cache[cache_key] = mapa
+                    st.session_state.map_cache = {cache_key: mapa}  # Solo guardar el más reciente
                     
                     # Mostrar mapa
                     st_folium(mapa, width=1400, height=650, returned_objects=[])
                 else:
-                    st.info("📁 No hay datos CIT que coincidan con los filtros aplicados.")
+                    st.info("📁 No hay datos CIT cargados. Ve al Panel Admin para subir archivos Excel.")
                     
     except Exception as e:
         st.error(f"Error al cargar el mapa: {str(e)}")
 
 def show_kpi_cards_compact():
-    """KPIs compactos mejorados con iconos y tooltips usando componentes Streamlit"""
+    """KPIs compactos mejorados con iconos y tooltips"""
     try:
         from modules.database_manager import DatabaseManager
         
         db_manager = DatabaseManager()
         stats = db_manager.get_database_stats()
         
-        # KPIs usando st.metric con diseño mejorado
-        cols = st.columns(4)
-        
-        with cols[0]:
-            st.markdown('<div class="kpi-icon primary" style="margin: 0 auto 8px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: rgba(37, 99, 235, 0.1); font-size: 20px;">🏢</div>', unsafe_allow_html=True)
-            st.metric(
-                label="CIT Activos",
-                value=stats['cit_activos'],
-                help="Centros de Innovación Territorial activos"
-            )
-        
-        with cols[1]:
-            st.markdown('<div class="kpi-icon success" style="margin: 0 auto 8px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: rgba(22, 163, 74, 0.1); font-size: 20px;">📍</div>', unsafe_allow_html=True)
-            st.metric(
-                label="Sedes",
-                value=stats['total_sedes_activas'],
-                help="Ubicaciones físicas de los CIT"
-            )
-        
-        with cols[2]:
-            st.markdown('<div class="kpi-icon warning" style="margin: 0 auto 8px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: rgba(245, 158, 11, 0.1); font-size: 20px;">🏘️</div>', unsafe_allow_html=True)
-            st.metric(
-                label="Municipios",
-                value=stats['total_municipios_activos'],
-                help="Total de municipios en áreas de influencia"
-            )
-        
-        with cols[3]:
-            st.markdown('<div class="kpi-icon info" style="margin: 0 auto 8px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: rgba(14, 165, 233, 0.1); font-size: 20px;">🌍</div>', unsafe_allow_html=True)
-            st.metric(
-                label="Geocodificación",
-                value=f"{stats['porcentaje_geocodificado']:.0f}%",
-                help="Porcentaje de ubicaciones geocodificadas"
-            )
+        # KPIs con iconos y diseño mejorado
+        st.markdown("""
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-icon primary">🏢</div>
+                    <span class="kpi-label">CIT Activos</span>
+                </div>
+                <div class="kpi-value">{cit}</div>
+                <div class="tooltip">
+                    <span style="font-size: 12px; color: #6B7280; cursor: help;">ℹ️</span>
+                    <span class="tooltiptext">Centros de Innovación Territorial activos</span>
+                </div>
+            </div>
+            
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-icon success">📍</div>
+                    <span class="kpi-label">Sedes</span>
+                </div>
+                <div class="kpi-value">{sedes}</div>
+                <div class="tooltip">
+                    <span style="font-size: 12px; color: #6B7280; cursor: help;">ℹ️</span>
+                    <span class="tooltiptext">Ubicaciones físicas de los CIT</span>
+                </div>
+            </div>
+            
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-icon warning">🏘️</div>
+                    <span class="kpi-label">Municipios</span>
+                </div>
+                <div class="kpi-value">{municipios}</div>
+                <div class="tooltip">
+                    <span style="font-size: 12px; color: #6B7280; cursor: help;">ℹ️</span>
+                    <span class="tooltiptext">Total de municipios en áreas de influencia</span>
+                </div>
+            </div>
+            
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-icon info">🌍</div>
+                    <span class="kpi-label">Geocodificación</span>
+                </div>
+                <div class="kpi-value">{geo:.0f}%</div>
+                <div class="tooltip">
+                    <span style="font-size: 12px; color: #6B7280; cursor: help;">ℹ️</span>
+                    <span class="tooltiptext">Porcentaje de ubicaciones geocodificadas</span>
+                </div>
+            </div>
+        </div>
+        """.format(
+            cit=stats['cit_activos'],
+            sedes=stats['total_sedes_activas'],
+            municipios=stats['total_municipios_activos'],
+            geo=stats['porcentaje_geocodificado']
+        ), unsafe_allow_html=True)
                 
     except Exception as e:
         pass  # Silencioso si no hay DB
@@ -834,7 +747,7 @@ def show_admin_interface():
                                 # Geocodificar municipios
                                 municipios_procesados = []
                                 for municipio in excel_data['municipios']:
-                                    coords = geocoding_service.geocode_location(municipio['nombre'])
+                                    coords = geocoding_service.geocode(municipio['nombre'])
                                     if coords:
                                         municipio['coordenadas'] = coords
                                     municipios_procesados.append(municipio)
@@ -842,15 +755,16 @@ def show_admin_interface():
                                 # Geocodificar sedes
                                 sedes_procesadas = []
                                 for sede in excel_data['sede_info']['sedes']:
-                                    coords = geocoding_service.geocode_location(sede['nombre'])
+                                    coords = geocoding_service.geocode(sede['nombre'])
                                     if coords:
                                         sede['coordenadas'] = coords
                                     sedes_procesadas.append(sede)
                                 
-                                # Calcular áreas de influencia (todos los municipios están en el área)
-                                municipios_con_area = municipios_procesados
-                                for municipio in municipios_con_area:
-                                    municipio['en_area_influencia'] = True
+                                # Calcular áreas de influencia
+                                municipios_con_area = influence_calculator.calcular_influencia(
+                                    municipios_procesados,
+                                    sedes_procesadas
+                                )
                                 
                                 # Guardar en DB
                                 db_manager.save_cit_data(
