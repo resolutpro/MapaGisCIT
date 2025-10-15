@@ -187,14 +187,20 @@ def init_session_state():
     if 'processed_data' not in st.session_state:
         st.session_state.processed_data = []
 
-def render_sidebar_logo():
-    """Renderizar logo en sidebar"""
-    with st.sidebar:
-        # Logo de REDCIT más pequeño
-        col1, col2, col3 = st.columns([1, 2, 1])
-        with col2:
-            st.image("attached_assets/REDCIT_H_POS_COMP_RGB_versión digital (2) (2)_1760513937741.png", use_container_width=True)
-        st.markdown("---")
+def render_header():
+    """Renderizar cabecera con logo y título"""
+    col1, col2 = st.columns([1, 4])
+    with col1:
+        st.image("attached_assets/image_1760518979467.png", width=120)
+    with col2:
+        st.markdown("""
+        <div style="display: flex; align-items: center; height: 100%;">
+            <h1 style="font-size: 2rem; font-weight: 700; color: #111827; margin: 0;">
+                Mapa - Centros de Innovación Territorial
+            </h1>
+        </div>
+        """, unsafe_allow_html=True)
+    st.markdown("---")
 
 def check_admin_session():
     """Verificar sesión de administrador"""
@@ -209,19 +215,6 @@ def check_admin_session():
 
 def show_home_page():
     """Página principal moderna con mapa integrado"""
-    # Logo pequeño esquinado a la derecha y título
-    col1, col2 = st.columns([3, 1])
-    with col1:
-        st.markdown("""
-        <div style="text-align: center; padding: 1rem 0;">
-            <h1 style="font-size: 2.2rem; font-weight: 700; color: #111827; margin: 0;">
-                Mapa - Centros de Innovación Territorial
-            </h1>
-        </div>
-        """, unsafe_allow_html=True)
-    with col2:
-        st.image("attached_assets/REDCIT_H_POS_COMP_RGB_versión digital (2) (2)_1760513937741.png", width=150)
-    
     # KPIs compactos
     show_kpi_cards_compact()
     
@@ -825,7 +818,18 @@ def show_admin_interface():
 def main():
     """Función principal"""
     init_session_state()
-    render_sidebar_logo()
+    
+    # Ocultar sidebar
+    st.markdown("""
+    <style>
+        [data-testid="stSidebar"] {
+            display: none;
+        }
+    </style>
+    """, unsafe_allow_html=True)
+    
+    # Cabecera con logo y título
+    render_header()
     
     # Navegación con tabs (más fluida, sin recargas)
     tab1, tab2, tab3, tab4 = st.tabs(["Inicio", "Estadísticas", "Exportar", "Admin"])
