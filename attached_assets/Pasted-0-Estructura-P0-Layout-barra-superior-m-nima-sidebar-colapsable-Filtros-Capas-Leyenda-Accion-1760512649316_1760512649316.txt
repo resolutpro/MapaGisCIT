@@ -1,0 +1,96 @@
+0) Estructura (P0)
+
+Layout: barra superior mínima + sidebar colapsable (Filtros/Capas/Leyenda/Acciones) + canvas (KPIs + mapa).
+
+Rutas: /mapa, /estadisticas (slide-over o tab), /admin (solo si rol=admin).
+
+Búsqueda global (⌘K/Ctrl+K) siempre visible.
+
+1) KPIs (P0)
+
+4 tarjetas alineadas: CIT activos, Sedes, Municipios, Geocodificación.
+
+Cada tarjeta: icono, label corto, valor, delta (vs. última carga) + tooltip.
+
+2) Mapa (P0)
+
+Controles arriba-derecha: zoom, geocoder, localizarme, pantalla completa, base map.
+
+Leyenda + Capas en sidebar (toggle por tipo/estado).
+
+Clustering (supercluster) + spiderfy al abrir.
+
+Tooltip on hover (nombre/estado/fecha) y card al click con CTAs (“Ver ficha”, “Ir a estadísticas”).
+
+Selector de base: OSM / Satélite / Gris.
+
+Extra: minimapa y medir/dibujar (buffers).
+
+3) Filtros (P0)
+
+Por Comunidad/Provincia, Estado (activo/inactivo/despliegue), Tipo, Rango de fecha, % geocodificación.
+
+Chips de filtros activos + “Limpiar”.
+
+Contador dinámico (“480 → 126 filtrados”) y persistencia en URL.
+
+4) Acciones (P0)
+
+Botón Exportar (modal): PNG, HTML interactivo, GeoJSON/CSV, PDF (A4/A3, orientación, incluye leyenda).
+Opciones: vista actual / por polígono.
+
+Estadísticas: abre slide-over con gráficos (línea cargas, barras por provincia, donut por estado) sin salir del mapa.
+
+5) Tabla “Últimas cargas” (P1)
+
+Mover a tab “Cargas” en Estadísticas.
+
+Ordenar/filtrar, cabecera pegajosa, paginación clara.
+
+Badges de estado + acciones por fila (“Reprocesar”, “Ver log”, “Abrir en mapa”).
+
+6) Diseño visual (P0)
+
+Tipografía: Inter/Roboto. 16px base, títulos semibold.
+
+Paleta accesible AA: Primario #2563EB, Éxito #16A34A, Warning #F59E0B, Error #DC2626, grises 50–900.
+
+Marcadores: máx. 4 colores por tipo; halo blanco para contraste.
+
+Tarjetas con radios 12–16px, sombras suaves, espaciado 8/16/24.
+
+7) Rendimiento GIS (P0)
+
+Lazy load por bounding box; clustering en server o cliente (supercluster).
+
+Debounce 300 ms en búsquedas; cache local; recordar estado de UI por ruta.
+
+8) Accesibilidad e i18n (P0)
+
+Contraste AA, foco visible, ARIA en controles del mapa.
+
+No depender solo del color (formas en leyenda).
+
+i18n ES/EN; formatos numéricos locales.
+
+9) Micro-UX (P1)
+
+Skeletons al cargar KPIs/mapa.
+
+Toasts para exportaciones/errores.
+
+Empty states con CTA “Limpiar filtros”.
+
+Bookmarks de vista (guardar/recuperar bbox).
+
+10) Copia (UX writing) (P0)
+
+“Descargar HTML” → Exportar → Mapa interactivo (HTML).
+
+“Ver Estadísticas” → Estadísticas.
+
+“Geocodificados” → Geocodificación.
+
+11) Responsive (P0)
+
+Móvil: KPIs en carrusel 2-col, sidebar → bottom sheet, FABs para Filtros y Exportar, controles de mapa ≥44px.

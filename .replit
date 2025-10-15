@@ -85,12 +85,12 @@ localPort = 8000
 externalPort = 8000
 
 [[ports]]
-localPort = 37229
-externalPort = 3000
+localPort = 32981
+externalPort = 3002
 
 [[ports]]
-localPort = 41113
-externalPort = 3002
+localPort = 37229
+externalPort = 3000
 
 [[ports]]
 localPort = 42697
