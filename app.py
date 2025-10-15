@@ -506,7 +506,7 @@ def show_estadisticas_page():
                     df_municipios = pd.DataFrame(cit_data['municipios'])
                     if not df_municipios.empty:
                         st.dataframe(
-                            df_municipios[['nombre', 'poblacion', 'distancia_km', 'en_area_influencia']],
+                            df_municipios[['nombre', 'poblacion', 'en_area_influencia']],
                             use_container_width=True,
                             hide_index=True
                         )
