@@ -189,6 +189,15 @@ def init_session_state():
 
 def render_header():
     """Renderizar cabecera con logo y título"""
+    # CSS para que el logo sea cuadrado sin redondeado
+    st.markdown("""
+    <style>
+        [data-testid="stImage"] img {
+            border-radius: 0 !important;
+        }
+    </style>
+    """, unsafe_allow_html=True)
+    
     col1, col2 = st.columns([1, 4])
     with col1:
         st.image("attached_assets/REDCIT_H_POS_COMP_RGB_versión digital (2) (2)_1760513937741.png", width=150)
