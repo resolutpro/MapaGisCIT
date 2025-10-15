@@ -123,7 +123,7 @@ class InfluenceCalculator:
             'fuera_area': fuera_area
         }
     
-    def calculate_coverage_statistics(self, clasificacion: Dict[str, List[Dict]]) -> Dict[str, any]:
+    def calculate_coverage_statistics(self, clasificacion: Dict[str, List[Dict]]) -> Dict:
         """
         Calcula estadísticas de cobertura del área de influencia
         
@@ -218,7 +218,7 @@ class InfluenceCalculator:
         for municipio in municipios:
             # Si el municipio no tiene coordenadas, agregarlo sin área
             if 'coordenadas' not in municipio:
-                municipio['sede_asignada'] = None
+                municipio['sede_mas_cercana'] = None
                 municipio['distancia_km'] = None
                 municipio['en_area_influencia'] = False
                 municipios_con_area.append(municipio)
@@ -240,7 +240,7 @@ class InfluenceCalculator:
                         sede_mas_cercana = sede['nombre']
             
             # Asignar municipio a la sede más cercana
-            municipio['sede_asignada'] = sede_mas_cercana
+            municipio['sede_mas_cercana'] = sede_mas_cercana  # Cambiar a sede_mas_cercana para consistencia
             municipio['distancia_km'] = round(distancia_minima, 2)
             municipio['en_area_influencia'] = True  # Todos los del Excel están en área
             

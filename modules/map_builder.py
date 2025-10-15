@@ -4,7 +4,6 @@ import numpy as np
 from typing import List, Dict, Tuple
 import streamlit as st
 from .influence_calculator import InfluenceCalculator
-from .influence_calculator import InfluenceCalculator
 
 class MapBuilder:
     """
@@ -277,6 +276,10 @@ class MapBuilder:
             # Compatibilidad con formato anterior
             sede_coords = cit_data['coordenadas_sede']
             
+            # Inicializar variables para evitar errores
+            centro_circulo = sede_coords
+            radio_ajustado = min(20, radio_km * 0.5)
+            
             # Para formato anterior - crear área única ya que solo hay una sede
             municipios_coords = [m['coordenadas'] for m in cit_data['municipios'] 
                                if m.get('coordenadas') and m.get('en_area_influencia', True)]
@@ -293,9 +296,6 @@ class MapBuilder:
                 radio_pequeno = min(15, radio_km * 0.3)
                 centro_circulo = centro_mun
                 radio_ajustado = radio_pequeno
-            else:
-                centro_circulo = sede_coords
-                radio_ajustado = min(20, radio_km * 0.5)
             
             popup_sede = f"""
             <b>🏢 {nombre_cit}</b><br>
