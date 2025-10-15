@@ -217,15 +217,18 @@ class MapBuilder:
                 color_sede = self._get_color_for_sede(i)
                 # Mapear colores hex a colores de iconos de Folium
                 color_map = {
-                    '#FF6B6B': 'red',      # Rojo suave
-                    '#4ECDC4': 'blue',     # Turquesa -> azul
-                    '#45B7D1': 'lightblue', # Azul
-                    '#96CEB4': 'green',    # Verde menta
-                    '#FFEAA7': 'orange',   # Amarillo suave -> naranja
-                    '#DDA0DD': 'purple',   # Plum
-                    '#98D8C8': 'lightgreen' # Menta
+                    '#FF0000': 'purple',      # Rojo brillante -> morado
+                    '#0066FF': 'blue',        # Azul intenso
+                    '#00CC00': 'green',       # Verde brillante
+                    '#FF6600': 'orange',      # Naranja
+                    '#9900FF': 'purple',      # Morado
+                    '#FFCC00': 'orange',      # Amarillo dorado -> naranja
+                    '#00CCCC': 'lightblue',   # Cyan
+                    '#FF0099': 'pink',        # Magenta -> rosa
+                    '#006633': 'darkgreen',   # Verde oscuro
+                    '#CC0000': 'darkred'      # Rojo oscuro
                 }
-                color = color_map.get(color_sede, 'red')
+                color = color_map.get(color_sede, 'purple')
                 icon = 'building' if sede['tipo'] == 'principal' else 'home'
                 
                 folium.Marker(
