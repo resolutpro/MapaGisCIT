@@ -229,22 +229,35 @@ def show_cached_map():
         from streamlit_folium import st_folium
         import hashlib
         
-        # Obtener timestamp para invalidación de caché
-        db_manager = DatabaseManager()
-        cache_key = db_manager.get_last_update_timestamp()
+        # Contenedor con altura fija para evitar saltos visuales
+        map_container = st.container()
         
-        # Inicializar cache si no existe
-        if 'map_cache' not in st.session_state:
-            st.session_state.map_cache = {}
-        
-        # Verificar si tenemos mapa cacheado
-        if cache_key in st.session_state.map_cache:
-            # RUTA RÁPIDA: Usar mapa cacheado
-            mapa = st.session_state.map_cache[cache_key]
-            st_folium(mapa, width=1400, height=650, returned_objects=[])
-        else:
-            # RUTA LENTA: Generar nuevo mapa
-            with st.spinner("🗺️ Cargando mapa..."):
+        with map_container:
+            # Obtener timestamp para invalidación de caché
+            db_manager = DatabaseManager()
+            cache_key = db_manager.get_last_update_timestamp()
+            
+            # Inicializar cache si no existe
+            if 'map_cache' not in st.session_state:
+                st.session_state.map_cache = {}
+            
+            # Verificar si tenemos mapa cacheado
+            if cache_key in st.session_state.map_cache:
+                # RUTA RÁPIDA: Usar mapa cacheado
+                mapa = st.session_state.map_cache[cache_key]
+                st_folium(mapa, width=1400, height=650, returned_objects=[])
+            else:
+                # RUTA LENTA: Generar nuevo mapa con placeholder de altura fija
+                placeholder = st.empty()
+                with placeholder.container():
+                    st.markdown("""
+                    <div style="height: 650px; display: flex; align-items: center; justify-content: center; background: #f0f0f0; border-radius: 8px;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.2rem; color: #666;">Cargando mapa...</div>
+                        </div>
+                    </div>
+                    """, unsafe_allow_html=True)
+                
                 processed_data = db_manager.get_active_cit_data()
                 
                 if processed_data:
@@ -252,12 +265,13 @@ def show_cached_map():
                     mapa = map_builder.create_map(processed_data)
                     
                     # Guardar en caché
-                    st.session_state.map_cache = {cache_key: mapa}  # Solo guardar el más reciente
+                    st.session_state.map_cache = {cache_key: mapa}
                     
-                    # Mostrar mapa
-                    st_folium(mapa, width=1400, height=650, returned_objects=[])
+                    # Reemplazar placeholder con mapa real
+                    with placeholder.container():
+                        st_folium(mapa, width=1400, height=650, returned_objects=[])
                 else:
-                    st.info("No hay datos CIT cargados. Ve al Panel Admin para subir archivos Excel.")
+                    placeholder.info("No hay datos CIT cargados. Ve al Panel Admin para subir archivos Excel.")
                     
     except Exception as e:
         st.error(f"Error al cargar el mapa: {str(e)}")

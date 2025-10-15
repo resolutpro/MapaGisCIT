@@ -100,16 +100,19 @@ class MapBuilder:
     
     def _get_color_for_sede(self, index):
         """
-        Retorna un color diferente para cada sede
+        Retorna un color diferente para cada sede - colores muy diferenciados
         """
         colores_sedes = [
-            '#FF6B6B',  # Rojo suave
-            '#4ECDC4',  # Turquesa
-            '#45B7D1',  # Azul
-            '#96CEB4',  # Verde menta
-            '#FFEAA7',  # Amarillo suave
-            '#DDA0DD',  # Plum
-            '#98D8C8'   # Menta
+            '#FF0000',  # Rojo brillante
+            '#0066FF',  # Azul intenso
+            '#00CC00',  # Verde brillante
+            '#FF6600',  # Naranja
+            '#9900FF',  # Morado
+            '#FFCC00',  # Amarillo dorado
+            '#00CCCC',  # Cyan
+            '#FF0099',  # Magenta
+            '#006633',  # Verde oscuro
+            '#CC0000'   # Rojo oscuro
         ]
         return colores_sedes[index % len(colores_sedes)]
     
