@@ -6,10 +6,10 @@ from datetime import datetime
 
 # Configuración de la página
 st.set_page_config(
-    page_title="Mapa CIT - Centros de Innovación Territorial",
-    page_icon="🏢",
+    page_title="Mapa - Centros de Innovación Territorial",
+    page_icon="📍",
     layout="wide",
-    initial_sidebar_state="collapsed"
+    initial_sidebar_state="expanded"
 )
 
 # CSS personalizado para el diseño limpio
@@ -188,25 +188,23 @@ def init_session_state():
         st.session_state.processed_data = []
 
 def render_navigation():
-    """Renderizar navegación superior"""
-    pages = {
-        'home': '🏠 Inicio',
-        'mapa': '🗺️ Mapa',
-        'exportar': '📥 Exportar',
-        'ayuda': '❓ Ayuda',
-        'admin': '⚙️ Admin'
-    }
-    
-    st.markdown('<div class="nav-container">', unsafe_allow_html=True)
-    cols = st.columns(len(pages))
-    
-    for i, (page_key, page_label) in enumerate(pages.items()):
-        with cols[i]:
+    """Renderizar navegación lateral (sidebar)"""
+    with st.sidebar:
+        st.markdown("### Mapa - Centros de Innovación Territorial")
+        st.markdown("---")
+        
+        pages = {
+            'home': 'Inicio',
+            'mapa': 'Mapa',
+            'exportar': 'Exportar',
+            'ayuda': 'Ayuda',
+            'admin': 'Admin'
+        }
+        
+        for page_key, page_label in pages.items():
             if st.button(page_label, key=f"nav_{page_key}", use_container_width=True):
                 st.session_state.current_page = page_key
                 st.rerun()
-    
-    st.markdown('</div>', unsafe_allow_html=True)
 
 def check_admin_session():
     """Verificar sesión de administrador"""
@@ -225,7 +223,7 @@ def show_home_page():
     st.markdown("""
     <div style="text-align: center; padding: 1.5rem 0;">
         <h1 style="font-size: 2.2rem; font-weight: 700; color: #111827; margin: 0;">
-            🏢 Mapa CIT - Centros de Innovación Territorial
+            Mapa - Centros de Innovación Territorial
         </h1>
     </div>
     """, unsafe_allow_html=True)
@@ -236,22 +234,11 @@ def show_home_page():
     # MAPA PRINCIPAL - Carga optimizada con caché
     show_cached_map()
     
-    # Acciones rápidas debajo del mapa
-    col1, col2, col3 = st.columns([1, 1, 1])
-    with col1:
-        if st.button("📥 Descargar HTML", key="btn_download", use_container_width=True):
-            st.session_state.current_page = 'exportar'
-            st.rerun()
-    with col2:
-        if st.button("📊 Ver Estadísticas", key="btn_stats", use_container_width=True):
-            st.session_state.show_stats = not st.session_state.get('show_stats', False)
-            st.rerun()
-    with col3:
-        if st.button("⚙️ Panel Admin", key="btn_admin_quick", use_container_width=True):
-            st.session_state.current_page = 'admin'
-            st.rerun()
-    
     # Estadísticas expandibles
+    if st.button("Ver Estadísticas Detalladas"):
+        st.session_state.show_stats = not st.session_state.get('show_stats', False)
+        st.rerun()
+    
     if st.session_state.get('show_stats', False):
         st.markdown("---")
         show_data_summary()
@@ -292,7 +279,7 @@ def show_cached_map():
                     # Mostrar mapa
                     st_folium(mapa, width=1400, height=650, returned_objects=[])
                 else:
-                    st.info("📁 No hay datos CIT cargados. Ve al Panel Admin para subir archivos Excel.")
+                    st.info("No hay datos CIT cargados. Ve al Panel Admin para subir archivos Excel.")
                     
     except Exception as e:
         st.error(f"Error al cargar el mapa: {str(e)}")
@@ -433,7 +420,7 @@ def show_data_summary():
         db_manager = DatabaseManager()
         stats = db_manager.get_database_stats()
         
-        st.markdown("### 📊 Estadísticas Detalladas")
+        st.markdown("### Estadísticas Detalladas")
         
         col1, col2, col3, col4 = st.columns(4)
         
@@ -450,7 +437,7 @@ def show_data_summary():
             st.metric("Geocodificación", f"{stats['porcentaje_geocodificado']:.0f}%")
         
         # Historial reciente
-        st.markdown("#### 📋 Últimas Cargas")
+        st.markdown("#### Últimas Cargas")
         history = db_manager.get_cit_history()
         if history:
             import pandas as pd
@@ -466,7 +453,7 @@ def show_data_summary():
 
 def show_mapa_page():
     """Página del mapa (carga diferida)"""
-    st.markdown("## 🗺️ Mapa Interactivo")
+    st.markdown("## Mapa Interactivo")
     st.markdown("*Cargando geometrías y configurando visualización...*")
     
     # Importar módulos solo cuando sea necesario
@@ -496,7 +483,7 @@ def show_mapa_page():
                 )
                 
                 # Información adicional
-                st.markdown("### 📊 Información del Mapa")
+                st.markdown("### Información del Mapa")
                 for cit_data in processed_data:
                     nombre_cit = cit_data.get('nombre_cit', 'CIT Sin Nombre')
                     municipios_en_area = len([m for m in cit_data['municipios'] if m.get('en_area_influencia', False)])
@@ -518,12 +505,12 @@ def show_mapa_page():
                 
     except Exception as e:
         st.error(f"Error cargando el mapa: {str(e)}")
-        if st.button("🔄 Reintentar", type="primary"):
+        if st.button("Reintentar", type="primary"):
             st.rerun()
 
 def show_exportar_page():
     """Página de exportación"""
-    st.markdown("## 📥 Exportar Mapa")
+    st.markdown("## Exportar Mapa")
     
     try:
         from modules.database_manager import DatabaseManager
@@ -545,7 +532,7 @@ def show_exportar_page():
             
             with col2:
                 st.markdown("<br>", unsafe_allow_html=True)  # Espaciado
-                if st.button("📥 Generar y Descargar", type="primary", use_container_width=True):
+                if st.button("Generar y Descargar", type="primary", use_container_width=True):
                     with st.spinner("Generando mapa HTML..."):
                         try:
                             map_builder = MapBuilder()
@@ -562,9 +549,9 @@ def show_exportar_page():
                             with open(export_path, 'r', encoding='utf-8') as f:
                                 html_content = f.read()
                             
-                            st.success("✅ Mapa generado correctamente")
+                            st.success("Mapa generado correctamente")
                             st.download_button(
-                                label="⬇️ Descargar archivo HTML",
+                                label="Descargar archivo HTML",
                                 data=html_content,
                                 file_name=f"{filename}.html",
                                 mime="text/html",
@@ -573,7 +560,7 @@ def show_exportar_page():
                             
                         except Exception as e:
                             st.error(f"Error generando mapa: {str(e)}")
-                            if st.button("🔄 Reintentar"):
+                            if st.button("Reintentar"):
                                 st.rerun()
             
             # Mostrar archivos exportados
@@ -581,7 +568,7 @@ def show_exportar_page():
             if os.path.exists("exports"):
                 exported_files = [f for f in os.listdir("exports") if f.endswith('.html')]
                 if exported_files:
-                    st.markdown("### 📁 Archivos Exportados")
+                    st.markdown("### Archivos Exportados")
                     for file in exported_files[-5:]:  # Mostrar últimos 5
                         st.markdown(f"- {file}")
         else:
@@ -592,69 +579,69 @@ def show_exportar_page():
 
 def show_ayuda_page():
     """Página de ayuda"""
-    st.markdown("## ❓ Ayuda")
+    st.markdown("## Ayuda")
     
     st.markdown("""
-    ### 🏢 ¿Qué es Mapa CIT?
+    ### ¿Qué es Mapa CIT?
     
     Mapa CIT es una herramienta para visualizar las áreas de influencia de los **Centros de Innovación Territorial** de España.
     
-    ### 🗺️ Cómo usar el mapa
+    ### Cómo usar el mapa
     
     1. **Ver Mapa**: Navega a la sección de mapa para explorar las áreas de influencia
     2. **Exportar**: Descarga el mapa como archivo HTML para usar sin conexión
     3. **Administración**: Accede con código para cargar nuevos datos desde Excel
     
-    ### 📊 Interpretación de datos
+    ### Interpretación de datos
     
-    - **🏢 Sedes CIT**: Ubicaciones físicas de los centros
-    - **🟢 Municipios en área**: Municipios dentro del área de influencia
-    - **🟠 Municipios fuera**: Municipios fuera del área de influencia
-    - **📐 Áreas de influencia**: Polígonos que delimitan el alcance de cada sede
+    - **Sedes CIT**: Ubicaciones físicas de los centros
+    - **Municipios en área**: Municipios dentro del área de influencia
+    - **Municipios fuera**: Municipios fuera del área de influencia
+    - **Áreas de influencia**: Polígonos que delimitan el alcance de cada sede
     
-    ### 🔧 Panel de Administración
+    ### Panel de Administración
     
     El acceso está protegido por código. Permite:
     - Cargar archivos Excel con datos de municipios
     - Gestionar datos existentes
     - Configurar parámetros de procesamiento
     
-    ### 📋 Formato de archivos Excel
+    ### Formato de archivos Excel
     
     Los archivos deben contener:
     - **Municipio**: Nombre del municipio
     - **Población**: Número de habitantes (opcional)
     - **Área de Influencia**: Sede CIT asignada o indicador de inclusión
     
-    ### 🆘 Problemas frecuentes
+    ### Problemas frecuentes
     
     - **Mapa no carga**: Verifica que hay datos cargados
     - **Exportación falla**: Intenta con un nombre de archivo diferente
     - **Geocodificación lenta**: Es normal, se procesan ubicaciones una por una
     
-    ### 📞 Soporte
+    ### Soporte
     
     Para problemas técnicos o dudas sobre funcionalidades, contacta al administrador del sistema.
     """)
 
 def show_admin_page():
     """Página de administración con autenticación"""
-    st.markdown("## ⚙️ Panel de Administración")
+    st.markdown("## Panel de Administración")
     
     # Verificar sesión actual
     if not check_admin_session():
-        st.markdown("### 🔐 Acceso Restringido")
+        st.markdown("### Acceso Restringido")
         st.markdown("*Introduce tu código de administración*")
         
         # Verificar intentos fallidos
         if st.session_state.admin_attempts >= 3:
-            st.error("🚫 Demasiados intentos fallidos. Espera 5 minutos.")
+            st.error("Demasiados intentos fallidos. Espera 5 minutos.")
             return
         
         # Formulario de autenticación
         with st.form("admin_login"):
             codigo = st.text_input("Código de administración", type="password")
-            submitted = st.form_submit_button("🔓 Acceder", type="primary")
+            submitted = st.form_submit_button("Acceder", type="primary")
             
             if submitted:
                 # Código de administración (cambiar por uno seguro)
@@ -664,24 +651,24 @@ def show_admin_page():
                     st.session_state.admin_authenticated = True
                     st.session_state.admin_session_time = time.time()
                     st.session_state.admin_attempts = 0
-                    st.success("✅ Acceso concedido")
+                    st.success("Acceso concedido")
                     time.sleep(1)
                     st.rerun()
                 else:
                     st.session_state.admin_attempts += 1
                     intentos_restantes = 3 - st.session_state.admin_attempts
-                    st.error(f"❌ Código incorrecto. Te quedan {intentos_restantes} intentos.")
+                    st.error(f"Código incorrecto. Te quedan {intentos_restantes} intentos.")
         
         st.markdown("---")
-        st.info("💡 La sesión de administración dura 24 horas")
+        st.info("La sesión de administración dura 24 horas")
         
     else:
         # Panel de administración autenticado
-        st.success(f"✅ Sesión activa - Administrador")
+        st.success(f"Sesión activa - Administrador")
         
         col1, col2 = st.columns([3, 1])
         with col2:
-            if st.button("🚪 Cerrar Sesión", type="secondary"):
+            if st.button("Cerrar Sesión", type="secondary"):
                 st.session_state.admin_authenticated = False
                 st.session_state.admin_session_time = None
                 st.rerun()
