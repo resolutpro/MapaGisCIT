@@ -213,32 +213,33 @@ class MapBuilder:
                 <b>Cargado:</b> {cit_data['timestamp']}
                 """
                 
-                # Usar color específico para cada sede (mismo que el área de influencia)
+                # Usar color específico para cada sede
                 color_sede = self._get_color_for_sede(i)
+                # Mapear colores hex a colores de iconos de Folium
+                color_map = {
+                    '#FF0000': 'red',         # Rojo brillante
+                    '#0066FF': 'blue',        # Azul intenso
+                    '#00CC00': 'green',       # Verde brillante
+                    '#FF6600': 'orange',      # Naranja
+                    '#9900FF': 'purple',      # Morado
+                    '#FFCC00': 'orange',      # Amarillo dorado -> naranja
+                    '#00CCCC': 'lightblue',   # Cyan
+                    '#FF0099': 'pink',        # Magenta -> rosa
+                    '#006633': 'darkgreen',   # Verde oscuro
+                    '#CC0000': 'red'          # Rojo oscuro
+                }
+                color = color_map.get(color_sede, 'red')
                 icon = 'building' if sede['tipo'] == 'principal' else 'home'
                 
-                # Usar DivIcon personalizado con el color exacto del área
                 folium.Marker(
                     location=sede_coords,
                     popup=folium.Popup(popup_sede, max_width=300),
                     tooltip=f"{sede['tipo'].title()}: {sede['nombre']}",
-                    icon=folium.DivIcon(html=f'''
-                        <div style="display: flex; align-items: center; justify-content: center;">
-                            <div style="
-                                background-color: {color_sede};
-                                border: 3px solid white;
-                                border-radius: 50%;
-                                width: 24px;
-                                height: 24px;
-                                display: flex;
-                                align-items: center;
-                                justify-content: center;
-                                box-shadow: 0 2px 5px rgba(0,0,0,0.3);
-                            ">
-                                <span style="color: white; font-size: 12px; font-weight: bold;">S</span>
-                            </div>
-                        </div>
-                    ''')
+                    icon=folium.Icon(
+                        color=color,
+                        icon=icon,
+                        prefix='fa'
+                    )
                 ).add_to(sede_group)
                 
                 # Crear área específica para cada sede con sus municipios asignados
