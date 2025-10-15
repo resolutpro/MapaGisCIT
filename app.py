@@ -178,6 +178,96 @@ def check_admin_session():
             return False
     return st.session_state.admin_authenticated
 
+def render_filters_sidebar():
+    """Sidebar con filtros para el mapa - P0"""
+    from modules.database_manager import DatabaseManager
+    from datetime import datetime, timedelta
+    
+    db_manager = DatabaseManager()
+    
+    with st.sidebar:
+        st.markdown("### 🔍 Filtros")
+        st.markdown("---")
+        
+        # Filtro por CIT
+        cit_names = db_manager.get_cit_names()
+        selected_cits = st.multiselect(
+            "📍 Seleccionar CIT",
+            options=cit_names,
+            default=None,
+            help="Filtrar por Centros de Innovación específicos"
+        )
+        
+        # Filtro por provincia
+        provincias = db_manager.get_provincias_from_cit()
+        selected_provincias = st.multiselect(
+            "🗺️ Provincia/Comunidad",
+            options=provincias,
+            default=None,
+            help="Filtrar por provincia o comunidad autónoma"
+        )
+        
+        # Filtro por estado
+        estado = st.selectbox(
+            "⚡ Estado",
+            options=['Todos', 'Activo', 'Inactivo'],
+            index=0,
+            help="Filtrar por estado de activación"
+        )
+        
+        # Filtro por fecha
+        st.markdown("📅 **Rango de Fechas**")
+        col1, col2 = st.columns(2)
+        with col1:
+            fecha_desde = st.date_input(
+                "Desde",
+                value=None,
+                help="Fecha mínima de carga"
+            )
+        with col2:
+            fecha_hasta = st.date_input(
+                "Hasta",
+                value=None,
+                help="Fecha máxima de carga"
+            )
+        
+        # Botón aplicar filtros
+        if st.button("✅ Aplicar Filtros", use_container_width=True, type="primary"):
+            # Guardar filtros en session_state
+            st.session_state.filters_applied = {
+                'cit_names': selected_cits if selected_cits else None,
+                'provincias': selected_provincias if selected_provincias else None,
+                'estado': estado.lower() if estado != 'Todos' else None,
+                'fecha_desde': datetime.combine(fecha_desde, datetime.min.time()) if fecha_desde else None,
+                'fecha_hasta': datetime.combine(fecha_hasta, datetime.max.time()) if fecha_hasta else None
+            }
+            # Invalidar caché del mapa
+            st.session_state.map_cache = {}
+            st.rerun()
+        
+        # Limpiar filtros
+        if st.button("🔄 Limpiar Filtros", use_container_width=True):
+            st.session_state.filters_applied = {}
+            st.session_state.map_cache = {}
+            st.rerun()
+        
+        # Mostrar chips de filtros activos
+        if st.session_state.get('filters_applied', {}):
+            st.markdown("---")
+            st.markdown("**Filtros Activos:**")
+            filters = st.session_state.filters_applied
+            
+            if filters.get('cit_names'):
+                st.markdown(f"🏢 CIT: `{', '.join(filters['cit_names'][:2])}{'...' if len(filters['cit_names']) > 2 else ''}`")
+            if filters.get('provincias'):
+                st.markdown(f"📍 Provincias: `{', '.join(filters['provincias'][:2])}{'...' if len(filters['provincias']) > 2 else ''}`")
+            if filters.get('estado'):
+                st.markdown(f"⚡ Estado: `{filters['estado'].title()}`")
+            if filters.get('fecha_desde') or filters.get('fecha_hasta'):
+                desde = filters.get('fecha_desde', '').strftime('%d/%m/%Y') if filters.get('fecha_desde') else '...'
+                hasta = filters.get('fecha_hasta', '').strftime('%d/%m/%Y') if filters.get('fecha_hasta') else '...'
+                st.markdown(f"📅 Fechas: `{desde} - {hasta}`")
+
 def show_home_page():
     """Página principal moderna con mapa integrado"""
     # Título compacto
@@ -188,6 +278,9 @@ def show_home_page():
         </h1>
     </div>
     """, unsafe_allow_html=True)
+    
+    # Renderizar sidebar con filtros (P0)
+    render_filters_sidebar()
     
     # KPIs compactos
     show_kpi_cards_compact()
@@ -216,16 +309,23 @@ def show_home_page():
         show_data_summary()
 
 def show_cached_map():
-    """Muestra el mapa con caché inteligente para carga rápida"""
+    """Muestra el mapa con caché inteligente para carga rápida y filtros aplicados"""
     try:
         from modules.database_manager import DatabaseManager
         from modules.map_builder import MapBuilder
         from streamlit_folium import st_folium
         import hashlib
+        import json
         
         # Obtener timestamp para invalidación de caché
         db_manager = DatabaseManager()
         cache_key = db_manager.get_last_update_timestamp()
+        
+        # Agregar filtros a la cache key si existen (P0)
+        filters = st.session_state.get('filters_applied', {})
+        if filters:
+            filter_key = json.dumps(filters, sort_keys=True, default=str)
+            cache_key = f"{cache_key}_{hashlib.md5(filter_key.encode()).hexdigest()}"
         
         # Inicializar cache si no existe
         if 'map_cache' not in st.session_state:
@@ -239,19 +339,29 @@ def show_cached_map():
         else:
             # RUTA LENTA: Generar nuevo mapa
             with st.spinner("🗺️ Cargando mapa..."):
-                processed_data = db_manager.get_active_cit_data()
+                # Aplicar filtros si existen
+                if filters:
+                    processed_data = db_manager.filter_cit_data(
+                        cit_names=filters.get('cit_names'),
+                        provincias=filters.get('provincias'),
+                        estado=filters.get('estado'),
+                        fecha_desde=filters.get('fecha_desde'),
+                        fecha_hasta=filters.get('fecha_hasta')
+                    )
+                else:
+                    processed_data = db_manager.get_active_cit_data()
                 
                 if processed_data:
                     map_builder = MapBuilder()
                     mapa = map_builder.create_map(processed_data)
                     
                     # Guardar en caché
-                    st.session_state.map_cache = {cache_key: mapa}  # Solo guardar el más reciente
+                    st.session_state.map_cache[cache_key] = mapa
                     
                     # Mostrar mapa
                     st_folium(mapa, width=1400, height=650, returned_objects=[])
                 else:
-                    st.info("📁 No hay datos CIT cargados. Ve al Panel Admin para subir archivos Excel.")
+                    st.info("📁 No hay datos CIT que coincidan con los filtros aplicados.")
                     
     except Exception as e:
         st.error(f"Error al cargar el mapa: {str(e)}")
