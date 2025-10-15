@@ -190,6 +190,10 @@ def init_session_state():
 def render_navigation():
     """Renderizar navegación lateral (sidebar)"""
     with st.sidebar:
+        # Logo de REDCIT
+        st.image("attached_assets/REDCIT_H_POS_COMP_RGB_versión digital (2) (2)_1760513937741.png", use_container_width=True)
+        st.markdown("---")
+        
         st.markdown("### Mapa - Centros de Innovación Territorial")
         st.markdown("---")
         
@@ -292,15 +296,13 @@ def show_kpi_cards_compact():
         db_manager = DatabaseManager()
         stats = db_manager.get_database_stats()
         
-        cols = st.columns(4)
+        cols = st.columns(3)
         with cols[0]:
             st.metric("CIT Activos", stats['cit_activos'], delta=None)
         with cols[1]:
             st.metric("Sedes", stats['total_sedes_activas'], delta=None)
         with cols[2]:
             st.metric("Municipios", stats['total_municipios_activos'], delta=None)
-        with cols[3]:
-            st.metric("Geocodificados", f"{stats['porcentaje_geocodificado']:.0f}%", delta=None)
                 
     except Exception as e:
         pass  # Silencioso si no hay DB
