@@ -180,8 +180,6 @@ def init_session_state():
         st.session_state.current_page = 'home'
     if 'admin_authenticated' not in st.session_state:
         st.session_state.admin_authenticated = False
-    if 'admin_session_time' not in st.session_state:
-        st.session_state.admin_session_time = None
     if 'admin_attempts' not in st.session_state:
         st.session_state.admin_attempts = 0
     if 'processed_data' not in st.session_state:
@@ -211,25 +209,24 @@ def render_header():
         """, unsafe_allow_html=True)
     st.markdown("---")
 
-def set_admin_cookie(timestamp):
-    """Establece una cookie para persistir la sesión de admin"""
-    import hashlib
-    # Crear un token simple basado en timestamp + secreto
-    secret = "CIT2025_SECRET_KEY"
-    token = hashlib.sha256(f"{timestamp}{secret}".encode()).hexdigest()
-    
-    # JavaScript para establecer cookie con 24 horas de expiración
-    st.markdown(f"""
+def set_admin_cookie():
+    """Establece una cookie para persistir la sesión de admin (sin expiración)"""
+    # JavaScript para establecer cookie persistente (sin fecha de expiración = sesión del navegador)
+    st.markdown("""
     <script>
-        var expires = new Date();
-        expires.setTime(expires.getTime() + (24 * 60 * 60 * 1000)); // 24 horas
-        document.cookie = "cit_admin_session={token}|{timestamp}; expires=" + expires.toUTCString() + "; path=/";
+        document.cookie = "cit_admin_logged=true; path=/";
+        var urlParams = new URLSearchParams(window.location.search);
+        urlParams.set('admin', '1');
+        var newUrl = window.location.pathname + '?' + urlParams.toString();
+        if (window.location.search.indexOf('admin=1') === -1) {
+            window.history.replaceState({}, '', newUrl);
+        }
     </script>
     """, unsafe_allow_html=True)
 
 def get_admin_cookie():
     """Lee la cookie de sesión de admin desde el navegador"""
-    # JavaScript para leer cookie
+    # JavaScript para leer cookie y establecer query param
     cookie_script = """
     <script>
         function getCookie(name) {
@@ -242,18 +239,13 @@ def get_admin_cookie():
             }
             return null;
         }
-        var sessionCookie = getCookie("cit_admin_session");
-        if (sessionCookie) {
-            var parts = sessionCookie.split('|');
-            if (parts.length === 2) {
-                // Guardar en query params para que Streamlit pueda leerlo
-                var urlParams = new URLSearchParams(window.location.search);
-                urlParams.set('admin_token', parts[0]);
-                urlParams.set('admin_time', parts[1]);
-                var newUrl = window.location.pathname + '?' + urlParams.toString();
-                if (window.location.search.indexOf('admin_token') === -1) {
-                    window.history.replaceState({}, '', newUrl);
-                }
+        var isAdmin = getCookie("cit_admin_logged");
+        if (isAdmin === "true") {
+            var urlParams = new URLSearchParams(window.location.search);
+            urlParams.set('admin', '1');
+            var newUrl = window.location.pathname + '?' + urlParams.toString();
+            if (window.location.search.indexOf('admin=1') === -1) {
+                window.history.replaceState({}, '', newUrl);
             }
         }
     </script>
@@ -264,10 +256,9 @@ def clear_admin_cookie():
     """Elimina la cookie de sesión de admin"""
     st.markdown("""
     <script>
-        document.cookie = "cit_admin_session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+        document.cookie = "cit_admin_logged=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
         var urlParams = new URLSearchParams(window.location.search);
-        urlParams.delete('admin_token');
-        urlParams.delete('admin_time');
+        urlParams.delete('admin');
         var newUrl = window.location.pathname;
         if (urlParams.toString()) {
             newUrl += '?' + urlParams.toString();
@@ -277,39 +268,14 @@ def clear_admin_cookie():
     """, unsafe_allow_html=True)
 
 def check_admin_session():
-    """Verificar sesión de administrador con persistencia por cookies"""
-    import hashlib
-    
-    # Primero intentar leer desde query params (inyectados por JavaScript desde cookie)
+    """Verificar sesión de administrador simple (sin expiración)"""
+    # Leer desde query params (inyectados por JavaScript desde cookie)
     query_params = st.query_params
-    if 'admin_token' in query_params and 'admin_time' in query_params:
-        try:
-            token = query_params['admin_token']
-            timestamp = float(query_params['admin_time'])
-            
-            # Verificar que no haya expirado (24 horas)
-            elapsed = time.time() - timestamp
-            if elapsed < 24 * 3600:
-                # Verificar token
-                secret = "CIT2025_SECRET_KEY"
-                expected_token = hashlib.sha256(f"{timestamp}{secret}".encode()).hexdigest()
-                
-                if token == expected_token:
-                    # Restaurar sesión
-                    st.session_state.admin_authenticated = True
-                    st.session_state.admin_session_time = timestamp
-                    return True
-        except:
-            pass
+    if 'admin' in query_params and query_params['admin'] == '1':
+        st.session_state.admin_authenticated = True
+        return True
     
-    # Fallback a verificación tradicional de session_state
-    if st.session_state.admin_authenticated and st.session_state.admin_session_time:
-        elapsed = time.time() - st.session_state.admin_session_time
-        if elapsed > 24 * 3600:  # 24 horas
-            st.session_state.admin_authenticated = False
-            st.session_state.admin_session_time = None
-            return False
-    
+    # Fallback a verificación de session_state
     return st.session_state.admin_authenticated
 
 def show_home_page():
@@ -751,15 +717,13 @@ def show_admin_page():
                 ADMIN_CODE = "CIT2025"
                 
                 if codigo == ADMIN_CODE:
-                    timestamp = time.time()
                     st.session_state.admin_authenticated = True
-                    st.session_state.admin_session_time = timestamp
                     st.session_state.admin_attempts = 0
                     
                     # Establecer cookie para persistir sesión
-                    set_admin_cookie(timestamp)
+                    set_admin_cookie()
                     
-                    st.success("Acceso concedido - Sesión guardada")
+                    st.success("Acceso concedido")
                     time.sleep(1)
                     st.rerun()
                 else:
@@ -768,7 +732,7 @@ def show_admin_page():
                     st.error(f"Código incorrecto. Te quedan {intentos_restantes} intentos.")
         
         st.markdown("---")
-        st.info("La sesión de administración dura 24 horas")
+        st.info("Tu sesión se mantendrá activa mientras navegues. Usa 'Cerrar Sesión' para salir.")
         
     else:
         # Panel de administración autenticado
@@ -778,7 +742,6 @@ def show_admin_page():
         with col2:
             if st.button("Cerrar Sesión", type="secondary"):
                 st.session_state.admin_authenticated = False
-                st.session_state.admin_session_time = None
                 
                 # Limpiar cookie de sesión
                 clear_admin_cookie()
