@@ -200,7 +200,6 @@ def render_navigation():
             'home': 'Inicio',
             'estadisticas': 'Estadísticas',
             'exportar': 'Exportar',
-            'ayuda': 'Ayuda',
             'admin': 'Admin'
         }
         
@@ -847,8 +846,6 @@ def main():
         show_estadisticas_page()
     elif st.session_state.current_page == 'exportar':
         show_exportar_page()
-    elif st.session_state.current_page == 'ayuda':
-        show_ayuda_page()
     elif st.session_state.current_page == 'admin':
         show_admin_page()
 
