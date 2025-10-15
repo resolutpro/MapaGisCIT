@@ -222,18 +222,18 @@ def check_admin_session():
 
 def show_home_page():
     """Página principal moderna con mapa integrado"""
-    # Logo y título
-    col1, col2, col3 = st.columns([1, 2, 1])
+    # Logo pequeño esquinado a la derecha y título
+    col1, col2 = st.columns([3, 1])
+    with col1:
+        st.markdown("""
+        <div style="text-align: center; padding: 1rem 0;">
+            <h1 style="font-size: 2.2rem; font-weight: 700; color: #111827; margin: 0;">
+                Mapa - Centros de Innovación Territorial
+            </h1>
+        </div>
+        """, unsafe_allow_html=True)
     with col2:
-        st.image("attached_assets/REDCIT_H_POS_COMP_RGB_versión digital (2) (2)_1760513937741.png", use_container_width=True)
-    
-    st.markdown("""
-    <div style="text-align: center; padding: 1rem 0;">
-        <h1 style="font-size: 2.2rem; font-weight: 700; color: #111827; margin: 0;">
-            Mapa - Centros de Innovación Territorial
-        </h1>
-    </div>
-    """, unsafe_allow_html=True)
+        st.image("attached_assets/REDCIT_H_POS_COMP_RGB_versión digital (2) (2)_1760513937741.png", width=150)
     
     # KPIs compactos
     show_kpi_cards_compact()
