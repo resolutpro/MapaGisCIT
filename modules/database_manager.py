@@ -52,7 +52,7 @@ def _get_cached_cit_data(db_url: str, cache_key: str) -> List[Dict]:
         db_url: URL de conexión a la base de datos
         cache_key: Timestamp para invalidación de caché
     """
-    engine = create_engine(db_url)
+    engine = create_engine(db_url, pool_pre_ping=True, pool_recycle=300)
     SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
     session = SessionLocal()
     
@@ -89,7 +89,13 @@ class DatabaseManager:
         if not self.db_url:
             raise ValueError("DATABASE_URL no está configurada")
         
-        self.engine = create_engine(self.db_url)
+        self.engine = create_engine(
+            self.db_url,
+            pool_pre_ping=True,
+            pool_recycle=300,
+            pool_size=5,
+            max_overflow=10
+        )
         self.SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=self.engine)
         
         # Crear tablas si no existen
