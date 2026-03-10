@@ -8,16 +8,15 @@ class ExcelProcessor:
     """
     
     def __init__(self):
-        # Posibles nombres de columnas que pueden aparecer en el Excel
         self.column_mappings = {
-            'municipio': ['municipio', 'nombre', 'nombre_municipio', 'municipality', 'ciudad', 'localidad'],
-            'poblacion': ['poblacion', 'población', 'habitantes', 'population', 'pop', 'nº habitantes'],
-            'tiempo': ['tiempo', 'tiempo_viaje', 'minutos', 'travel_time', 'time', 'min'],
-            'area_influencia': ['area_influencia', 'área_influencia', 'area de influencia', 'área de influencia', 'en_area', 'influence_area', 'dentro_area', 'incluido'],
-            'sede': ['sede', 'direccion_sede', 'dirección_sede', 'ubicacion_sede', 'cit_location', 'centro', 'oficina'],
-            'cit_principal': ['cit', 'cit_principal', 'provincia', 'region', 'centro_principal'],
-            'sede_secundaria': ['sede_secundaria', 'otras_sedes', 'sedes_adicionales', 'sucursal'],
-            'sede_asignada': ['sede_asignada', 'sede_municipio', 'sede_correspondiente', 'pertenece_a', 'asignado_a', 'sede específica', 'sede_especifica']
+            'municipio': ['municipio', 'municipios', 'nombre', 'nombre_municipio', 'municipality', 'ciudad', 'localidad', 'pueblo', 'poblacion_nombre', 'entidad', 'denominacion', 'denominación', 'nombre municipio', 'mun'],
+            'poblacion': ['poblacion', 'población', 'habitantes', 'population', 'pop', 'nº habitantes', 'num habitantes', 'n habitantes', 'hab', 'censo', 'padron', 'padrón', 'poblacion total', 'nº hab'],
+            'tiempo': ['tiempo', 'tiempo_viaje', 'minutos', 'travel_time', 'time', 'min', 'distancia tiempo', 'tiempo min'],
+            'area_influencia': ['area_influencia', 'área_influencia', 'area de influencia', 'área de influencia', 'en_area', 'influence_area', 'dentro_area', 'incluido', 'area', 'área', 'influencia', 'zona'],
+            'sede': ['sede', 'sedes', 'direccion_sede', 'dirección_sede', 'ubicacion_sede', 'cit_location', 'centro', 'oficina', 'sede cit', 'sede principal', 'delegacion', 'delegación', 'ubicacion', 'ubicación', 'capital'],
+            'cit_principal': ['cit', 'cit_principal', 'provincia', 'region', 'centro_principal', 'territorio', 'comunidad'],
+            'sede_secundaria': ['sede_secundaria', 'otras_sedes', 'sedes_adicionales', 'sucursal', 'sede secundaria', 'subsede'],
+            'sede_asignada': ['sede_asignada', 'sede_municipio', 'sede_correspondiente', 'pertenece_a', 'asignado_a', 'sede específica', 'sede_especifica', 'asignacion', 'asignación']
         }
     
     def process_file(self, uploaded_file) -> Optional[Dict]:
@@ -41,7 +40,9 @@ class ExcelProcessor:
             column_map = self._identify_columns(df.columns.tolist())
             
             if not self._validate_required_columns(column_map):
-                st.error("❌ El archivo no contiene las columnas requeridas")
+                st.error("El archivo no contiene las columnas requeridas.")
+                st.warning(f"Columnas encontradas en el Excel: **{', '.join(df.columns.tolist())}**")
+                st.info("Se necesita al menos una columna de municipios. Nombres aceptados: municipio, municipios, nombre, localidad, ciudad, pueblo, denominacion, entidad, mun")
                 return None
             
             # Extraer nombre del CIT del archivo (prioritario)
