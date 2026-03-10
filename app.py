@@ -693,6 +693,82 @@ def show_ayuda_page():
     Para problemas técnicos o dudas sobre funcionalidades, contacta al administrador del sistema.
     """)
 
+def generate_changelog():
+    """Genera el historial completo de versiones y mejoras de la aplicacion"""
+    changelog = [
+        {"Version": "v1.0.0", "Fecha": "2025-01-31", "Categoria": "Lanzamiento inicial",
+         "Descripcion": "Primera version de CIT Mapper con Streamlit, geocodificacion con Nominatim, mapas Folium y procesamiento de Excel"},
+        {"Version": "v1.0.0", "Fecha": "2025-01-31", "Categoria": "Geocodificacion",
+         "Descripcion": "Integracion con API Nominatim (OpenStreetMap) para geocodificar municipios y sedes en España"},
+        {"Version": "v1.0.0", "Fecha": "2025-01-31", "Categoria": "Cache",
+         "Descripcion": "Sistema de cache JSON para coordenadas geocodificadas, reduciendo llamadas a la API"},
+        {"Version": "v1.0.0", "Fecha": "2025-01-31", "Categoria": "Mapa",
+         "Descripcion": "Generacion de mapas interactivos con Folium mostrando sedes CIT y municipios"},
+        {"Version": "v1.1.0", "Fecha": "2025-01-31", "Categoria": "Multi-sede",
+         "Descripcion": "Soporte para multiples sedes por CIT (principal y secundarias) con deteccion automatica desde Excel"},
+        {"Version": "v1.1.0", "Fecha": "2025-01-31", "Categoria": "Geocodificacion",
+         "Descripcion": "Mejora de precision en geocodificacion: ranking avanzado de resultados, filtrado por tipo de lugar y normalizacion de nombres"},
+        {"Version": "v1.1.0", "Fecha": "2025-01-31", "Categoria": "Areas de influencia",
+         "Descripcion": "Calculo de areas de influencia basado en proximidad a la sede mas cercana usando formula de Haversine"},
+        {"Version": "v1.1.0", "Fecha": "2025-01-31", "Categoria": "Mapa",
+         "Descripcion": "Marcadores diferenciados para sedes principales vs secundarias, poligonos de area por sede"},
+        {"Version": "v1.2.0", "Fecha": "2025-01-31", "Categoria": "Base de datos",
+         "Descripcion": "Integracion con PostgreSQL para almacenamiento persistente de datos CIT"},
+        {"Version": "v1.2.0", "Fecha": "2025-01-31", "Categoria": "Mapa progresivo",
+         "Descripcion": "Cada Excel cargado se acumula en el mapa general, construyendo el mapa de todos los CIT"},
+        {"Version": "v1.2.0", "Fecha": "2025-01-31", "Categoria": "Gestion de datos",
+         "Descripcion": "Funcionalidad de activar/desactivar CIT y eliminacion completa con limpieza de BD"},
+        {"Version": "v1.2.0", "Fecha": "2025-01-31", "Categoria": "Cobertura inteligente",
+         "Descripcion": "Ajuste automatico de radio para incluir TODOS los municipios del Excel con margen de seguridad del 20%"},
+        {"Version": "v1.3.0", "Fecha": "2025-01-31", "Categoria": "Interfaz",
+         "Descripcion": "Rediseño completo: titulo 'Mapa CIT' con gradiente, sidebar colapsado, mapa principal mas grande (1400x700px)"},
+        {"Version": "v1.3.0", "Fecha": "2025-01-31", "Categoria": "Terminologia",
+         "Descripcion": "Correccion de 'Centros de Innovacion Tecnologica' a 'Centros de Innovacion Territorial'"},
+        {"Version": "v1.3.0", "Fecha": "2025-01-31", "Categoria": "Estadisticas",
+         "Descripcion": "Cards de estadisticas con diseño atractivo y colores distintivos por CIT"},
+        {"Version": "v2.0.0", "Fecha": "2025-10-14", "Categoria": "Rendimiento",
+         "Descripcion": "Sistema de cache inteligente con st.cache_data: primera carga ~141ms, recargas ~586ms (94% mas rapido)"},
+        {"Version": "v2.0.0", "Fecha": "2025-10-14", "Categoria": "Home page",
+         "Descripcion": "Mapa visible directamente sin navegacion adicional, KPIs compactos en una fila (4 metricas)"},
+        {"Version": "v2.0.0", "Fecha": "2025-10-14", "Categoria": "Cache de mapa",
+         "Descripcion": "Cache de mapa Folium en session_state con invalidacion automatica al subir nuevos Excel"},
+        {"Version": "v2.0.0", "Fecha": "2025-10-14", "Categoria": "Estadisticas",
+         "Descripcion": "Estadisticas expandibles/colapsables con historial de ultimas 5 cargas"},
+        {"Version": "v3.0.0", "Fecha": "2026-03-10", "Categoria": "Navegacion",
+         "Descripcion": "Sistema de tabs (Inicio, Estadisticas, Exportar, Admin) para navegacion instantanea sin recargas"},
+        {"Version": "v3.0.0", "Fecha": "2026-03-10", "Categoria": "Interfaz",
+         "Descripcion": "Eliminacion del sidebar, logo y titulo en cabecera fija sobre las pestañas"},
+        {"Version": "v3.0.0", "Fecha": "2026-03-10", "Categoria": "Mapa",
+         "Descripcion": "Contenedor de mapa con altura fija (650px) para evitar saltos visuales durante la carga"},
+        {"Version": "v3.0.0", "Fecha": "2026-03-10", "Categoria": "Colores",
+         "Descripcion": "Paleta de colores altamente diferenciada para areas de influencia: rojo, azul, verde, naranja, morado, cyan, magenta"},
+        {"Version": "v3.0.0", "Fecha": "2026-03-10", "Categoria": "Estadisticas",
+         "Descripcion": "Tarjetas con gradiente pastel mostrando Municipios, Sedes y Poblacion Total por CIT"},
+        {"Version": "v3.1.0", "Fecha": "2026-03-10", "Categoria": "Filtro por distancia",
+         "Descripcion": "Nuevo filtro automatico por radio (por defecto 30 km) al subir Excel sin filtrar"},
+        {"Version": "v3.1.0", "Fecha": "2026-03-10", "Categoria": "Filtro por distancia",
+         "Descripcion": "Checkbox para activar/desactivar el filtro (compatible con Excels ya filtrados manualmente)"},
+        {"Version": "v3.1.0", "Fecha": "2026-03-10", "Categoria": "Filtro por distancia",
+         "Descripcion": "Radio configurable entre 5 y 200 km, resumen visual de municipios incluidos vs descartados"},
+        {"Version": "v3.1.0", "Fecha": "2026-03-10", "Categoria": "Barras de progreso",
+         "Descripcion": "Barra de progreso visual para geocodificacion de municipios y sedes con texto de estado"},
+        {"Version": "v3.1.0", "Fecha": "2026-03-10", "Categoria": "Rendimiento",
+         "Descripcion": "Delay de geocodificacion reducido de 1.0s a 0.6s (40% mas rapido)"},
+        {"Version": "v3.1.0", "Fecha": "2026-03-10", "Categoria": "Sesion admin",
+         "Descripcion": "Login/logout simple con cookies del navegador, sesion persistente entre recargas sin expiracion automatica"},
+        {"Version": "v3.1.0", "Fecha": "2026-03-10", "Categoria": "Eliminacion CIT",
+         "Descripcion": "Invalidacion de cache al eliminar un CIT: mapa y estadisticas se actualizan correctamente"},
+        {"Version": "v3.1.0", "Fecha": "2026-03-10", "Categoria": "Base de datos",
+         "Descripcion": "Reconexion automatica a PostgreSQL con pool_pre_ping y pool_recycle para evitar desconexiones"},
+        {"Version": "v3.1.0", "Fecha": "2026-03-10", "Categoria": "Excel processor",
+         "Descripcion": "Ampliacion de nombres de columnas aceptados: municipios, pueblo, denominacion, sedes, capital, hab, censo, etc."},
+        {"Version": "v3.1.0", "Fecha": "2026-03-10", "Categoria": "Excel processor",
+         "Descripcion": "Mensaje de error mejorado: muestra columnas encontradas en el Excel cuando no se reconocen"},
+        {"Version": "v3.1.0", "Fecha": "2026-03-10", "Categoria": "Admin",
+         "Descripcion": "Boton para descargar historial completo de versiones y mejoras en formato Excel"},
+    ]
+    return changelog
+
 def show_admin_page():
     """Página de administración con autenticación"""
     st.markdown("## Panel de Administración")
@@ -971,6 +1047,32 @@ def show_admin_interface():
             
             except Exception as e:
                 st.error(f"Error cargando estadísticas: {str(e)}")
+        
+        st.markdown("---")
+        st.markdown("### Registro de Versiones")
+        st.markdown("Descarga el historial completo de versiones, mejoras y cambios de la aplicacion.")
+        
+        changelog_data = generate_changelog()
+        df_changelog = pd.DataFrame(changelog_data)
+        
+        import io
+        buffer = io.BytesIO()
+        with pd.ExcelWriter(buffer, engine='openpyxl') as writer:
+            df_changelog.to_excel(writer, index=False, sheet_name='Historial de Versiones')
+            worksheet = writer.sheets['Historial de Versiones']
+            worksheet.column_dimensions['A'].width = 16
+            worksheet.column_dimensions['B'].width = 14
+            worksheet.column_dimensions['C'].width = 40
+            worksheet.column_dimensions['D'].width = 80
+        buffer.seek(0)
+        
+        st.download_button(
+            label="Descargar Historial de Versiones (Excel)",
+            data=buffer,
+            file_name="CIT_Mapper_Historial_Versiones.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            type="primary"
+        )
         
     except ImportError as e:
         st.error(f"Error importando módulos: {str(e)}")
