@@ -11,6 +11,31 @@ File handling preferences: Support for complex Excel structures with multiple CI
 Geocoding accuracy: Enhanced precision for Spanish locations with improved filtering.
 Mapping requirements: Multiple sites per CIT with proximity-based area calculations.
 
+## Recent Updates - 2026-03-10
+
+### Filtro Automático por Distancia:
+- Nuevo filtro configurable por radio (por defecto 30 km) al subir Excel
+- Los municipios fuera del radio de cualquier sede se descartan automáticamente
+- Checkbox para activar/desactivar el filtro (compatible con Excels ya filtrados)
+- Radio configurable entre 5 y 200 km con pasos de 5 km
+- Resumen visual: municipios incluidos vs descartados tras el filtrado
+- Método `calcular_influencia` acepta parámetro `radio_km` (None = sin filtro)
+
+### Barras de Progreso en Geocodificación:
+- Barra de progreso visual para municipios y sedes
+- Texto de estado mostrando qué ubicación se está procesando
+- Delay reducido de 1.0s a 0.6s (40% más rápido)
+
+### Sesión Admin Persistente:
+- Login/logout simple con cookies del navegador
+- Sesión se mantiene al recargar la página y navegar entre pestañas
+- Sin expiración automática, solo logout manual
+- Cookie eliminada al cerrar sesión
+
+### Corrección de Eliminación de CIT:
+- Invalidación de caché al eliminar un CIT desde el panel admin
+- El mapa y estadísticas se actualizan correctamente tras eliminación
+
 ## Recent Updates - 2025-10-14
 
 ### Optimización de Rendimiento y UX:

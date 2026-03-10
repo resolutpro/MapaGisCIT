@@ -789,16 +789,43 @@ def show_admin_interface():
                         excel_data = excel_processor.process_file(uploaded_file)
                     
                     if excel_data:
-                        st.success(f"✅ Archivo procesado: {len(excel_data['municipios'])} municipios")
+                        st.success(f"Archivo procesado: {len(excel_data['municipios'])} municipios encontrados")
                         
                         with st.expander("Vista previa"):
                             st.write(f"**CIT:** {excel_data['sede_info']['cit_principal']}")
                             st.write(f"**Sedes:** {len(excel_data['sede_info']['sedes'])}")
+                            for sede in excel_data['sede_info']['sedes']:
+                                st.write(f"  - {sede['nombre']} ({sede['tipo']})")
                             
                             df_preview = pd.DataFrame(excel_data['municipios'][:10])
                             st.dataframe(df_preview, use_container_width=True)
                         
-                        if st.button("🌍 Geocodificar y Guardar", type="primary"):
+                        st.markdown("---")
+                        st.markdown("**Configuracion del area de influencia**")
+                        
+                        filtrar_por_radio = st.checkbox(
+                            "Filtrar municipios por distancia a la sede",
+                            value=True,
+                            help="Si esta activado, solo se incluiran municipios dentro del radio indicado. Desactivalo si el Excel ya viene filtrado."
+                        )
+                        
+                        radio_km = 30.0
+                        if filtrar_por_radio:
+                            radio_km = st.number_input(
+                                "Radio maximo (km)",
+                                min_value=5.0,
+                                max_value=200.0,
+                                value=30.0,
+                                step=5.0,
+                                help="Solo se incluiran municipios cuya sede mas cercana este dentro de este radio."
+                            )
+                            st.info(f"Se descartaran los municipios a mas de {radio_km:.0f} km de cualquier sede.")
+                        else:
+                            st.info("Todos los municipios del Excel se incluiran en el area de influencia.")
+                        
+                        st.markdown("---")
+                        
+                        if st.button("Geocodificar y Guardar", type="primary"):
                             # Geocodificar municipios con barra de progreso
                             st.markdown("**Geocodificando municipios...**")
                             progress_bar_municipios = st.progress(0)
@@ -808,7 +835,6 @@ def show_admin_interface():
                             total_municipios = len(excel_data['municipios'])
                             
                             for i, municipio in enumerate(excel_data['municipios']):
-                                # Actualizar progreso
                                 progress = (i + 1) / total_municipios
                                 progress_bar_municipios.progress(progress)
                                 status_text_municipios.text(f"Procesando {i+1}/{total_municipios}: {municipio['nombre']}")
@@ -819,7 +845,7 @@ def show_admin_interface():
                                 municipios_procesados.append(municipio)
                             
                             progress_bar_municipios.progress(1.0)
-                            status_text_municipios.text(f"✅ {total_municipios} municipios geocodificados")
+                            status_text_municipios.text(f"{total_municipios} municipios geocodificados")
                             
                             # Geocodificar sedes con barra de progreso
                             st.markdown("**Geocodificando sedes CIT...**")
@@ -830,7 +856,6 @@ def show_admin_interface():
                             total_sedes = len(excel_data['sede_info']['sedes'])
                             
                             for i, sede in enumerate(excel_data['sede_info']['sedes']):
-                                # Actualizar progreso
                                 progress = (i + 1) / total_sedes
                                 progress_bar_sedes.progress(progress)
                                 status_text_sedes.text(f"Procesando {i+1}/{total_sedes}: {sede['nombre']}")
@@ -841,14 +866,27 @@ def show_admin_interface():
                                 sedes_procesadas.append(sede)
                             
                             progress_bar_sedes.progress(1.0)
-                            status_text_sedes.text(f"✅ {total_sedes} sedes geocodificadas")
+                            status_text_sedes.text(f"{total_sedes} sedes geocodificadas")
                             
-                            # Calcular áreas de influencia
-                            st.markdown("**Calculando áreas de influencia...**")
+                            # Calcular areas de influencia con filtro de radio
+                            st.markdown("**Filtrando municipios por area de influencia...**")
+                            radio_filtro = radio_km if filtrar_por_radio else None
+                            
                             municipios_con_area = influence_calculator.calcular_influencia(
                                 municipios_procesados,
-                                sedes_procesadas
+                                sedes_procesadas,
+                                radio_km=radio_filtro
                             )
+                            
+                            # Mostrar resultado del filtrado
+                            total_original = len(municipios_procesados)
+                            total_incluidos = len(municipios_con_area)
+                            total_descartados = total_original - total_incluidos
+                            
+                            if filtrar_por_radio and total_descartados > 0:
+                                st.warning(f"Filtro aplicado: {total_incluidos} municipios dentro de {radio_km:.0f} km | {total_descartados} descartados por estar fuera del radio")
+                            else:
+                                st.success(f"{total_incluidos} municipios incluidos en el area de influencia")
                             
                             # Guardar en DB
                             st.markdown("**Guardando en base de datos...**")
@@ -857,15 +895,15 @@ def show_admin_interface():
                                 archivo_original=uploaded_file.name,
                                 sedes_data=sedes_procesadas,
                                 municipios_data=municipios_con_area,
-                                radio_influencia=30.0
+                                radio_influencia=radio_km
                             )
                             
-                            # INVALIDAR CACHÉ
+                            # INVALIDAR CACHE
                             if 'map_cache' in st.session_state:
                                 st.session_state.map_cache = {}
                             st.cache_data.clear()
                             
-                            st.success("✅ Datos procesados y guardados correctamente")
+                            st.success(f"Datos procesados y guardados correctamente ({total_incluidos} municipios)")
                             time.sleep(1)
                             st.rerun()
                 

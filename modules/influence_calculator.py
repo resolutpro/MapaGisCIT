@@ -201,22 +201,25 @@ class InfluenceCalculator:
         # Redondear a múltiplo de 5
         return round(suggested_radius / 5) * 5
     
-    def calcular_influencia(self, municipios: List[Dict], sedes: List[Dict]) -> List[Dict]:
+    def calcular_influencia(self, municipios: List[Dict], sedes: List[Dict], radio_km: float = None) -> List[Dict]:
         """
-        Calcula el área de influencia asignando cada municipio a la sede más cercana
-        Todos los municipios del Excel se incluyen automáticamente en área de influencia
+        Calcula el área de influencia asignando cada municipio a la sede más cercana.
+        
+        Si radio_km es None: todos los municipios del Excel se incluyen (comportamiento original).
+        Si radio_km tiene valor: solo se incluyen municipios dentro de ese radio de su sede más cercana.
         
         Args:
             municipios: Lista de municipios con coordenadas
             sedes: Lista de sedes CIT con coordenadas
+            radio_km: Radio en km para filtrar municipios (None = sin filtro)
             
         Returns:
-            Lista de municipios con sede asignada y distancia
+            Lista de municipios dentro del área de influencia con sede asignada y distancia
         """
         municipios_con_area = []
+        municipios_descartados = 0
         
         for municipio in municipios:
-            # Si el municipio no tiene coordenadas, agregarlo sin área
             if 'coordenadas' not in municipio:
                 municipio['sede_mas_cercana'] = None
                 municipio['distancia_km'] = None
@@ -224,7 +227,6 @@ class InfluenceCalculator:
                 municipios_con_area.append(municipio)
                 continue
             
-            # Encontrar la sede más cercana
             distancia_minima = float('inf')
             sede_mas_cercana = None
             
@@ -239,11 +241,17 @@ class InfluenceCalculator:
                         distancia_minima = distancia
                         sede_mas_cercana = sede['nombre']
             
-            # Asignar municipio a la sede más cercana
-            municipio['sede_mas_cercana'] = sede_mas_cercana  # Cambiar a sede_mas_cercana para consistencia
+            municipio['sede_mas_cercana'] = sede_mas_cercana
             municipio['distancia_km'] = round(distancia_minima, 2)
-            municipio['en_area_influencia'] = True  # Todos los del Excel están en área
             
-            municipios_con_area.append(municipio)
+            if radio_km is not None:
+                if distancia_minima <= radio_km:
+                    municipio['en_area_influencia'] = True
+                    municipios_con_area.append(municipio)
+                else:
+                    municipios_descartados += 1
+            else:
+                municipio['en_area_influencia'] = True
+                municipios_con_area.append(municipio)
         
         return municipios_con_area

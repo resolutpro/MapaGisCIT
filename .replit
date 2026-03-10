@@ -84,25 +84,5 @@ externalPort = 80
 localPort = 8000
 externalPort = 8000
 
-[[ports]]
-localPort = 36929
-externalPort = 3003
-
-[[ports]]
-localPort = 37229
-externalPort = 3000
-
-[[ports]]
-localPort = 37571
-externalPort = 4200
-
-[[ports]]
-localPort = 41113
-externalPort = 3002
-
-[[ports]]
-localPort = 42697
-externalPort = 3001
-
 [agent]
 integrations = ["flask_supabase:1.0.0"]
