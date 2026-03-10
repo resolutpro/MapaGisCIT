@@ -105,4 +105,4 @@ localPort = 42697
 externalPort = 3001
 
 [agent]
-integrations = ["flask_supabase==1.0.0"]
+integrations = ["flask_supabase:1.0.0"]
