@@ -293,8 +293,8 @@
 
     /* ── Stats dashboard ── */
     .stats-page-header {
-      padding-top: 1rem;
-      margin-bottom: 2.25rem;
+      padding-top: 2rem;
+      margin-bottom: 2rem;
     }
     .stats-page-header h1 {
       font-size: 1.7rem;
@@ -370,7 +370,7 @@
       color: var(--gray400);
       text-transform: uppercase;
       letter-spacing: .08em;
-      margin-bottom: 1.1rem;
+      margin-bottom: 1rem;
     }
     .stats-rankings-grid {
       display: grid;
@@ -382,48 +382,50 @@
       background: white;
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      padding: 1.4rem 1.5rem;
+      padding: 1.35rem 1.5rem;
     }
     .ranking-card-title {
-      font-size: .73rem;
+      font-size: .72rem;
       font-weight: 700;
       color: var(--gray600);
       text-transform: uppercase;
       letter-spacing: .06em;
-      margin-bottom: 1.15rem;
-      padding-bottom: .7rem;
+      margin-bottom: 1.1rem;
+      padding-bottom: .65rem;
       border-bottom: 1px solid var(--gray100);
     }
     .ranking-row {
       display: flex;
       align-items: center;
-      gap: .75rem;
-      margin-bottom: .7rem;
+      gap: .6rem;
+      margin-bottom: .85rem;
+      padding: .1rem 0;
     }
     .ranking-row:last-child { margin-bottom: 0; }
     .ranking-pos {
-      font-size: .69rem;
+      font-size: .7rem;
       font-weight: 800;
       color: var(--gray400);
       width: 18px;
       text-align: center;
       flex-shrink: 0;
+      line-height: 1;
     }
-    .ranking-row:first-child .ranking-pos { color: #C2410C; }
+    .ranking-row:first-child .ranking-pos { color: #C2410C; font-size: .75rem; }
     .ranking-name {
-      font-size: .81rem;
+      font-size: .82rem;
       font-weight: 600;
       color: var(--navy);
-      flex: 1;
+      flex: 1.2;
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     .ranking-bar-wrap {
-      flex: 1.2;
-      height: 7px;
-      background: var(--gray100);
+      flex: 1;
+      height: 6px;
+      background: #EFF6FF;
       border-radius: 3px;
       overflow: hidden;
     }
@@ -434,49 +436,57 @@
       transition: width .4s ease;
     }
     .ranking-val {
-      font-size: .78rem;
-      font-weight: 700;
+      font-size: .82rem;
+      font-weight: 800;
       color: var(--navy);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
-      min-width: 40px;
+      min-width: 44px;
       text-align: right;
     }
 
     /* Table section */
     .stats-table-header {
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: space-between;
-      gap: 1rem;
-      margin-bottom: 1rem;
+      gap: .75rem;
+      margin-bottom: .85rem;
       flex-wrap: wrap;
     }
+    .stats-table-title-group { display: flex; flex-direction: column; gap: .2rem; }
     .stats-table-title {
-      font-size: 1rem;
-      font-weight: 700;
+      font-size: 1.05rem;
+      font-weight: 800;
       color: var(--navy);
+      line-height: 1.2;
+    }
+    .stats-count-badge {
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--gray400);
     }
     .stats-controls {
       display: flex;
-      gap: .65rem;
+      gap: .55rem;
       flex-wrap: wrap;
+      align-items: center;
     }
     .stats-controls input,
     .stats-controls select {
-      padding: .5rem .85rem;
+      padding: .45rem .8rem;
       border: 1px solid var(--gray200);
       border-radius: 8px;
-      font-size: .83rem;
+      font-size: .82rem;
       font-family: inherit;
       color: var(--gray800);
       background: white;
       outline: none;
       transition: border-color .15s;
     }
-    .stats-controls input { min-width: 200px; }
+    .stats-controls input { min-width: 185px; }
     .stats-controls input:focus,
-    .stats-controls select:focus { border-color: var(--blue2); }
+    .stats-controls select:focus { border-color: var(--blue2); box-shadow: 0 0 0 2px rgba(37,99,235,.08); }
 
     .stats-table-wrap {
       background: white;
@@ -495,13 +505,13 @@
       z-index: 10;
       background: var(--gray50);
       color: var(--gray600);
-      font-size: .72rem;
+      font-size: .7rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: .06em;
-      padding: .8rem 1.25rem;
+      letter-spacing: .07em;
+      padding: .75rem 1.1rem;
       text-align: left;
-      border-bottom: 1px solid var(--gray200);
+      border-bottom: 2px solid var(--gray200);
       white-space: nowrap;
       user-select: none;
       cursor: pointer;
@@ -517,7 +527,7 @@
     .stats-table tbody tr:last-child { border-bottom: none; }
     .stats-table tbody tr:hover { background: #F8FAFF; }
     .stats-table td {
-      padding: .9rem 1.25rem;
+      padding: 1rem 1.1rem;
       vertical-align: middle;
     }
     .stats-table td.num {
@@ -527,7 +537,7 @@
       font-weight: 600;
     }
     .stats-cit-name {
-      font-weight: 700;
+      font-weight: 800;
       font-size: .92rem;
       color: var(--navy);
     }
@@ -549,9 +559,9 @@
       gap: .6rem;
     }
     .stats-mini-bar {
-      width: 72px;
+      width: 90px;
       height: 7px;
-      background: #EFF6FF;
+      background: #E8F0FE;
       border-radius: 4px;
       overflow: hidden;
     }
@@ -559,33 +569,31 @@
       height: 100%;
       border-radius: 4px;
       background: var(--blue2);
-      opacity: .85;
-    }
-    .stats-count-badge {
-      font-size: .82rem;
-      color: var(--gray400);
-      font-weight: 400;
-    }
-    .stats-cit-date {
-      font-size: .69rem;
-      color: var(--gray400);
-      margin-top: .18rem;
-      opacity: .8;
+      opacity: .9;
     }
 
-    /* Action link */
+    /* Action button ghost */
     .stats-action-link {
-      font-size: .75rem;
+      font-size: .74rem;
       font-weight: 600;
       color: var(--blue2);
       background: none;
-      border: none;
+      border: 1px solid rgba(37,99,235,.3);
+      border-radius: 6px;
       cursor: pointer;
-      padding: 0;
+      padding: .3rem .65rem;
       white-space: nowrap;
-      text-decoration: none;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      transition: background .15s, border-color .15s, color .15s;
     }
-    .stats-action-link:hover { text-decoration: underline; }
+    .stats-action-link:hover {
+      background: #EFF6FF;
+      border-color: var(--blue2);
+      color: #1D4ED8;
+    }
 
     /* Pagination */
     .pagination {
@@ -1243,7 +1251,7 @@
   </div>
 
   <div class="stats-table-header">
-    <div>
+    <div class="stats-table-title-group">
       <div class="stats-table-title">Todos los centros</div>
       <div class="stats-count-badge" id="stats-count"></div>
     </div>
@@ -1572,7 +1580,7 @@ function applyStatsFilters() {
 
   const total = data.length;
   document.getElementById('stats-count').textContent =
-    total + ' centro' + (total !== 1 ? 's' : '');
+    total + ' centro' + (total !== 1 ? 's' : '') + ' encontrado' + (total !== 1 ? 's' : '');
 
   const maxMun = Math.max(..._citData.map(c=>c.municipios||0), 1);
   const maxHab = Math.max(..._citData.map(c=>c.poblacion||0), 1);
@@ -1584,13 +1592,14 @@ function applyStatsFilters() {
   document.getElementById('stats-tbody').innerHTML = page.length
     ? page.map(cit => {
         const sinArea = cit.municipios === 0;
-        const fecha   = cit.fecha_carga ? cit.fecha_carga.split(' ')[0] : '—';
+        const sinHab  = !cit.poblacion || cit.poblacion === 0;
+        const fecha   = cit.fecha_carga ? cit.fecha_carga.split(' ')[0] : '';
+        const titleAttr = fecha ? ` title="Actualizado: ${fecha}"` : '';
         const pctMun  = Math.round((cit.municipios||0)/maxMun*100);
-        const pctHab  = Math.round((cit.poblacion||0)/maxHab*100);
+        const pctHab  = sinHab ? 0 : Math.round(cit.poblacion/maxHab*100);
         return `<tr>
           <td>
-            <div class="stats-cit-name">${cit.nombre}</div>
-            <div class="stats-cit-date">Cargado: ${fecha}</div>
+            <div class="stats-cit-name"${titleAttr}>${cit.nombre}</div>
           </td>
           <td class="num">${cit.sedes}</td>
           <td class="num">
@@ -1599,12 +1608,15 @@ function applyStatsFilters() {
               : `<div class="stats-bar-cell"><div class="stats-mini-bar"><div class="stats-mini-bar-fill" style="width:${pctMun}%"></div></div><span>${cit.municipios}</span></div>`}
           </td>
           <td class="num">
-            ${sinArea
-              ? '—'
+            ${sinArea || sinHab
+              ? '<span style="color:var(--gray400);font-size:.82rem;font-weight:500;">—</span>'
               : `<div class="stats-bar-cell"><div class="stats-mini-bar"><div class="stats-mini-bar-fill" style="width:${pctHab}%"></div></div><span>${fmtNum(cit.poblacion)}</span></div>`}
           </td>
-          <td style="text-align:right;padding-right:1.25rem;">
-            <button class="stats-action-link" onclick="viewCITOnMap('${cit.nombre.replace(/'/g,"\\'")}')">Ver en mapa</button>
+          <td style="text-align:right;padding-right:1rem;">
+            <button class="stats-action-link" onclick="viewCITOnMap('${cit.nombre.replace(/'/g,"\\'")}')">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
+              Ver en mapa
+            </button>
           </td>
         </tr>`;
       }).join('')
