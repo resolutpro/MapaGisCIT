@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_680054cf801307d5783dd0d0690668ef {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+</head>
+<body>
+    
+    
+            <div class="folium-map" id="map_680054cf801307d5783dd0d0690668ef" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_680054cf801307d5783dd0d0690668ef = L.map(
+                "map_680054cf801307d5783dd0d0690668ef",
+                {
+                    center: [40.4168, -3.7038],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 6,
+  "zoomControl": true,
+  "preferCanvas": true,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_f020424d8b35dcb51c7acc41079f421b = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 6,
+  "maxZoom": 18,
+  "maxNativeZoom": 18,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_f020424d8b35dcb51c7acc41079f421b.addTo(map_680054cf801307d5783dd0d0690668ef);
+        
+    
+            var feature_group_2ca94f3d04dbe676745250f9ac1b7302 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var marker_0308dc384f37d5e91e15539f3bc9e205 = L.marker(
+                [40.9976521, -0.6732831],
+                {
+}
+            ).addTo(feature_group_2ca94f3d04dbe676745250f9ac1b7302);
+        
+    
+            var icon_27de3e522486106b4606fa1297c7440c = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "building",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_cf6f9de64eca7248cf41fb039396c6c4 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_9e883c5550d095a6c1c86e6e7781a8ef = $(`<div id="html_9e883c5550d095a6c1c86e6e7781a8ef" style="width: 100.0%; height: 100.0%;">                 <b>Oliete</b><br>                 <b>CIT:</b> CIT TERUEL<br>                 <b>Tipo:</b> principal<br>                 <b>Coordenadas:</b> 40.9977, -0.6733<br>                 <b>Radio influencia:</b> 30.0 km<br>                 <b>Municipios totales:</b> 29<br>                 <b>Cargado:</b> 2025-10-14 12:46:55                 </div>`)[0];
+                popup_cf6f9de64eca7248cf41fb039396c6c4.setContent(html_9e883c5550d095a6c1c86e6e7781a8ef);
+            
+        
+
+        marker_0308dc384f37d5e91e15539f3bc9e205.bindPopup(popup_cf6f9de64eca7248cf41fb039396c6c4)
+        ;
+
+        
+    
+    
+            marker_0308dc384f37d5e91e15539f3bc9e205.bindTooltip(
+                `<div>
+                     Principal: Oliete
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_0308dc384f37d5e91e15539f3bc9e205.setIcon(icon_27de3e522486106b4606fa1297c7440c);
+            
+    
+            feature_group_2ca94f3d04dbe676745250f9ac1b7302.addTo(map_680054cf801307d5783dd0d0690668ef);
+        
+    
+            var feature_group_aa410bfbd8dac9950d4293a5034e2e49 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var polygon_62926aaa3df248fce5727f78c9f5c3b0 = L.polygon(
+                [[41.066718403749995, -1.04492258625], [41.21460581375, -0.35630542625000006], [40.94080888375, -0.18387679624999997], [40.849962633749996, -0.39906209625], [40.78058860375, -0.82006674625], [40.80055503375, -0.8575023862500001], [40.86401997375, -0.96374379625], [40.964553153749996, -1.03519726625]],
+                {"bubblingMouseEvents": true, "color": "#FF0000", "dashArray": "5, 5", "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.15, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 3}
+            ).addTo(feature_group_aa410bfbd8dac9950d4293a5034e2e49);
+        
+    
+        var popup_77df1ba06ee51884b5818702bacd7fe6 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_57e748413b880d1fa223932a2936d474 = $(`<div id="html_57e748413b880d1fa223932a2936d474" style="width: 100.0%; height: 100.0%;">Área de influencia: Oliete<br>Municipios incluidos: 29<br>Sede CIT incluida</div>`)[0];
+                popup_77df1ba06ee51884b5818702bacd7fe6.setContent(html_57e748413b880d1fa223932a2936d474);
+            
+        
+
+        polygon_62926aaa3df248fce5727f78c9f5c3b0.bindPopup(popup_77df1ba06ee51884b5818702bacd7fe6)
+        ;
+
+        
+    
+    
+            feature_group_aa410bfbd8dac9950d4293a5034e2e49.addTo(map_680054cf801307d5783dd0d0690668ef);
+        
+    
+            var feature_group_d426737f7097c441dba6b5742671cd0e = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var circle_marker_699d521d0f887c69cd82bfe281c1ccd0 = L.circleMarker(
+                [41.0227436, -0.697756],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_03b0d9d9df94a9f44d88646d01f3c27e = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_6850e854fe7dad2b0c7b1e26b04a36f8 = $(`<div id="html_6850e854fe7dad2b0c7b1e26b04a36f8" style="width: 100.0%; height: 100.0%;">             <b>Alacón</b><br>             <b>Población:</b> 208<br>             <b>Distancia:</b> 3.46 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_03b0d9d9df94a9f44d88646d01f3c27e.setContent(html_6850e854fe7dad2b0c7b1e26b04a36f8);
+            
+        
+
+        circle_marker_699d521d0f887c69cd82bfe281c1ccd0.bindPopup(popup_03b0d9d9df94a9f44d88646d01f3c27e)
+        ;
+
+        
+    
+    
+            circle_marker_699d521d0f887c69cd82bfe281c1ccd0.bindTooltip(
+                `<div>
+                     Alacón
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_183a2ada3a4002680f3c114f04464be9 = L.circleMarker(
+                [41.1241985, -0.5725805],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_5cf709ab03ef3e3853383a364083e3cb = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_55c80dadc7a0d2820f8f24458f34596e = $(`<div id="html_55c80dadc7a0d2820f8f24458f34596e" style="width: 100.0%; height: 100.0%;">             <b>Albalate del Arzobispo</b><br>             <b>Población:</b> 1,933<br>             <b>Distancia:</b> 16.41 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_5cf709ab03ef3e3853383a364083e3cb.setContent(html_55c80dadc7a0d2820f8f24458f34596e);
+            
+        
+
+        circle_marker_183a2ada3a4002680f3c114f04464be9.bindPopup(popup_5cf709ab03ef3e3853383a364083e3cb)
+        ;
+
+        
+    
+    
+            circle_marker_183a2ada3a4002680f3c114f04464be9.bindTooltip(
+                `<div>
+                     Albalate del Arzobispo
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_979787eac3df6bfff6bea195c9378546 = L.circleMarker(
+                [40.9531735, -0.7054491],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_43a89e5d9a3dcef2a4ec771c47a6edae = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_d10e21e9fc6882a65dffbf7f4e5c0254 = $(`<div id="html_d10e21e9fc6882a65dffbf7f4e5c0254" style="width: 100.0%; height: 100.0%;">             <b>Alcaine</b><br>             <b>Población:</b> 39<br>             <b>Distancia:</b> 5.63 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_43a89e5d9a3dcef2a4ec771c47a6edae.setContent(html_d10e21e9fc6882a65dffbf7f4e5c0254);
+            
+        
+
+        circle_marker_979787eac3df6bfff6bea195c9378546.bindPopup(popup_43a89e5d9a3dcef2a4ec771c47a6edae)
+        ;
+
+        
+    
+    
+            circle_marker_979787eac3df6bfff6bea195c9378546.bindTooltip(
+                `<div>
+                     Alcaine
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_ee1d625806d0b01be6e7166db5fc5fbd = L.circleMarker(
+                [40.8917054, -0.3821184],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_73db496b0c4ce8eba40c146d0faf7894 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_87365369dba1f69d040d6253c4f7b0df = $(`<div id="html_87365369dba1f69d040d6253c4f7b0df" style="width: 100.0%; height: 100.0%;">             <b>Alcorisa</b><br>             <b>Población:</b> 3,234<br>             <b>Distancia:</b> 27.14 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_73db496b0c4ce8eba40c146d0faf7894.setContent(html_87365369dba1f69d040d6253c4f7b0df);
+            
+        
+
+        circle_marker_ee1d625806d0b01be6e7166db5fc5fbd.bindPopup(popup_73db496b0c4ce8eba40c146d0faf7894)
+        ;
+
+        
+    
+    
+            circle_marker_ee1d625806d0b01be6e7166db5fc5fbd.bindTooltip(
+                `<div>
+                     Alcorisa
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_1d7dade916df5b20cd3f4d53e0f7b32f = L.circleMarker(
+                [40.9692882, -0.5304939],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_1c7ee4af186c842b2af51520879bc0cb = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_dd4e819e87128859a21089ab36dd0cf2 = $(`<div id="html_dd4e819e87128859a21089ab36dd0cf2" style="width: 100.0%; height: 100.0%;">             <b>Alloza</b><br>             <b>Población:</b> 551<br>             <b>Distancia:</b> 12.39 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_1c7ee4af186c842b2af51520879bc0cb.setContent(html_dd4e819e87128859a21089ab36dd0cf2);
+            
+        
+
+        circle_marker_1d7dade916df5b20cd3f4d53e0f7b32f.bindPopup(popup_1c7ee4af186c842b2af51520879bc0cb)
+        ;
+
+        
+    
+    
+            circle_marker_1d7dade916df5b20cd3f4d53e0f7b32f.bindTooltip(
+                `<div>
+                     Alloza
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_76e2eced97aac60f78cc8c9b7a7956c3 = L.circleMarker(
+                [41.0305185, -0.5917829],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_5b6b43d7b3af53e5a28db856f2d8c697 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_b0678921ecb3dc20171073af61470a86 = $(`<div id="html_b0678921ecb3dc20171073af61470a86" style="width: 100.0%; height: 100.0%;">             <b>Ariño</b><br>             <b>Población:</b> 632<br>             <b>Distancia:</b> 7.75 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_5b6b43d7b3af53e5a28db856f2d8c697.setContent(html_b0678921ecb3dc20171073af61470a86);
+            
+        
+
+        circle_marker_76e2eced97aac60f78cc8c9b7a7956c3.bindPopup(popup_5b6b43d7b3af53e5a28db856f2d8c697)
+        ;
+
+        
+    
+    
+            circle_marker_76e2eced97aac60f78cc8c9b7a7956c3.bindTooltip(
+                `<div>
+                     Ariño
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_5782a0d18dc45fdc75a2c8a2b8d56ec7 = L.circleMarker(
+                [40.8577139, -0.4271096],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_94d7e1ccc228a97c606f5ff442c36624 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_d9e04ae5b08bd78407b70f5087ef524f = $(`<div id="html_d9e04ae5b08bd78407b70f5087ef524f" style="width: 100.0%; height: 100.0%;">             <b>Berge</b><br>             <b>Población:</b> 216<br>             <b>Distancia:</b> 25.88 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_94d7e1ccc228a97c606f5ff442c36624.setContent(html_d9e04ae5b08bd78407b70f5087ef524f);
+            
+        
+
+        circle_marker_5782a0d18dc45fdc75a2c8a2b8d56ec7.bindPopup(popup_94d7e1ccc228a97c606f5ff442c36624)
+        ;
+
+        
+    
+    
+            circle_marker_5782a0d18dc45fdc75a2c8a2b8d56ec7.bindTooltip(
+                `<div>
+                     Berge
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_7c1a1db93924a0da6e9ee27693a74a28 = L.circleMarker(
+                [41.0515376, -0.8856396],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_94334e0efbf219ceb4e8e94b53e84aac = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_20e222cacb6ab6bf5e3186a679b8f0c2 = $(`<div id="html_20e222cacb6ab6bf5e3186a679b8f0c2" style="width: 100.0%; height: 100.0%;">             <b>Blesa</b><br>             <b>Población:</b> 103<br>             <b>Distancia:</b> 18.79 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_94334e0efbf219ceb4e8e94b53e84aac.setContent(html_20e222cacb6ab6bf5e3186a679b8f0c2);
+            
+        
+
+        circle_marker_7c1a1db93924a0da6e9ee27693a74a28.bindPopup(popup_94334e0efbf219ceb4e8e94b53e84aac)
+        ;
+
+        
+    
+    
+            circle_marker_7c1a1db93924a0da6e9ee27693a74a28.bindTooltip(
+                `<div>
+                     Blesa
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_ea7e59b62a08c9dea0937c92b9885ba5 = L.circleMarker(
+                [40.9403014, -0.2314866],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_be4a50a795dd2484affdec43beaf0a20 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_74f890339e2ece88ae3e0c675312d1c4 = $(`<div id="html_74f890339e2ece88ae3e0c675312d1c4" style="width: 100.0%; height: 100.0%;">             <b>Calanda</b><br>             <b>Población:</b> 3,810<br>             <b>Distancia:</b> 37.64 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_be4a50a795dd2484affdec43beaf0a20.setContent(html_74f890339e2ece88ae3e0c675312d1c4);
+            
+        
+
+        circle_marker_ea7e59b62a08c9dea0937c92b9885ba5.bindPopup(popup_be4a50a795dd2484affdec43beaf0a20)
+        ;
+
+        
+    
+    
+            circle_marker_ea7e59b62a08c9dea0937c92b9885ba5.bindTooltip(
+                `<div>
+                     Calanda
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_26cbec014e7a3f9ade1e0f3fff745cfa = L.circleMarker(
+                [40.9737275, -0.8352589],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_2f5ca051a87f0c8ca7660d093220dec5 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_a3961a5b1fc056aeb6c4e45539c12776 = $(`<div id="html_a3961a5b1fc056aeb6c4e45539c12776" style="width: 100.0%; height: 100.0%;">             <b>Cortes de Aragón</b><br>             <b>Población:</b> 84<br>             <b>Distancia:</b> 13.85 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_2f5ca051a87f0c8ca7660d093220dec5.setContent(html_a3961a5b1fc056aeb6c4e45539c12776);
+            
+        
+
+        circle_marker_26cbec014e7a3f9ade1e0f3fff745cfa.bindPopup(popup_2f5ca051a87f0c8ca7660d093220dec5)
+        ;
+
+        
+    
+    
+            circle_marker_26cbec014e7a3f9ade1e0f3fff745cfa.bindTooltip(
+                `<div>
+                     Cortes de Aragón
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_31ca8ea49cefaeaa6657abc0295efbb8 = L.circleMarker(
+                [40.88321, -0.5768456],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_3fd5da4b2c30cd23ca649e880c83d75c = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_0617ea23adc5192ac4d0ee1a4591405a = $(`<div id="html_0617ea23adc5192ac4d0ee1a4591405a" style="width: 100.0%; height: 100.0%;">             <b>Crivillén</b><br>             <b>Población:</b> 90<br>             <b>Distancia:</b> 15.08 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_3fd5da4b2c30cd23ca649e880c83d75c.setContent(html_0617ea23adc5192ac4d0ee1a4591405a);
+            
+        
+
+        circle_marker_31ca8ea49cefaeaa6657abc0295efbb8.bindPopup(popup_3fd5da4b2c30cd23ca649e880c83d75c)
+        ;
+
+        
+    
+    
+            circle_marker_31ca8ea49cefaeaa6657abc0295efbb8.bindTooltip(
+                `<div>
+                     Crivillén
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_0963c6bbeefb001d26322874a51a6972 = L.circleMarker(
+                [40.7946466, -0.8098411],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_23006550ffd749dc8eda90e260d596f6 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_3d79ea6936e1909f46a07af1ac9440b5 = $(`<div id="html_3d79ea6936e1909f46a07af1ac9440b5" style="width: 100.0%; height: 100.0%;">             <b>Escucha</b><br>             <b>Población:</b> 909<br>             <b>Distancia:</b> 25.32 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_23006550ffd749dc8eda90e260d596f6.setContent(html_3d79ea6936e1909f46a07af1ac9440b5);
+            
+        
+
+        circle_marker_0963c6bbeefb001d26322874a51a6972.bindPopup(popup_23006550ffd749dc8eda90e260d596f6)
+        ;
+
+        
+    
+    
+            circle_marker_0963c6bbeefb001d26322874a51a6972.bindTooltip(
+                `<div>
+                     Escucha
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_cc79a921e864e16d5fe75e833c800891 = L.circleMarker(
+                [40.836081, -0.5837944],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_f133f31631e7dc58f113eb1f2c9ba6bf = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_2e06fd833cf7945c8f130dc68ccb7db8 = $(`<div id="html_2e06fd833cf7945c8f130dc68ccb7db8" style="width: 100.0%; height: 100.0%;">             <b>Gargallo</b><br>             <b>Población:</b> 98<br>             <b>Distancia:</b> 19.48 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_f133f31631e7dc58f113eb1f2c9ba6bf.setContent(html_2e06fd833cf7945c8f130dc68ccb7db8);
+            
+        
+
+        circle_marker_cc79a921e864e16d5fe75e833c800891.bindPopup(popup_f133f31631e7dc58f113eb1f2c9ba6bf)
+        ;
+
+        
+    
+    
+            circle_marker_cc79a921e864e16d5fe75e833c800891.bindTooltip(
+                `<div>
+                     Gargallo
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_ed315e482b8971ccb24605ebba042d43 = L.circleMarker(
+                [41.1747377, -0.4515985],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_e3d440731746d50b192f3a02ce782b3e = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_1c6144535836ea837d35a09ca8f0d2e6 = $(`<div id="html_1c6144535836ea837d35a09ca8f0d2e6" style="width: 100.0%; height: 100.0%;">             <b>Híjar</b><br>             <b>Población:</b> 1,741<br>             <b>Distancia:</b> 27.07 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_e3d440731746d50b192f3a02ce782b3e.setContent(html_1c6144535836ea837d35a09ca8f0d2e6);
+            
+        
+
+        circle_marker_ed315e482b8971ccb24605ebba042d43.bindPopup(popup_e3d440731746d50b192f3a02ce782b3e)
+        ;
+
+        
+    
+    
+            circle_marker_ed315e482b8971ccb24605ebba042d43.bindTooltip(
+                `<div>
+                     Híjar
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_10602b6e224814833cb29d91869d9749 = L.circleMarker(
+                [40.9237957, -0.843254],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_565508c606e4a12e14119f0a8a6eb6dd = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_e48a479d8cf1de08445d8b39a27bbc44 = $(`<div id="html_e48a479d8cf1de08445d8b39a27bbc44" style="width: 100.0%; height: 100.0%;">             <b>La Hoz de la Vieja</b><br>             <b>Población:</b> 42<br>             <b>Distancia:</b> 16.47 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_565508c606e4a12e14119f0a8a6eb6dd.setContent(html_e48a479d8cf1de08445d8b39a27bbc44);
+            
+        
+
+        circle_marker_10602b6e224814833cb29d91869d9749.bindPopup(popup_565508c606e4a12e14119f0a8a6eb6dd)
+        ;
+
+        
+    
+    
+            circle_marker_10602b6e224814833cb29d91869d9749.bindTooltip(
+                `<div>
+                     La Hoz de la Vieja
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_696ad62c44c206a165ef43d17aa06d84 = L.circleMarker(
+                [40.9558045, -0.7666248],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_cceb7518f0cf29e7b3255d629c09195a = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_5139901546d308f909c0482e58b22f88 = $(`<div id="html_5139901546d308f909c0482e58b22f88" style="width: 100.0%; height: 100.0%;">             <b>Josa</b><br>             <b>Población:</b> 126<br>             <b>Distancia:</b> 9.11 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_cceb7518f0cf29e7b3255d629c09195a.setContent(html_5139901546d308f909c0482e58b22f88);
+            
+        
+
+        circle_marker_696ad62c44c206a165ef43d17aa06d84.bindPopup(popup_cceb7518f0cf29e7b3255d629c09195a)
+        ;
+
+        
+    
+    
+            circle_marker_696ad62c44c206a165ef43d17aa06d84.bindTooltip(
+                `<div>
+                     Josa
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_80a963ff825453c5f4880088cdbedaea = L.circleMarker(
+                [40.9663806, -0.8896818],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_0246604aea9515211d80892ff484ebc4 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_ca9ef9827d22b0753708116f7374c874 = $(`<div id="html_ca9ef9827d22b0753708116f7374c874" style="width: 100.0%; height: 100.0%;">             <b>Maicas</b><br>             <b>Población:</b> 49<br>             <b>Distancia:</b> 18.49 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_0246604aea9515211d80892ff484ebc4.setContent(html_ca9ef9827d22b0753708116f7374c874);
+            
+        
+
+        circle_marker_80a963ff825453c5f4880088cdbedaea.bindPopup(popup_0246604aea9515211d80892ff484ebc4)
+        ;
+
+        
+    
+    
+            circle_marker_80a963ff825453c5f4880088cdbedaea.bindTooltip(
+                `<div>
+                     Maicas
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_153a18f3050c39c5b6a7af01b9071ab4 = L.circleMarker(
+                [40.8444902, -0.8955596],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_f40d41c1dedcda400dc5c183c3a0c137 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_bafc329ee2bd8186ae36f64bf36480a9 = $(`<div id="html_bafc329ee2bd8186ae36f64bf36480a9" style="width: 100.0%; height: 100.0%;">             <b>Martín del Río</b><br>             <b>Población:</b> 431<br>             <b>Distancia:</b> 25.28 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_f40d41c1dedcda400dc5c183c3a0c137.setContent(html_bafc329ee2bd8186ae36f64bf36480a9);
+            
+        
+
+        circle_marker_153a18f3050c39c5b6a7af01b9071ab4.bindPopup(popup_f40d41c1dedcda400dc5c183c3a0c137)
+        ;
+
+        
+    
+    
+            circle_marker_153a18f3050c39c5b6a7af01b9071ab4.bindTooltip(
+                `<div>
+                     Martín del Río
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_3a5b433720bcb4df68e9d2a8aa2d5840 = L.circleMarker(
+                [41.0547646, -1.0142555],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_81bb795dd7e3b06c1a9f1d326d0417e1 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_5320812efa4af343f1cd82763cd16880 = $(`<div id="html_5320812efa4af343f1cd82763cd16880" style="width: 100.0%; height: 100.0%;">             <b>Monforte de Moyuela</b><br>             <b>Población:</b> 86<br>             <b>Distancia:</b> 29.3 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_81bb795dd7e3b06c1a9f1d326d0417e1.setContent(html_5320812efa4af343f1cd82763cd16880);
+            
+        
+
+        circle_marker_3a5b433720bcb4df68e9d2a8aa2d5840.bindPopup(popup_81bb795dd7e3b06c1a9f1d326d0417e1)
+        ;
+
+        
+    
+    
+            circle_marker_3a5b433720bcb4df68e9d2a8aa2d5840.bindTooltip(
+                `<div>
+                     Monforte de Moyuela
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_336eddb5fdfb306777be109706b1c638 = L.circleMarker(
+                [41.0315677, -0.8099565],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_311b26bf704717f4fb6082ae491f97e6 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_da726227a55d7cb68469817dbb9a9e2c = $(`<div id="html_da726227a55d7cb68469817dbb9a9e2c" style="width: 100.0%; height: 100.0%;">             <b>Muniesa</b><br>             <b>Población:</b> 548<br>             <b>Distancia:</b> 12.07 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_311b26bf704717f4fb6082ae491f97e6.setContent(html_da726227a55d7cb68469817dbb9a9e2c);
+            
+        
+
+        circle_marker_336eddb5fdfb306777be109706b1c638.bindPopup(popup_311b26bf704717f4fb6082ae491f97e6)
+        ;
+
+        
+    
+    
+            circle_marker_336eddb5fdfb306777be109706b1c638.bindTooltip(
+                `<div>
+                     Muniesa
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_c38210aad51f47af44723d13f555a50f = L.circleMarker(
+                [40.9047511, -0.7232771],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_98d3ee3cf368b15eea174913cebd4885 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_704786732849a5740acc8b2e42e188d7 = $(`<div id="html_704786732849a5740acc8b2e42e188d7" style="width: 100.0%; height: 100.0%;">             <b>Obón</b><br>             <b>Población:</b> 34<br>             <b>Distancia:</b> 11.15 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_98d3ee3cf368b15eea174913cebd4885.setContent(html_704786732849a5740acc8b2e42e188d7);
+            
+        
+
+        circle_marker_c38210aad51f47af44723d13f555a50f.bindPopup(popup_98d3ee3cf368b15eea174913cebd4885)
+        ;
+
+        
+    
+    
+            circle_marker_c38210aad51f47af44723d13f555a50f.bindTooltip(
+                `<div>
+                     Obón
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_5bad77ea7f5ac35794501f8dc2d5c573 = L.circleMarker(
+                [40.9976521, -0.6732831],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_849a9e88c08d272d887a627e284cdcc0 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_33877ff76d0c937b559c293f17938241 = $(`<div id="html_33877ff76d0c937b559c293f17938241" style="width: 100.0%; height: 100.0%;">             <b>Oliete</b><br>             <b>Población:</b> 367<br>             <b>Distancia:</b> 0.0 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_849a9e88c08d272d887a627e284cdcc0.setContent(html_33877ff76d0c937b559c293f17938241);
+            
+        
+
+        circle_marker_5bad77ea7f5ac35794501f8dc2d5c573.bindPopup(popup_849a9e88c08d272d887a627e284cdcc0)
+        ;
+
+        
+    
+    
+            circle_marker_5bad77ea7f5ac35794501f8dc2d5c573.bindTooltip(
+                `<div>
+                     Oliete
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_5ad2e2d46183cd445819765fdaf85002 = L.circleMarker(
+                [40.9922654, -0.8538516],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_a0e79838eb14d11e9f11230b3b100024 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_c65f7c9c89be0db5873817b1fa3abf60 = $(`<div id="html_c65f7c9c89be0db5873817b1fa3abf60" style="width: 100.0%; height: 100.0%;">             <b>Plou</b><br>             <b>Población:</b> 63<br>             <b>Distancia:</b> 15.17 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_a0e79838eb14d11e9f11230b3b100024.setContent(html_c65f7c9c89be0db5873817b1fa3abf60);
+            
+        
+
+        circle_marker_5ad2e2d46183cd445819765fdaf85002.bindPopup(popup_a0e79838eb14d11e9f11230b3b100024)
+        ;
+
+        
+    
+    
+            circle_marker_5ad2e2d46183cd445819765fdaf85002.bindTooltip(
+                `<div>
+                     Plou
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_1f088f10cf003830786f1d0bfcb2139e = L.circleMarker(
+                [40.9618871, -1.0054143],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_5fea1a5daa874cd423314119ebdfb9e0 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_1ca0ab733898178bcfb0830d563c8693 = $(`<div id="html_1ca0ab733898178bcfb0830d563c8693" style="width: 100.0%; height: 100.0%;">             <b>Salcedillo</b><br>             <b>Población:</b> 27<br>             <b>Distancia:</b> 28.16 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_5fea1a5daa874cd423314119ebdfb9e0.setContent(html_1ca0ab733898178bcfb0830d563c8693);
+            
+        
+
+        circle_marker_1f088f10cf003830786f1d0bfcb2139e.bindPopup(popup_5fea1a5daa874cd423314119ebdfb9e0)
+        ;
+
+        
+    
+    
+            circle_marker_1f088f10cf003830786f1d0bfcb2139e.bindTooltip(
+                `<div>
+                     Salcedillo
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_3ac50c534a86e7170c9adc6f5ce76da1 = L.circleMarker(
+                [41.1892077, -0.3882399],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_c10dfcdb75f607f756ee2724db584e5d = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_5da290872991c217b68fbef6b357c8bd = $(`<div id="html_5da290872991c217b68fbef6b357c8bd" style="width: 100.0%; height: 100.0%;">             <b>Samper de Calanda</b><br>             <b>Población:</b> 701<br>             <b>Distancia:</b> 32.0 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_c10dfcdb75f607f756ee2724db584e5d.setContent(html_5da290872991c217b68fbef6b357c8bd);
+            
+        
+
+        circle_marker_3ac50c534a86e7170c9adc6f5ce76da1.bindPopup(popup_c10dfcdb75f607f756ee2724db584e5d)
+        ;
+
+        
+    
+    
+            circle_marker_3ac50c534a86e7170c9adc6f5ce76da1.bindTooltip(
+                `<div>
+                     Samper de Calanda
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_873177b60e843a36a1e002342806da33 = L.circleMarker(
+                [40.9402937, -0.9505108],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_293f69af0fd1fe09984fbf217c073666 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_d5085c41088b681561fb505814fd7e05 = $(`<div id="html_d5085c41088b681561fb505814fd7e05" style="width: 100.0%; height: 100.0%;">             <b>Segura de los Baños</b><br>             <b>Población:</b> 20<br>             <b>Distancia:</b> 24.13 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_293f69af0fd1fe09984fbf217c073666.setContent(html_d5085c41088b681561fb505814fd7e05);
+            
+        
+
+        circle_marker_873177b60e843a36a1e002342806da33.bindPopup(popup_293f69af0fd1fe09984fbf217c073666)
+        ;
+
+        
+    
+    
+            circle_marker_873177b60e843a36a1e002342806da33.bindTooltip(
+                `<div>
+                     Segura de los Baños
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_23885c531d20adfd4228223d510e8561 = L.circleMarker(
+                [41.1600888, -0.4705135],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_22306b483877702cbe72ec156fc64bc8 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_7f843fe3edf7cbbffff960a89ef6e5e2 = $(`<div id="html_7f843fe3edf7cbbffff960a89ef6e5e2" style="width: 100.0%; height: 100.0%;">             <b>Urrea de Gaén</b><br>             <b>Población:</b> 506<br>             <b>Distancia:</b> 24.8 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_22306b483877702cbe72ec156fc64bc8.setContent(html_7f843fe3edf7cbbffff960a89ef6e5e2);
+            
+        
+
+        circle_marker_23885c531d20adfd4228223d510e8561.bindPopup(popup_22306b483877702cbe72ec156fc64bc8)
+        ;
+
+        
+    
+    
+            circle_marker_23885c531d20adfd4228223d510e8561.bindTooltip(
+                `<div>
+                     Urrea de Gaén
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_16a509b2343f6f179649228904d8ba01 = L.circleMarker(
+                [40.8127979, -0.8438735],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_4c92ea3ba877f4974e854329e6bae1ed = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_7a6bbdd419252592fd11769eeffe0ae7 = $(`<div id="html_7a6bbdd419252592fd11769eeffe0ae7" style="width: 100.0%; height: 100.0%;">             <b>Utrillas</b><br>             <b>Población:</b> 3,036<br>             <b>Distancia:</b> 25.06 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_4c92ea3ba877f4974e854329e6bae1ed.setContent(html_7a6bbdd419252592fd11769eeffe0ae7);
+            
+        
+
+        circle_marker_16a509b2343f6f179649228904d8ba01.bindPopup(popup_4c92ea3ba877f4974e854329e6bae1ed)
+        ;
+
+        
+    
+    
+            circle_marker_16a509b2343f6f179649228904d8ba01.bindTooltip(
+                `<div>
+                     Utrillas
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_a9036f448fa7714f49a00fd3daeb92f1 = L.circleMarker(
+                [40.8704933, -0.9404566],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_d426737f7097c441dba6b5742671cd0e);
+        
+    
+        var popup_0bc7ce4cda6f8ca313167fe33d059350 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_a69cc9beb4e10295c112d8e9171c70aa = $(`<div id="html_a69cc9beb4e10295c112d8e9171c70aa" style="width: 100.0%; height: 100.0%;">             <b>Vivel del Río Martín</b><br>             <b>Población:</b> 83<br>             <b>Distancia:</b> 26.53 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT TERUEL<br>             <b>Sede más cercana:</b> Oliete             </div>`)[0];
+                popup_0bc7ce4cda6f8ca313167fe33d059350.setContent(html_a69cc9beb4e10295c112d8e9171c70aa);
+            
+        
+
+        circle_marker_a9036f448fa7714f49a00fd3daeb92f1.bindPopup(popup_0bc7ce4cda6f8ca313167fe33d059350)
+        ;
+
+        
+    
+    
+            circle_marker_a9036f448fa7714f49a00fd3daeb92f1.bindTooltip(
+                `<div>
+                     Vivel del Río Martín
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_d426737f7097c441dba6b5742671cd0e.addTo(map_680054cf801307d5783dd0d0690668ef);
+        
+    
+            var feature_group_bb6b045a3d4eac63325ce27d52fe943a = L.featureGroup(
+                {
+}
+            );
+        
+    
+            feature_group_bb6b045a3d4eac63325ce27d52fe943a.addTo(map_680054cf801307d5783dd0d0690668ef);
+        
+    
+            var layer_control_97e311be11ba0d8933d2c7fdd7718d16_layers = {
+                base_layers : {
+                    "openstreetmap" : tile_layer_f020424d8b35dcb51c7acc41079f421b,
+                },
+                overlays :  {
+                    "Sedes CIT" : feature_group_2ca94f3d04dbe676745250f9ac1b7302,
+                    "\u00c1reas de Influencia" : feature_group_aa410bfbd8dac9950d4293a5034e2e49,
+                    "Municipios en \u00c1rea" : feature_group_d426737f7097c441dba6b5742671cd0e,
+                    "Municipios fuera de \u00c1rea" : feature_group_bb6b045a3d4eac63325ce27d52fe943a,
+                },
+            };
+            let layer_control_97e311be11ba0d8933d2c7fdd7718d16 = L.control.layers(
+                layer_control_97e311be11ba0d8933d2c7fdd7718d16_layers.base_layers,
+                layer_control_97e311be11ba0d8933d2c7fdd7718d16_layers.overlays,
+                {
+  "position": "topright",
+  "collapsed": false,
+  "autoZIndex": true,
+}
+            ).addTo(map_680054cf801307d5783dd0d0690668ef);
+
+        
+    
+            map_680054cf801307d5783dd0d0690668ef.fitBounds(
+                [[40.7946466, -1.0142555], [41.1892077, -0.2314866]],
+                {"padding": [20, 20]}
+            );
+        
+</script>
+</html>

@@ -354,9 +354,11 @@ class MapBuilder:
             
             # Información del popup
             sede_info = municipio.get('sede_mas_cercana', nombre_cit)
+            _pob = municipio.get('poblacion', 0)
+            _pob_str = f"{_pob:,}" if _pob and _pob > 0 else "Sin datos"
             popup_municipio = f"""
             <b>{municipio['nombre']}</b><br>
-            <b>Población:</b> {municipio.get('poblacion', 'N/A'):,}<br>
+            <b>Población:</b> {_pob_str}<br>
             <b>Distancia:</b> {municipio.get('distancia_km', 'N/A')} km<br>
             <b>Tiempo viaje:</b> {municipio.get('tiempo_viaje', 'N/A')} min<br>
             <b>En área influencia:</b> {'Si' if en_area else 'No'}<br>
