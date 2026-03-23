@@ -199,6 +199,12 @@
       white-space: nowrap;
     }
     .map-toolbar-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .map-toolbar-btn--primary {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+    .map-toolbar-btn--primary:hover { background: #1D4ED8; border-color: #1D4ED8; color: #fff; }
     .map-toolbar-hint {
       font-size: .74rem;
       color: var(--gray400);
@@ -1001,9 +1007,12 @@
   <!-- Map toolbar -->
   <div class="map-toolbar">
     <label for="map-cit-filter">Ver CIT:</label>
-    <select id="map-cit-filter" onchange="applyMapFilter()">
+    <select id="map-cit-filter">
       <option value="">Todos los CIT</option>
     </select>
+    <button class="map-toolbar-btn map-toolbar-btn--primary" onclick="applyMapFilter()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;margin-right:4px;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Filtrar
+    </button>
     <button class="map-toolbar-btn" onclick="resetMapFilter()">Ver todos</button>
     <span class="map-toolbar-hint">Use el control de capas dentro del mapa para mostrar u ocultar sedes, areas y municipios.</span>
   </div>
