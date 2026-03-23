@@ -235,18 +235,20 @@
 
     /* ── Stats dashboard ── */
     .stats-page-header {
-      margin-bottom: 1.75rem;
+      padding-top: 1rem;
+      margin-bottom: 2.25rem;
     }
     .stats-page-header h1 {
-      font-size: 1.6rem;
+      font-size: 1.7rem;
       font-weight: 800;
       color: var(--navy);
-      letter-spacing: -.02em;
-      margin-bottom: .3rem;
+      letter-spacing: -.025em;
+      margin-bottom: .4rem;
     }
     .stats-page-header p {
-      font-size: .9rem;
+      font-size: .88rem;
       color: var(--gray400);
+      line-height: 1.5;
     }
 
     /* KPI cards */
@@ -254,25 +256,31 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 1rem;
-      margin-bottom: 1.75rem;
+      margin-bottom: 2.25rem;
     }
     .stats-kpi-card {
       background: white;
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      padding: 1.25rem 1.4rem;
+      padding: 1.15rem 1.35rem;
       display: flex;
       align-items: flex-start;
-      gap: .9rem;
+      gap: .85rem;
+      transition: box-shadow .18s, transform .18s;
+    }
+    .stats-kpi-card:hover {
+      box-shadow: 0 4px 18px rgba(15,39,68,.1);
+      transform: translateY(-1px);
     }
     .stats-kpi-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      margin-top: 2px;
     }
     .stats-kpi-icon svg { display: block; }
     .stats-kpi-icon.c1 { background: #EFF6FF; color: #1D4ED8; }
@@ -281,16 +289,16 @@
     .stats-kpi-icon.c4 { background: #FAF5FF; color: #7C3AED; }
     .stats-kpi-body { min-width: 0; }
     .stats-kpi-label {
-      font-size: .74rem;
-      font-weight: 600;
+      font-size: .7rem;
+      font-weight: 700;
       color: var(--gray400);
       text-transform: uppercase;
-      letter-spacing: .05em;
-      margin-bottom: .3rem;
+      letter-spacing: .06em;
+      margin-bottom: .35rem;
       white-space: nowrap;
     }
     .stats-kpi-value {
-      font-size: 1.85rem;
+      font-size: 1.9rem;
       font-weight: 800;
       color: var(--navy);
       line-height: 1;
@@ -299,50 +307,53 @@
 
     /* Rankings */
     .stats-rankings-title {
-      font-size: .78rem;
+      font-size: .75rem;
       font-weight: 700;
       color: var(--gray400);
       text-transform: uppercase;
-      letter-spacing: .07em;
-      margin-bottom: 1rem;
+      letter-spacing: .08em;
+      margin-bottom: 1.1rem;
     }
     .stats-rankings-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 1rem;
-      margin-bottom: 1.75rem;
+      margin-bottom: 2.25rem;
     }
     .ranking-card {
       background: white;
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      padding: 1.1rem 1.25rem;
+      padding: 1.4rem 1.5rem;
     }
     .ranking-card-title {
-      font-size: .78rem;
+      font-size: .73rem;
       font-weight: 700;
       color: var(--gray600);
       text-transform: uppercase;
-      letter-spacing: .05em;
-      margin-bottom: .9rem;
+      letter-spacing: .06em;
+      margin-bottom: 1.15rem;
+      padding-bottom: .7rem;
+      border-bottom: 1px solid var(--gray100);
     }
     .ranking-row {
       display: flex;
       align-items: center;
       gap: .75rem;
-      margin-bottom: .55rem;
+      margin-bottom: .7rem;
     }
     .ranking-row:last-child { margin-bottom: 0; }
     .ranking-pos {
-      font-size: .72rem;
-      font-weight: 700;
+      font-size: .69rem;
+      font-weight: 800;
       color: var(--gray400);
-      width: 16px;
-      text-align: right;
+      width: 18px;
+      text-align: center;
       flex-shrink: 0;
     }
+    .ranking-row:first-child .ranking-pos { color: #C2410C; }
     .ranking-name {
-      font-size: .8rem;
+      font-size: .81rem;
       font-weight: 600;
       color: var(--navy);
       flex: 1;
@@ -353,7 +364,7 @@
     }
     .ranking-bar-wrap {
       flex: 1.2;
-      height: 6px;
+      height: 7px;
       background: var(--gray100);
       border-radius: 3px;
       overflow: hidden;
@@ -380,11 +391,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      margin-bottom: .85rem;
+      margin-bottom: 1rem;
       flex-wrap: wrap;
     }
     .stats-table-title {
-      font-size: .95rem;
+      font-size: 1rem;
       font-weight: 700;
       color: var(--navy);
     }
@@ -405,7 +416,7 @@
       outline: none;
       transition: border-color .15s;
     }
-    .stats-controls input { min-width: 180px; }
+    .stats-controls input { min-width: 200px; }
     .stats-controls input:focus,
     .stats-controls select:focus { border-color: var(--blue2); }
 
@@ -413,8 +424,7 @@
       background: white;
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      overflow: auto;
-      max-height: 520px;
+      overflow: visible;
     }
     .stats-table {
       width: 100%;
@@ -463,11 +473,6 @@
       font-size: .92rem;
       color: var(--navy);
     }
-    .stats-cit-date {
-      font-size: .72rem;
-      color: var(--gray400);
-      margin-top: .2rem;
-    }
     .stats-badge {
       display: inline-flex;
       align-items: center;
@@ -486,22 +491,82 @@
       gap: .6rem;
     }
     .stats-mini-bar {
-      width: 60px;
-      height: 5px;
-      background: var(--gray100);
-      border-radius: 3px;
+      width: 72px;
+      height: 7px;
+      background: #EFF6FF;
+      border-radius: 4px;
       overflow: hidden;
     }
     .stats-mini-bar-fill {
       height: 100%;
-      border-radius: 3px;
+      border-radius: 4px;
       background: var(--blue2);
+      opacity: .85;
     }
     .stats-count-badge {
       font-size: .82rem;
       color: var(--gray400);
       font-weight: 400;
     }
+    .stats-cit-date {
+      font-size: .69rem;
+      color: var(--gray400);
+      margin-top: .18rem;
+      opacity: .8;
+    }
+
+    /* Action link */
+    .stats-action-link {
+      font-size: .75rem;
+      font-weight: 600;
+      color: var(--blue2);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .stats-action-link:hover { text-decoration: underline; }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+      margin-top: 1rem;
+      padding: .6rem .25rem;
+      flex-wrap: wrap;
+    }
+    .pagination-info {
+      font-size: .78rem;
+      color: var(--gray400);
+    }
+    .pagination-controls {
+      display: flex;
+      gap: .3rem;
+      align-items: center;
+    }
+    .pg-btn {
+      font-size: .8rem;
+      font-weight: 600;
+      min-width: 32px;
+      height: 32px;
+      padding: 0 .5rem;
+      border: 1px solid var(--gray200);
+      border-radius: 7px;
+      background: white;
+      color: var(--gray600);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .12s;
+    }
+    .pg-btn:hover:not(:disabled) { border-color: var(--blue2); color: var(--blue2); }
+    .pg-btn.active { background: var(--blue); border-color: var(--blue); color: white; }
+    .pg-btn:disabled { opacity: .35; cursor: default; }
 
     /* ── Directorio ── */
     .filters-row {
@@ -1081,7 +1146,7 @@
       <div class="stats-count-badge" id="stats-count"></div>
     </div>
     <div class="stats-controls">
-      <input type="text" id="stats-search" placeholder="Buscar CIT..." oninput="applyStatsFilters()" />
+      <input type="text" id="stats-search" placeholder="Buscar CIT..." oninput="_statsPage=1;applyStatsFilters()" />
       <select id="stats-sort" onchange="applyStatsFilters()">
         <option value="nombre">Ordenar por nombre</option>
         <option value="municipios">Mas municipios</option>
@@ -1098,13 +1163,15 @@
           <th class="num" onclick="sortStats('sedes')">Sedes<span class="sort-icon" id="sh-sedes">↕</span></th>
           <th class="num" onclick="sortStats('municipios')">Municipios<span class="sort-icon" id="sh-municipios">↕</span></th>
           <th class="num" onclick="sortStats('poblacion')">Habitantes<span class="sort-icon" id="sh-poblacion">↕</span></th>
+          <th></th>
         </tr>
       </thead>
       <tbody id="stats-tbody">
-        <tr><td colspan="4" class="empty-state"><p>Cargando datos...</p></td></tr>
+        <tr><td colspan="5" class="empty-state"><p>Cargando datos...</p></td></tr>
       </tbody>
     </table>
   </div>
+  <div id="stats-pagination"></div>
 </div>
 
 <!-- ── DIRECTORIO ── -->
@@ -1287,8 +1354,10 @@ async function loadStats() {
 }
 
 // ── Stats dashboard ───────────────────────────────────────────────────────────
-let _statsSort = 'nombre';
-let _statsAsc  = true;
+let _statsSort    = 'nombre';
+let _statsAsc     = true;
+let _statsPage    = 1;
+const _statsPer   = 10;
 
 async function loadCITs() {
   try {
@@ -1342,6 +1411,7 @@ function renderRankings() {
 function sortStats(col) {
   if (_statsSort === col) { _statsAsc = !_statsAsc; }
   else { _statsSort = col; _statsAsc = col === 'nombre'; }
+  _statsPage = 1;
   document.getElementById('stats-sort').value = col;
   applyStatsFilters();
 }
@@ -1349,7 +1419,7 @@ function sortStats(col) {
 function applyStatsFilters() {
   const search  = (document.getElementById('stats-search').value || '').toLowerCase();
   const sortSel = document.getElementById('stats-sort').value;
-  if (sortSel !== _statsSort) { _statsSort = sortSel; _statsAsc = sortSel === 'nombre'; }
+  if (sortSel !== _statsSort) { _statsSort = sortSel; _statsAsc = sortSel === 'nombre'; _statsPage = 1; }
 
   // Update sort icons
   ['nombre','sedes','municipios','poblacion'].forEach(col => {
@@ -1376,14 +1446,19 @@ function applyStatsFilters() {
     return _statsAsc ? cmp : -cmp;
   });
 
+  const total = data.length;
   document.getElementById('stats-count').textContent =
-    data.length + ' centro' + (data.length !== 1 ? 's' : '');
+    total + ' centro' + (total !== 1 ? 's' : '');
 
   const maxMun = Math.max(..._citData.map(c=>c.municipios||0), 1);
   const maxHab = Math.max(..._citData.map(c=>c.poblacion||0), 1);
 
-  document.getElementById('stats-tbody').innerHTML = data.length
-    ? data.map(cit => {
+  // Paginate
+  const start = (_statsPage - 1) * _statsPer;
+  const page  = data.slice(start, start + _statsPer);
+
+  document.getElementById('stats-tbody').innerHTML = page.length
+    ? page.map(cit => {
         const sinArea = cit.municipios === 0;
         const fecha   = cit.fecha_carga ? cit.fecha_carga.split(' ')[0] : '—';
         const pctMun  = Math.round((cit.municipios||0)/maxMun*100);
@@ -1391,22 +1466,71 @@ function applyStatsFilters() {
         return `<tr>
           <td>
             <div class="stats-cit-name">${cit.nombre}</div>
-            <div class="stats-cit-date">${fecha}</div>
+            <div class="stats-cit-date">Cargado: ${fecha}</div>
           </td>
           <td class="num">${cit.sedes}</td>
           <td class="num">
             ${sinArea
               ? '<span class="stats-badge">Sin area</span>'
-              : `<div class="stats-bar-cell"><div class="stats-mini-bar"><div class="stats-mini-bar-fill" style="width:${pctMun}%"></div></div>${cit.municipios}</div>`}
+              : `<div class="stats-bar-cell"><div class="stats-mini-bar"><div class="stats-mini-bar-fill" style="width:${pctMun}%"></div></div><span>${cit.municipios}</span></div>`}
           </td>
           <td class="num">
             ${sinArea
               ? '—'
-              : `<div class="stats-bar-cell"><div class="stats-mini-bar"><div class="stats-mini-bar-fill" style="width:${pctHab}%"></div></div>${fmtNum(cit.poblacion)}</div>`}
+              : `<div class="stats-bar-cell"><div class="stats-mini-bar"><div class="stats-mini-bar-fill" style="width:${pctHab}%"></div></div><span>${fmtNum(cit.poblacion)}</span></div>`}
+          </td>
+          <td style="text-align:right;padding-right:1.25rem;">
+            <button class="stats-action-link" onclick="viewCITOnMap('${cit.nombre.replace(/'/g,"\\'")}')">Ver en mapa</button>
           </td>
         </tr>`;
       }).join('')
-    : '<tr><td colspan="4" style="text-align:center;padding:2rem;color:var(--gray400);">Sin resultados para la busqueda actual.</td></tr>';
+    : '<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--gray400);">Sin resultados para la busqueda actual.</td></tr>';
+
+  renderPagination(total);
+}
+
+function renderPagination(total) {
+  const totalPages = Math.ceil(total / _statsPer);
+  const pg = document.getElementById('stats-pagination');
+  if (!pg) return;
+  if (totalPages <= 1) { pg.innerHTML = ''; return; }
+
+  const start = (_statsPage - 1) * _statsPer + 1;
+  const end   = Math.min(_statsPage * _statsPer, total);
+
+  let pages = '';
+  for (let i = 1; i <= totalPages; i++) {
+    if (totalPages > 7 && i > 2 && i < totalPages - 1 && Math.abs(i - _statsPage) > 1) {
+      if (i === 3 || i === totalPages - 2) pages += `<span style="padding:0 .2rem;color:var(--gray400);">…</span>`;
+      continue;
+    }
+    pages += `<button class="pg-btn${i === _statsPage ? ' active' : ''}" onclick="goStatsPage(${i})">${i}</button>`;
+  }
+
+  pg.innerHTML = `<div class="pagination">
+    <span class="pagination-info">Mostrando ${start}–${end} de ${total} centros</span>
+    <div class="pagination-controls">
+      <button class="pg-btn" onclick="goStatsPage(${_statsPage - 1})" ${_statsPage === 1 ? 'disabled' : ''}>&#8592;</button>
+      ${pages}
+      <button class="pg-btn" onclick="goStatsPage(${_statsPage + 1})" ${_statsPage === totalPages ? 'disabled' : ''}>&#8594;</button>
+    </div>
+  </div>`;
+}
+
+function goStatsPage(page) {
+  const totalPages = Math.ceil(_citData.length / _statsPer);
+  if (page < 1 || page > totalPages) return;
+  _statsPage = page;
+  applyStatsFilters();
+  document.getElementById('page-stats').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function viewCITOnMap(citName) {
+  const sel = document.getElementById('map-cit-filter');
+  const iframe = document.getElementById('map-iframe');
+  if (sel) sel.value = citName;
+  if (iframe) iframe.src = `/map?cit=${encodeURIComponent(citName)}`;
+  setPage('home');
 }
 
 // ── Directorio ─────────────────────────────────────────────────────────────────
