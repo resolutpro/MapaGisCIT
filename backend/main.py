@@ -58,11 +58,14 @@ LOGO_PATH = ROOT / "attached_assets" / "REDCIT_H_POS_COMP_RGB_versión digital (
 EXPORTS_DIR = ROOT / "exports"
 
 
-def _get_map_html() -> str:
-    key = db_manager.get_last_update_timestamp()
+def _get_map_html(cit_filter: Optional[str] = None) -> str:
+    ts  = db_manager.get_last_update_timestamp()
+    key = f"{ts}|{cit_filter or ''}"
     if key in _map_cache:
         return _map_cache[key]
     data = db_manager.get_active_cit_data()
+    if cit_filter and cit_filter != "__all__":
+        data = [d for d in data if d.get("nombre_cit", "") == cit_filter]
     if not data:
         return (
             "<html><body style='margin:0;height:100%;display:flex;align-items:center;"
@@ -72,11 +75,13 @@ def _get_map_html() -> str:
         )
     mapa = map_builder.create_map(data)
     EXPORTS_DIR.mkdir(exist_ok=True)
-    path = str(EXPORTS_DIR / "_map_cache.html")
+    safe = (cit_filter or "all").replace("/", "_").replace(" ", "_")[:40]
+    path = str(EXPORTS_DIR / f"_map_{safe}.html")
     mapa.save(path)
     with open(path, "r", encoding="utf-8") as f:
         html = f.read()
-    _map_cache.clear()
+    if not cit_filter or cit_filter == "__all__":
+        _map_cache.clear()
     _map_cache[key] = html
     return html
 
@@ -156,11 +161,21 @@ async def admin_cits():
 
 
 @app.get("/map", response_class=HTMLResponse)
-async def serve_map():
+async def serve_map(cit: Optional[str] = None):
     try:
-        return HTMLResponse(content=_get_map_html())
+        return HTMLResponse(content=_get_map_html(cit_filter=cit))
     except Exception as e:
         return HTMLResponse(content=f"<html><body>Error: {e}</body></html>")
+
+
+@app.get("/api/cit-names")
+async def get_cit_names():
+    try:
+        data = db_manager.get_active_cit_data()
+        names = sorted({d.get("nombre_cit", "") for d in data if d.get("nombre_cit")})
+        return {"names": names}
+    except Exception as e:
+        return {"names": []}
 
 
 # ── Admin endpoints ────────────────────────────────────────────────────────────

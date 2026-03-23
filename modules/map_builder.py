@@ -143,7 +143,7 @@ class MapBuilder:
             
             folium.Polygon(
                 locations=hull_expandido,
-                popup=f"Área de influencia: {nombre_sede}<br>Municipios incluidos: {len(municipios_coords)}<br>🏢 Sede CIT incluida",
+                popup=f"Área de influencia: {nombre_sede}<br>Municipios incluidos: {len(municipios_coords)}<br>Sede CIT incluida",
                 color=color,
                 fillColor=color,
                 fillOpacity=0.15,  # Menor opacidad para reducir superposición
@@ -176,7 +176,7 @@ class MapBuilder:
             
             folium.Polygon(
                 locations=rectangulo,
-                popup=f"Área aproximada: {nombre_sede}<br>Municipios: {len(municipios_coords)}<br>🏢 Sede CIT incluida",
+                popup=f"Área aproximada: {nombre_sede}<br>Municipios: {len(municipios_coords)}<br>Sede CIT incluida",
                 color=color,
                 fillColor=color,
                 fillOpacity=0.12,  # Menor opacidad
@@ -203,7 +203,7 @@ class MapBuilder:
                 sede_coords = sede['coordenadas']
                 
                 popup_sede = f"""
-                <b>🏢 {sede['nombre']}</b><br>
+                <b>{sede['nombre']}</b><br>
                 <b>CIT:</b> {nombre_cit}<br>
                 <b>Tipo:</b> {sede['tipo']}<br>
                 <b>Coordenadas:</b> {sede_coords[0]:.4f}, {sede_coords[1]:.4f}<br>
@@ -298,7 +298,7 @@ class MapBuilder:
                 radio_ajustado = radio_pequeno
             
             popup_sede = f"""
-            <b>🏢 {nombre_cit}</b><br>
+            <b>{nombre_cit}</b><br>
             <b>Coordenadas:</b> {sede_coords[0]:.4f}, {sede_coords[1]:.4f}<br>
             <b>Radio influencia:</b> {radio_ajustado:.1f} km (ajustado)<br>
             <b>Municipios totales:</b> {len(cit_data['municipios'])}<br>
@@ -355,11 +355,11 @@ class MapBuilder:
             # Información del popup
             sede_info = municipio.get('sede_mas_cercana', nombre_cit)
             popup_municipio = f"""
-            <b>🏘️ {municipio['nombre']}</b><br>
+            <b>{municipio['nombre']}</b><br>
             <b>Población:</b> {municipio.get('poblacion', 'N/A'):,}<br>
             <b>Distancia:</b> {municipio.get('distancia_km', 'N/A')} km<br>
             <b>Tiempo viaje:</b> {municipio.get('tiempo_viaje', 'N/A')} min<br>
-            <b>En área influencia:</b> {'✅ Sí' if en_area else '❌ No'}<br>
+            <b>En área influencia:</b> {'Si' if en_area else 'No'}<br>
             <b>CIT:</b> {nombre_cit}<br>
             <b>Sede más cercana:</b> {sede_info}
             """
@@ -441,21 +441,43 @@ class MapBuilder:
     
     def _add_legend(self, mapa: folium.Map):
         """
-        Añade una leyenda al mapa
+        Añade una leyenda al mapa (sin emoji)
         """
         legend_html = '''
-        <div style="position: fixed; 
-                    bottom: 50px; left: 50px; width: 270px; height: 180px; 
-                    background-color: white; border:2px solid grey; z-index:9999; 
-                    font-size:13px; padding: 10px">
-        <h4>🗺️ Leyenda</h4>
-        <i style="color:#FF6B6B;">🏢</i> Sede 1 (roja) y sus municipios<br>
-        <i style="color:#4ECDC4;">🏢</i> Sede 2 (azul) y sus municipios<br>
-        <i style="color:#45B7D1;">🏢</i> Sede 3 (azul claro) y sus municipios<br>
-        <i style="color:#96CEB4;">🏢</i> Sede 4 (verde) y sus municipios<br>
-        <i style="color:#FFEAA7;">🏢</i> Sede 5 (naranja) y sus municipios<br>
-        <i style="color:#f39c12;">●</i> Municipios fuera de área<br>
-        <small>Cada sede tiene su color único que comparten sus municipios</small>
+        <div style="position:fixed;bottom:28px;left:14px;z-index:9999;
+                    background:#fff;border:1px solid #d1d5db;border-radius:10px;
+                    padding:12px 16px;font-size:12px;font-family:sans-serif;
+                    box-shadow:0 2px 10px rgba(0,0,0,.12);min-width:210px;max-width:240px;">
+          <div style="font-weight:700;color:#0F2744;margin-bottom:10px;font-size:13px;
+                      border-bottom:1px solid #f0f0f0;padding-bottom:7px;">Leyenda</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <div style="width:13px;height:13px;background:#e74c3c;border-radius:3px;flex-shrink:0;"></div>
+            <span style="color:#374151;">Sede CIT principal</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <div style="width:13px;height:13px;background:#0066FF;border-radius:3px;flex-shrink:0;"></div>
+            <span style="color:#374151;">Sede CIT secundaria</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <div style="width:11px;height:11px;background:#27ae60;border-radius:50%;border:2px solid white;
+                        box-shadow:0 0 0 1px #27ae60;flex-shrink:0;margin-left:1px;"></div>
+            <span style="color:#374151;">Municipio en area</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <div style="width:11px;height:11px;background:#f39c12;border-radius:50%;border:2px solid white;
+                        box-shadow:0 0 0 1px #f39c12;flex-shrink:0;margin-left:1px;"></div>
+            <span style="color:#374151;">Municipio fuera de area</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="width:22px;height:8px;border:2px dashed #3498db;border-radius:2px;
+                        background:rgba(52,152,219,.12);flex-shrink:0;"></div>
+            <span style="color:#374151;">Area de influencia</span>
+          </div>
+          <div style="margin-top:9px;padding-top:7px;border-top:1px solid #f0f0f0;
+                      color:#9CA3AF;font-size:10.5px;">
+            Cada sede tiene su color propio.<br>
+            Use el control (esquina sup. derecha) para<br>mostrar u ocultar capas.
+          </div>
         </div>
         '''
         mapa.get_root().add_child(folium.Element(legend_html))

@@ -102,34 +102,107 @@
     .page { display: none; padding: 2rem; max-width: 1400px; margin: 0 auto; }
     .page.active { display: block; }
 
+    /* ── Home intro block ── */
+    .home-intro {
+      margin-bottom: 1.5rem;
+    }
+    .home-intro h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -.02em;
+      margin-bottom: .3rem;
+    }
+    .home-intro p {
+      font-size: .9rem;
+      color: var(--gray400);
+      line-height: 1.55;
+      max-width: 720px;
+    }
+
     /* ── KPI row ── */
     .kpi-row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 1rem;
       margin-bottom: 1.5rem;
     }
     .kpi-card {
       background: var(--white);
       border-radius: var(--radius);
-      padding: 1.25rem 1.5rem;
+      padding: 1.1rem 1.4rem 1.1rem 1.2rem;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      gap: .25rem;
+      gap: .2rem;
+      border-left: 4px solid var(--blue);
+      position: relative;
     }
+    .kpi-card:nth-child(2) { border-left-color: #16A34A; }
+    .kpi-card:nth-child(3) { border-left-color: #C2410C; }
     .kpi-label {
-      font-size: .78rem;
+      font-size: .72rem;
       color: var(--gray400);
-      font-weight: 500;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: .04em;
+      letter-spacing: .05em;
     }
     .kpi-value {
-      font-size: 2rem;
-      font-weight: 700;
+      font-size: 2.1rem;
+      font-weight: 800;
       color: var(--navy);
       line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-sub {
+      font-size: .76rem;
+      color: var(--gray400);
+      margin-top: .15rem;
+    }
+
+    /* ── Map toolbar ── */
+    .map-toolbar {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      margin-bottom: .65rem;
+      flex-wrap: wrap;
+    }
+    .map-toolbar label {
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--gray600);
+      white-space: nowrap;
+    }
+    .map-toolbar select {
+      font-size: .82rem;
+      font-family: inherit;
+      color: var(--navy);
+      border: 1px solid #D1D5DB;
+      border-radius: 7px;
+      padding: .38rem .7rem;
+      background: var(--white);
+      cursor: pointer;
+      min-width: 200px;
+      outline: none;
+    }
+    .map-toolbar select:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(37,99,235,.15); }
+    .map-toolbar-btn {
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--gray600);
+      background: var(--white);
+      border: 1px solid #D1D5DB;
+      border-radius: 7px;
+      padding: .38rem .85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .map-toolbar-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .map-toolbar-hint {
+      font-size: .74rem;
+      color: var(--gray400);
+      margin-left: auto;
     }
 
     /* ── Map ── */
@@ -141,7 +214,7 @@
     }
     .map-wrapper iframe {
       width: 100%;
-      height: 620px;
+      height: 560px;
       border: none;
       display: block;
     }
@@ -899,11 +972,43 @@
 
 <!-- ── HOME ── -->
 <div class="page active" id="page-home">
-  <div class="kpi-row" id="kpi-row">
-    <div class="kpi-card"><div class="kpi-label">CIT Activos</div><div class="kpi-value" id="kpi-cit">—</div></div>
-    <div class="kpi-card"><div class="kpi-label">Sedes (Antenas)</div><div class="kpi-value" id="kpi-sedes">—</div></div>
-    <div class="kpi-card"><div class="kpi-label">Municipios</div><div class="kpi-value" id="kpi-mun">—</div></div>
+
+  <!-- Intro -->
+  <div class="home-intro">
+    <h2>Red CIT — Visualizacion territorial</h2>
+    <p>Distribucion geografica de los Centros de Innovacion Territorial (CIT), sus sedes y areas de influencia sobre municipios en España. Haga clic en cualquier punto del mapa para ver informacion detallada.</p>
   </div>
+
+  <!-- KPIs -->
+  <div class="kpi-row" id="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-label">Centros CIT activos</div>
+      <div class="kpi-value" id="kpi-cit">—</div>
+      <div class="kpi-sub">centros en la red</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Sedes y antenas</div>
+      <div class="kpi-value" id="kpi-sedes">—</div>
+      <div class="kpi-sub">puntos de cobertura</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Municipios cubiertos</div>
+      <div class="kpi-value" id="kpi-mun">—</div>
+      <div class="kpi-sub">en area de influencia</div>
+    </div>
+  </div>
+
+  <!-- Map toolbar -->
+  <div class="map-toolbar">
+    <label for="map-cit-filter">Ver CIT:</label>
+    <select id="map-cit-filter" onchange="applyMapFilter()">
+      <option value="">Todos los CIT</option>
+    </select>
+    <button class="map-toolbar-btn" onclick="resetMapFilter()">Ver todos</button>
+    <span class="map-toolbar-hint">Use el control de capas dentro del mapa para mostrar u ocultar sedes, areas y municipios.</span>
+  </div>
+
+  <!-- Map -->
   <div class="map-wrapper">
     <iframe id="map-iframe" src="/map" title="Mapa CIT"></iframe>
   </div>
@@ -1631,9 +1736,42 @@ async function uploadDir() {
   }
 }
 
+// ── Map filter ─────────────────────────────────────────────────────────────────
+async function loadCITNames() {
+  try {
+    const r = await fetch('/api/cit-names');
+    const d = await r.json();
+    const sel = document.getElementById('map-cit-filter');
+    if (!sel) return;
+    sel.innerHTML = '<option value="">Todos los CIT</option>';
+    (d.names || []).forEach(name => {
+      const o = document.createElement('option');
+      o.value = name;
+      o.textContent = name;
+      sel.appendChild(o);
+    });
+  } catch (e) { /* silenciar errores de red */ }
+}
+
+function applyMapFilter() {
+  const sel = document.getElementById('map-cit-filter');
+  const iframe = document.getElementById('map-iframe');
+  if (!sel || !iframe) return;
+  const cit = sel.value;
+  iframe.src = cit ? `/map?cit=${encodeURIComponent(cit)}` : '/map';
+}
+
+function resetMapFilter() {
+  const sel = document.getElementById('map-cit-filter');
+  const iframe = document.getElementById('map-iframe');
+  if (sel) sel.value = '';
+  if (iframe) iframe.src = '/map';
+}
+
 // ── Boot ───────────────────────────────────────────────────────────────────────
 loadStats();
 loadDir();
+loadCITNames();
 </script>
 
 <!-- Footer -->
