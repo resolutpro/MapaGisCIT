@@ -1431,7 +1431,6 @@ async function loadStats() {
   } catch(e) { /* silencioso */ }
 }
 
-function _updateInfoStrip(cits) { /* datos ya cargados desde loadStats */ }
 
 // ── Stats dashboard ───────────────────────────────────────────────────────────
 let _statsSort    = 'nombre';
@@ -1444,7 +1443,6 @@ async function loadCITs() {
     const [rs, rc] = await Promise.all([fetch('/api/stats'), fetch('/api/cits')]);
     const [ds, dc] = await Promise.all([rs.json(), rc.json()]);
     _citData = dc.cits || [];
-    _updateInfoStrip(_citData);
 
     // KPI totals from stats endpoint
     document.getElementById('sk-cit').textContent   = ds.cit_activos   ?? _citData.length;

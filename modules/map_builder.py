@@ -195,8 +195,7 @@ class MapBuilder:
                 <b>Tipo:</b> {sede['tipo']}<br>
                 <b>Coordenadas:</b> {sede_coords[0]:.4f}, {sede_coords[1]:.4f}<br>
                 <b>Radio influencia:</b> {radio_km} km<br>
-                <b>Municipios totales:</b> {len(cit_data['municipios'])}<br>
-                <b>Cargado:</b> {cit_data['timestamp']}
+                <b>Municipios totales:</b> {len(cit_data['municipios'])}
                 """
                 
                 # Usar color específico para cada sede
@@ -288,8 +287,7 @@ class MapBuilder:
             <b>{nombre_cit}</b><br>
             <b>Coordenadas:</b> {sede_coords[0]:.4f}, {sede_coords[1]:.4f}<br>
             <b>Radio influencia:</b> {radio_ajustado:.1f} km (ajustado)<br>
-            <b>Municipios totales:</b> {len(cit_data['municipios'])}<br>
-            <b>Cargado:</b> {cit_data['timestamp']}
+            <b>Municipios totales:</b> {len(cit_data['municipios'])}
             """
             
             folium.Marker(
@@ -376,7 +374,6 @@ class MapBuilder:
                 # Fallback si no se encuentra
                 if not municipio_color:
                     municipio_color = '#27ae60'  # Verde por defecto
-                    print(f"DEBUG: No se encontró color para sede '{sede_info}' del municipio '{municipio['nombre']}'")
                 
                 group = municipios_dentro_group
                 municipios_dentro += 1
