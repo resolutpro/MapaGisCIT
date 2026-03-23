@@ -504,9 +504,8 @@
 <div class="page active" id="page-home">
   <div class="kpi-row" id="kpi-row">
     <div class="kpi-card"><div class="kpi-label">CIT Activos</div><div class="kpi-value" id="kpi-cit">—</div></div>
-    <div class="kpi-card"><div class="kpi-label">Sedes</div><div class="kpi-value" id="kpi-sedes">—</div></div>
+    <div class="kpi-card"><div class="kpi-label">Sedes (Antenas)</div><div class="kpi-value" id="kpi-sedes">—</div></div>
     <div class="kpi-card"><div class="kpi-label">Municipios</div><div class="kpi-value" id="kpi-mun">—</div></div>
-    <div class="kpi-card"><div class="kpi-label">Directorio</div><div class="kpi-value" id="kpi-dir">—</div></div>
   </div>
   <div class="map-wrapper">
     <iframe id="map-iframe" src="/map" title="Mapa CIT"></iframe>
@@ -677,7 +676,6 @@ async function loadStats() {
     document.getElementById('kpi-cit').textContent   = d.cit_activos ?? '—';
     document.getElementById('kpi-sedes').textContent = d.total_sedes ?? '—';
     document.getElementById('kpi-mun').textContent   = fmtNum(d.total_municipios ?? 0);
-    document.getElementById('kpi-dir').textContent   = d.entradas_directorio ?? '—';
   } catch(e) { /* silencioso */ }
 }
 
