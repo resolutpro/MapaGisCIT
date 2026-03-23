@@ -1067,8 +1067,8 @@
 
   <!-- Intro -->
   <div class="home-intro">
-    <h2>Red CIT — Visualizacion territorial</h2>
-    <p>Distribucion geografica de los Centros de Innovacion Territorial (CIT), sus sedes y areas de influencia sobre municipios en España. Haga clic en cualquier punto del mapa para ver informacion detallada.</p>
+    <h2>Red CIT — Visualización territorial</h2>
+    <p>Distribución geográfica de los Centros de Innovación Territorial (CIT), sus sedes y áreas de influencia sobre municipios en España. Haga clic en cualquier punto del mapa para ver información detallada.</p>
   </div>
 
   <!-- KPIs -->
@@ -1086,7 +1086,7 @@
     <div class="kpi-card">
       <div class="kpi-label">Municipios cubiertos</div>
       <div class="kpi-value" id="kpi-mun">—</div>
-      <div class="kpi-sub">en area de influencia</div>
+      <div class="kpi-sub">en área de influencia</div>
     </div>
   </div>
 
@@ -1100,7 +1100,7 @@
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;margin-right:4px;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Filtrar
     </button>
     <button class="map-toolbar-btn" onclick="resetMapFilter()">Ver todos</button>
-    <span class="map-toolbar-hint">Use el control de capas dentro del mapa para mostrar u ocultar sedes, areas y municipios.</span>
+    <span class="map-toolbar-hint">Use el control de capas dentro del mapa para mostrar u ocultar sedes, áreas y municipios.</span>
   </div>
 
   <!-- Map -->
@@ -1113,7 +1113,7 @@
 <div class="page" id="page-stats">
   <div class="stats-page-header">
     <h1>Estadísticas</h1>
-    <p>Distribucion y cobertura de los Centros de Innovacion Territorial en España</p>
+    <p>Distribución y cobertura de los Centros de Innovación Territorial en España</p>
   </div>
   <div class="stats-kpi-row" id="stats-kpi-row">
     <div class="stats-kpi-card">
@@ -1170,9 +1170,9 @@
       <input type="text" id="stats-search" placeholder="Buscar CIT..." oninput="_statsPage=1;applyStatsFilters()" />
       <select id="stats-sort" onchange="applyStatsFilters()">
         <option value="nombre">Ordenar por nombre</option>
-        <option value="municipios">Mas municipios</option>
-        <option value="poblacion">Mas habitantes</option>
-        <option value="sedes">Mas sedes</option>
+        <option value="municipios">Más municipios</option>
+        <option value="poblacion">Más habitantes</option>
+        <option value="sedes">Más sedes</option>
       </select>
     </div>
   </div>
@@ -1512,7 +1512,7 @@ function applyStatsFilters() {
           </td>
         </tr>`;
       }).join('')
-    : '<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--gray400);">Sin resultados para la busqueda actual.</td></tr>';
+    : '<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--gray400);">Sin resultados para la búsqueda actual.</td></tr>';
 
   renderPagination(total);
 }
@@ -1686,7 +1686,7 @@ function renderDirList(data) {
             <th>Territorio</th>
             <th>Contacto principal</th>
             <th>Email</th>
-            <th>Telefono</th>
+            <th>Teléfono</th>
           </tr>
         </thead>
         <tbody>${rows}</tbody>
@@ -1720,7 +1720,7 @@ function renderDirCard(e) {
   const extras    = personas.slice(1).map((_, i) => personHtml(i + 1)).join('');
   const nExtra    = personas.length - 1;
   const expandBtn = extras ? `
-    <button class="dir-expand-btn" onclick="toggleDirExtra('${uid}', this, ${nExtra})">+ ${nExtra} contacto${nExtra > 1 ? 's' : ''} mas</button>
+    <button class="dir-expand-btn" onclick="toggleDirExtra('${uid}', this, ${nExtra})">+ ${nExtra} contacto${nExtra > 1 ? 's' : ''} más</button>
     <div class="dir-extra" id="${uid}">${extras}</div>` : '';
 
   return `
@@ -1736,7 +1736,7 @@ function renderDirCard(e) {
 function toggleDirExtra(uid, btn, n) {
   const el   = document.getElementById(uid);
   const open = el.classList.toggle('open');
-  btn.textContent = open ? 'Ocultar contactos adicionales' : `+ ${n} contacto${n > 1 ? 's' : ''} mas`;
+  btn.textContent = open ? 'Ocultar contactos adicionales' : `+ ${n} contacto${n > 1 ? 's' : ''} más`;
 }
 
 // ── Admin auth ─────────────────────────────────────────────────────────────────
