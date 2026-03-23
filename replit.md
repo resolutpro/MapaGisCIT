@@ -2,7 +2,16 @@
 
 ## Overview
 
-CIT Mapper is a GIS web application built with Streamlit that visualizes influence areas for Territorial Innovation Centers (CIT) in Spain. The application processes Excel files containing municipality data, geocodes locations automatically, and displays interactive maps showing CIT headquarters and their areas of influence based on travel time and population criteria.
+CIT Mapper is a GIS web application that visualizes influence areas for Territorial Innovation Centers (CIT) in Spain. It uses a FastAPI backend (Python) serving a modern HTML/CSS/JS frontend. The app processes Excel files, geocodes locations, and displays interactive Folium maps with CIT headquarters and areas of influence.
+
+## Architecture (Updated 2026-03-23)
+
+- **Backend**: FastAPI (`backend/main.py`) running on port 5000
+- **Frontend**: Vanilla HTML/CSS/JS (`frontend/public/index.html`) - single-page app served by FastAPI
+- **Map**: Folium HTML served at `/map` route, embedded as iframe in frontend
+- **Database**: PostgreSQL via SQLAlchemy (DatabaseManager)
+- **Workflow command**: `cd backend && python -m uvicorn main:app --host 0.0.0.0 --port 5000`
+- `app.py` (Streamlit) kept as backup but not used in production
 
 ## User Preferences
 

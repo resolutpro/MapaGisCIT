@@ -1,21 +1,975 @@
-
 <!DOCTYPE html>
 <html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#2563EB" />
-    <meta name="description" content="Mapa CIT - Centros de Innovación Territorial" />
-    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
-    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" 
-          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" 
-          crossorigin=""/>
-    <title>Mapa CIT - Centros de Innovación Territorial</title>
-  </head>
-  <body>
-    <noscript>Necesitas habilitar JavaScript para ejecutar esta aplicación.</noscript>
-    <div id="root"></div>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa - Centros de Innovación Territorial</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:   #0F2744;
+      --blue:   #1D4ED8;
+      --blue2:  #2563EB;
+      --blue-l: #EFF6FF;
+      --gray50: #F8FAFC;
+      --gray100:#F1F5F9;
+      --gray200:#E2E8F0;
+      --gray400:#94A3B8;
+      --gray600:#475569;
+      --gray800:#1E293B;
+      --white:  #FFFFFF;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,.12);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--gray50);
+      color: var(--gray800);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--navy);
+      color: white;
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      height: 64px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+      position: sticky;
+      top: 0;
+      z-index: 200;
+    }
+    header img { height: 38px; border-radius: 0; }
+    header h1 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      color: white;
+      white-space: nowrap;
+    }
+    header .spacer { flex: 1; }
+    header .admin-btn {
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.2);
+      color: white;
+      padding: .45rem 1.1rem;
+      border-radius: 8px;
+      font-size: .85rem;
+      cursor: pointer;
+      transition: background .15s;
+      font-family: inherit;
+    }
+    header .admin-btn:hover { background: rgba(255,255,255,.18); }
+
+    /* ── Nav ── */
+    nav {
+      background: var(--white);
+      border-bottom: 1px solid var(--gray200);
+      display: flex;
+      padding: 0 2rem;
+      gap: 0;
+    }
+    nav button {
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: .85rem 1.4rem;
+      font-size: .92rem;
+      font-weight: 500;
+      color: var(--gray600);
+      cursor: pointer;
+      transition: all .15s;
+      font-family: inherit;
+      margin-bottom: -1px;
+    }
+    nav button:hover { color: var(--blue2); }
+    nav button.active {
+      color: var(--blue2);
+      border-bottom-color: var(--blue2);
+      font-weight: 600;
+    }
+
+    /* ── Content ── */
+    .page { display: none; padding: 2rem; max-width: 1400px; margin: 0 auto; }
+    .page.active { display: block; }
+
+    /* ── KPI row ── */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .kpi-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: .25rem;
+    }
+    .kpi-label {
+      font-size: .78rem;
+      color: var(--gray400);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .kpi-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1;
+    }
+
+    /* ── Map ── */
+    .map-wrapper {
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      background: var(--gray100);
+    }
+    .map-wrapper iframe {
+      width: 100%;
+      height: 620px;
+      border: none;
+      display: block;
+    }
+
+    /* ── Section title ── */
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 1rem;
+    }
+
+    /* ── CIT cards ── */
+    .cit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.25rem;
+    }
+    .cit-card {
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      background: white;
+    }
+    .cit-card-header {
+      padding: 1.25rem 1.5rem;
+      color: white;
+    }
+    .cit-card-header h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: .65rem;
+    }
+    .cit-stats-row {
+      display: flex;
+      gap: 1.25rem;
+    }
+    .cit-stat { display: flex; flex-direction: column; gap: .1rem; }
+    .cit-stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .cit-stat-label { font-size: .75rem; opacity: .85; }
+    .cit-card-body { padding: 1rem 1.5rem; }
+    .cit-card-body .meta {
+      font-size: .8rem;
+      color: var(--gray400);
+    }
+    .cit-toggle {
+      margin-top: .75rem;
+      font-size: .82rem;
+      color: var(--blue2);
+      cursor: pointer;
+      font-weight: 500;
+      background: none;
+      border: none;
+      font-family: inherit;
+      padding: 0;
+    }
+    .mun-list {
+      display: none;
+      margin-top: .75rem;
+      font-size: .82rem;
+      color: var(--gray600);
+      line-height: 1.7;
+    }
+    .mun-list.open { display: block; }
+
+    /* ── Directorio ── */
+    .filters-row {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .filters-row input,
+    .filters-row select {
+      flex: 1;
+      min-width: 200px;
+      padding: .6rem 1rem;
+      border: 1px solid var(--gray200);
+      border-radius: 8px;
+      font-size: .9rem;
+      font-family: inherit;
+      color: var(--gray800);
+      background: white;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .filters-row input:focus,
+    .filters-row select:focus { border-color: var(--blue2); }
+
+    .dir-count { font-size: .85rem; color: var(--gray400); margin-bottom: 1rem; }
+
+    .territory-section { margin-bottom: 2rem; }
+    .territory-title {
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--navy);
+      padding: .5rem 0;
+      border-bottom: 2px solid var(--blue-l);
+      margin-bottom: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .dir-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: .75rem;
+    }
+    .dir-card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: box-shadow .15s;
+    }
+    .dir-card:hover { box-shadow: var(--shadow-lg); }
+    .dir-card-header {
+      background: var(--navy);
+      color: white;
+      padding: .75rem 1rem;
+      font-weight: 600;
+      font-size: .88rem;
+    }
+    .dir-card-body { padding: .85rem 1rem; font-size: .82rem; }
+    .dir-card-body .dir-address {
+      color: var(--gray400);
+      margin-bottom: .6rem;
+      font-size: .78rem;
+    }
+    .dir-person {
+      display: flex;
+      flex-direction: column;
+      gap: .15rem;
+      padding: .4rem 0;
+      border-top: 1px solid var(--gray100);
+    }
+    .dir-person:first-of-type { border-top: none; }
+    .dir-person-name { font-weight: 600; color: var(--gray800); }
+    .dir-person-contact {
+      color: var(--gray600);
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem;
+    }
+    .dir-person-contact a {
+      color: var(--blue2);
+      text-decoration: none;
+    }
+    .dir-person-contact a:hover { text-decoration: underline; }
+    .dir-sep { color: var(--gray200); }
+
+    /* ── Admin ── */
+    .admin-container { max-width: 700px; }
+    .admin-login-card {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 2rem;
+      max-width: 400px;
+      margin: 2rem auto;
+    }
+    .admin-login-card h2 { margin-bottom: 1.25rem; font-size: 1.2rem; }
+    .admin-panel-grid {
+      display: grid;
+      gap: 1.25rem;
+    }
+    .admin-card {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+    }
+    .admin-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: .25rem;
+      color: var(--navy);
+    }
+    .admin-card p { font-size: .85rem; color: var(--gray400); margin-bottom: 1rem; }
+    .admin-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .admin-bar h2 { font-size: 1.2rem; font-weight: 700; }
+
+    /* ── Form controls ── */
+    .form-group { margin-bottom: 1rem; }
+    .form-group label {
+      display: block;
+      font-size: .83rem;
+      font-weight: 600;
+      color: var(--gray600);
+      margin-bottom: .35rem;
+    }
+    .form-group input[type="password"],
+    .form-group input[type="text"],
+    .form-group input[type="number"],
+    .form-group select {
+      width: 100%;
+      padding: .6rem .9rem;
+      border: 1px solid var(--gray200);
+      border-radius: 8px;
+      font-size: .9rem;
+      font-family: inherit;
+      outline: none;
+      color: var(--gray800);
+      transition: border-color .15s;
+    }
+    .form-group input:focus,
+    .form-group select:focus { border-color: var(--blue2); }
+
+    .file-drop {
+      border: 2px dashed var(--gray200);
+      border-radius: 10px;
+      padding: 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+      font-size: .9rem;
+      color: var(--gray400);
+    }
+    .file-drop:hover { border-color: var(--blue2); background: var(--blue-l); }
+    .file-drop input[type="file"] { display: none; }
+    .file-drop .file-name {
+      margin-top: .5rem;
+      color: var(--navy);
+      font-weight: 600;
+      font-size: .85rem;
+    }
+    .file-drop .icon { font-size: 1.5rem; margin-bottom: .4rem; }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      margin-bottom: .75rem;
+    }
+    .checkbox-group input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; }
+    .checkbox-group label { font-size: .88rem; color: var(--gray600); cursor: pointer; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .65rem 1.4rem;
+      border-radius: 8px;
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+      transition: all .15s;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--blue2);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--blue); }
+    .btn-primary:disabled { background: var(--gray200); color: var(--gray400); cursor: not-allowed; }
+    .btn-danger {
+      background: #FEE2E2;
+      color: #DC2626;
+    }
+    .btn-danger:hover { background: #FECACA; }
+    .btn-secondary {
+      background: var(--gray100);
+      color: var(--gray800);
+    }
+    .btn-secondary:hover { background: var(--gray200); }
+    .btn-sm { padding: .4rem .9rem; font-size: .8rem; }
+
+    /* ── Alerts ── */
+    .alert {
+      border-radius: 8px;
+      padding: .85rem 1.1rem;
+      font-size: .88rem;
+      margin-bottom: 1rem;
+      display: flex;
+      gap: .5rem;
+      align-items: flex-start;
+    }
+    .alert-success { background: #D1FAE5; color: #065F46; border: 1px solid #A7F3D0; }
+    .alert-error   { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
+    .alert-info    { background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE; }
+    .alert-warn    { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+
+    /* ── Spinner ── */
+    .spinner-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(255,255,255,.75);
+      z-index: 500;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .spinner-overlay.visible { display: flex; }
+    .spinner {
+      width: 44px; height: 44px;
+      border: 4px solid var(--gray200);
+      border-top-color: var(--blue2);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner-msg { font-size: .95rem; color: var(--gray600); font-weight: 500; }
+
+    /* ── Delete select ── */
+    .delete-row { display: flex; gap: .75rem; align-items: flex-end; flex-wrap: wrap; }
+    .delete-row select { flex: 1; min-width: 200px; }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--gray400);
+    }
+    .empty-state p { margin-top: .5rem; font-size: .9rem; }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      header h1 { font-size: .9rem; }
+      .page { padding: 1rem; }
+      .kpi-row { grid-template-columns: repeat(2, 1fr); }
+      nav button { padding: .7rem .8rem; font-size: .82rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Spinner overlay -->
+<div class="spinner-overlay" id="spinner">
+  <div class="spinner"></div>
+  <div class="spinner-msg" id="spinner-msg">Procesando...</div>
+</div>
+
+<!-- Header -->
+<header>
+  <img src="/_assets/logo.png" alt="RedCIT" onerror="this.style.display='none'" />
+  <h1>Mapa - Centros de Innovación Territorial</h1>
+  <div class="spacer"></div>
+  <button class="admin-btn" onclick="goAdmin()">Panel Admin</button>
+</header>
+
+<!-- Nav -->
+<nav>
+  <button class="active" data-page="home" onclick="setPage('home')">Inicio</button>
+  <button data-page="stats" onclick="setPage('stats')">Estadísticas</button>
+  <button data-page="dir" onclick="setPage('dir')">Directorio</button>
+  <button data-page="admin" onclick="setPage('admin')" id="nav-admin">Admin</button>
+</nav>
+
+<!-- ── HOME ── -->
+<div class="page active" id="page-home">
+  <div class="kpi-row" id="kpi-row">
+    <div class="kpi-card"><div class="kpi-label">CIT Activos</div><div class="kpi-value" id="kpi-cit">—</div></div>
+    <div class="kpi-card"><div class="kpi-label">Sedes</div><div class="kpi-value" id="kpi-sedes">—</div></div>
+    <div class="kpi-card"><div class="kpi-label">Municipios</div><div class="kpi-value" id="kpi-mun">—</div></div>
+    <div class="kpi-card"><div class="kpi-label">Directorio</div><div class="kpi-value" id="kpi-dir">—</div></div>
+  </div>
+  <div class="map-wrapper">
+    <iframe id="map-iframe" src="/map" title="Mapa CIT"></iframe>
+  </div>
+</div>
+
+<!-- ── ESTADÍSTICAS ── -->
+<div class="page" id="page-stats">
+  <div class="section-title">Resumen por CIT</div>
+  <div class="cit-grid" id="cit-grid">
+    <div class="empty-state"><div style="font-size:2rem;">—</div><p>Cargando datos...</p></div>
+  </div>
+</div>
+
+<!-- ── DIRECTORIO ── -->
+<div class="page" id="page-dir">
+  <div class="filters-row">
+    <input type="text" id="dir-search" placeholder="Buscar por CIT o persona..." oninput="renderDir()" />
+    <select id="dir-territorio" onchange="renderDir()">
+      <option value="">Todos los territorios</option>
+    </select>
+  </div>
+  <div class="dir-count" id="dir-count"></div>
+  <div id="dir-content">
+    <div class="empty-state"><div style="font-size:2rem;">—</div><p>Cargando directorio...</p></div>
+  </div>
+</div>
+
+<!-- ── ADMIN ── -->
+<div class="page" id="page-admin">
+  <!-- Login -->
+  <div id="admin-login">
+    <div class="admin-login-card">
+      <h2>Acceso de Administración</h2>
+      <div class="form-group">
+        <label>Código de acceso</label>
+        <input type="password" id="login-code" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()" />
+      </div>
+      <div id="login-msg"></div>
+      <button class="btn btn-primary" onclick="doLogin()" style="width:100%;justify-content:center;margin-top:.5rem;">Entrar</button>
+    </div>
+  </div>
+
+  <!-- Panel -->
+  <div id="admin-panel" style="display:none;">
+    <div class="admin-bar">
+      <h2>Panel de Administración</h2>
+      <button class="btn btn-secondary btn-sm" onclick="doLogout()">Cerrar sesión</button>
+    </div>
+
+    <div class="admin-panel-grid">
+
+      <!-- Upload CIT -->
+      <div class="admin-card">
+        <h3>Cargar datos de municipios (CIT)</h3>
+        <p>Sube un Excel con municipios. Se geocodifican y se guardan en el mapa acumulativo.</p>
+
+        <div class="file-drop" id="cit-drop" onclick="document.getElementById('cit-file').click()">
+          <input type="file" id="cit-file" accept=".xlsx,.xls" onchange="onCitFile(this)" />
+          <div class="icon">+</div>
+          <div>Haz clic para seleccionar un Excel</div>
+          <div class="file-name" id="cit-fname"></div>
+        </div>
+
+        <div class="checkbox-group" style="margin-top:.75rem;">
+          <input type="checkbox" id="cit-filtrar" checked />
+          <label for="cit-filtrar">Filtrar municipios por distancia a la sede</label>
+        </div>
+        <div class="form-group" id="cit-radio-group">
+          <label>Radio máximo (km)</label>
+          <input type="number" id="cit-radio" value="30" min="5" max="200" step="5" />
+        </div>
+
+        <div id="cit-msg"></div>
+        <button class="btn btn-primary" id="cit-upload-btn" onclick="uploadCIT()" disabled>
+          Geocodificar y Guardar
+        </button>
+        <p style="font-size:.78rem;color:var(--gray400);margin-top:.6rem;">
+          La geocodificación puede tardar varios minutos dependiendo del número de municipios.
+        </p>
+      </div>
+
+      <!-- Upload Directorio -->
+      <div class="admin-card">
+        <h3>Actualizar directorio de contactos</h3>
+        <p>Sube el Excel del directorio. Reemplaza el directorio anterior por completo.</p>
+
+        <div class="file-drop" id="dir-drop" onclick="document.getElementById('dir-file').click()">
+          <input type="file" id="dir-file" accept=".xlsx,.xls" onchange="onDirFile(this)" />
+          <div class="icon">+</div>
+          <div>Haz clic para seleccionar un Excel</div>
+          <div class="file-name" id="dir-fname"></div>
+        </div>
+
+        <div id="dir-up-msg" style="margin-top:.75rem;"></div>
+        <button class="btn btn-primary" id="dir-upload-btn" onclick="uploadDir()" disabled style="margin-top:.75rem;">
+          Guardar Directorio
+        </button>
+      </div>
+
+      <!-- Eliminar CIT -->
+      <div class="admin-card">
+        <h3>Eliminar datos de un CIT</h3>
+        <p>Elimina todos los registros de un CIT de la base de datos. Esta acción no se puede deshacer.</p>
+
+        <div class="delete-row">
+          <div class="form-group" style="flex:1;margin-bottom:0;">
+            <label>Seleccionar CIT</label>
+            <select id="del-cit-sel">
+              <option value="">-- Selecciona un CIT --</option>
+            </select>
+          </div>
+          <button class="btn btn-danger" onclick="deleteCIT()">Eliminar</button>
+        </div>
+        <div id="del-msg" style="margin-top:.75rem;"></div>
+      </div>
+
+    </div><!-- /admin-panel-grid -->
+  </div><!-- /admin-panel -->
+</div><!-- /page-admin -->
+
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────────
+let _adminAuth = false;
+let _dirData   = [];
+let _citData   = [];
+let _citFile   = null;
+let _dirFile   = null;
+
+// ── Navigation ─────────────────────────────────────────────────────────────────
+function setPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelector(`nav button[data-page="${name}"]`).classList.add('active');
+
+  if (name === 'stats' && _citData.length === 0) loadCITs();
+  if (name === 'dir'   && _dirData.length  === 0) loadDir();
+  if (name === 'admin') renderAdmin();
+}
+
+function goAdmin() { setPage('admin'); }
+
+// ── Spinner ────────────────────────────────────────────────────────────────────
+function showSpinner(msg) {
+  document.getElementById('spinner-msg').textContent = msg || 'Procesando...';
+  document.getElementById('spinner').classList.add('visible');
+}
+function hideSpinner() { document.getElementById('spinner').classList.remove('visible'); }
+
+// ── Alert helpers ──────────────────────────────────────────────────────────────
+function alertHtml(msg, type) {
+  const icons = { success:'✓', error:'✗', info:'ℹ', warn:'!' };
+  return `<div class="alert alert-${type}"><span>${icons[type]||''}</span><span>${msg}</span></div>`;
+}
+
+// ── Format number ──────────────────────────────────────────────────────────────
+function fmtNum(n) {
+  return Number(n).toLocaleString('es-ES');
+}
+
+// ── Load stats / KPIs ─────────────────────────────────────────────────────────
+async function loadStats() {
+  try {
+    const r = await fetch('/api/stats');
+    const d = await r.json();
+    document.getElementById('kpi-cit').textContent   = d.cit_activos ?? '—';
+    document.getElementById('kpi-sedes').textContent = d.total_sedes ?? '—';
+    document.getElementById('kpi-mun').textContent   = fmtNum(d.total_municipios ?? 0);
+    document.getElementById('kpi-dir').textContent   = d.entradas_directorio ?? '—';
+  } catch(e) { /* silencioso */ }
+}
+
+// ── Load CITs for stats page ──────────────────────────────────────────────────
+async function loadCITs() {
+  const grid = document.getElementById('cit-grid');
+  try {
+    const r = await fetch('/api/cits');
+    const d = await r.json();
+    _citData = d.cits || [];
+    if (!_citData.length) {
+      grid.innerHTML = '<div class="empty-state"><div style="font-size:2rem;">—</div><p>No hay datos CIT cargados. Sube un Excel desde el Panel Admin.</p></div>';
+      return;
+    }
+    grid.innerHTML = _citData.map((cit, i) => `
+      <div class="cit-card">
+        <div class="cit-card-header" style="background:${cit.gradient}">
+          <h3>${cit.nombre}</h3>
+          <div class="cit-stats-row">
+            <div class="cit-stat">
+              <span class="cit-stat-value">${cit.municipios}</span>
+              <span class="cit-stat-label">Municipios</span>
+            </div>
+            <div class="cit-stat">
+              <span class="cit-stat-value">${cit.sedes}</span>
+              <span class="cit-stat-label">Sedes</span>
+            </div>
+            <div class="cit-stat">
+              <span class="cit-stat-value">${fmtNum(cit.poblacion)}</span>
+              <span class="cit-stat-label">Habitantes</span>
+            </div>
+          </div>
+        </div>
+        <div class="cit-card-body">
+          <div class="meta">Cargado: ${cit.fecha_carga ? cit.fecha_carga.split(' ')[0] : '—'}</div>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) {
+    grid.innerHTML = '<div class="alert alert-error">Error cargando datos: ' + e.message + '</div>';
+  }
+}
+
+// ── Directorio ─────────────────────────────────────────────────────────────────
+async function loadDir() {
+  try {
+    const r = await fetch('/api/directorio');
+    const d = await r.json();
+    _dirData = d.entradas || [];
+
+    // Poblar selector de territorios
+    const sel = document.getElementById('dir-territorio');
+    const territorios = [...new Set(_dirData.map(e => e.territorio).filter(Boolean))].sort();
+    sel.innerHTML = '<option value="">Todos los territorios</option>' +
+      territorios.map(t => `<option value="${t}">${t}</option>`).join('');
+
+    renderDir();
+  } catch(e) {
+    document.getElementById('dir-content').innerHTML = '<div class="alert alert-error">Error: ' + e.message + '</div>';
+  }
+}
+
+function renderDir() {
+  const search = document.getElementById('dir-search').value.toLowerCase();
+  const territorio = document.getElementById('dir-territorio').value;
+
+  let filtered = _dirData;
+  if (territorio) filtered = filtered.filter(e => e.territorio === territorio);
+  if (search) filtered = filtered.filter(e =>
+    (e.nombre_cit||'').toLowerCase().includes(search) ||
+    (e.persona_contacto||'').toLowerCase().includes(search)
+  );
+
+  document.getElementById('dir-count').textContent = `${filtered.length} centro${filtered.length !== 1 ? 's' : ''} encontrado${filtered.length !== 1 ? 's' : ''}`;
+
+  if (!filtered.length) {
+    document.getElementById('dir-content').innerHTML = '<div class="empty-state"><div style="font-size:2rem;">—</div><p>Sin resultados para los filtros actuales.</p></div>';
+    return;
+  }
+
+  // Agrupar por territorio
+  const groups = {};
+  filtered.forEach(e => {
+    const t = e.territorio || 'Sin territorio';
+    if (!groups[t]) groups[t] = [];
+    groups[t].push(e);
+  });
+
+  const html = Object.entries(groups).sort(([a],[b]) => a.localeCompare(b)).map(([ter, entries]) => `
+    <div class="territory-section">
+      <div class="territory-title">${ter}</div>
+      <div class="dir-grid">
+        ${entries.map(e => renderDirCard(e)).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('dir-content').innerHTML = html;
+}
+
+function renderDirCard(e) {
+  const personas  = (e.persona_contacto||'').split('|').map(s=>s.trim()).filter(Boolean);
+  const correos   = (e.correo_contacto||'').split('|').map(s=>s.trim()).filter(Boolean);
+  const telefonos = (e.telefono||'').split('|').map(s=>s.trim()).filter(Boolean);
+
+  const personasHtml = personas.length ? personas.map((p, i) => {
+    const correo = correos[i] || '';
+    const tel    = telefonos[i] || '';
+    return `<div class="dir-person">
+      <div class="dir-person-name">${p}</div>
+      <div class="dir-person-contact">
+        ${correo ? `<a href="mailto:${correo}">${correo}</a>` : ''}
+        ${correo && tel ? '<span class="dir-sep">·</span>' : ''}
+        ${tel ? `<span>${tel}</span>` : ''}
+      </div>
+    </div>`;
+  }).join('') : '';
+
+  return `
+    <div class="dir-card">
+      <div class="dir-card-header">${e.nombre_cit || '—'}</div>
+      <div class="dir-card-body">
+        ${e.direccion_postal ? `<div class="dir-address">${e.direccion_postal}</div>` : ''}
+        ${personasHtml}
+      </div>
+    </div>`;
+}
+
+// ── Admin auth ─────────────────────────────────────────────────────────────────
+function renderAdmin() {
+  document.getElementById('admin-login').style.display  = _adminAuth ? 'none' : 'block';
+  document.getElementById('admin-panel').style.display = _adminAuth ? 'block' : 'none';
+  if (_adminAuth) loadAdminCITs();
+}
+
+async function doLogin() {
+  const code = document.getElementById('login-code').value;
+  const msg  = document.getElementById('login-msg');
+  try {
+    const r = await fetch('/api/admin/login', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({code})
+    });
+    if (r.ok) {
+      _adminAuth = true;
+      document.getElementById('login-code').value = '';
+      renderAdmin();
+    } else {
+      msg.innerHTML = alertHtml('Código incorrecto. Inténtalo de nuevo.', 'error');
+    }
+  } catch(e) {
+    msg.innerHTML = alertHtml('Error de conexión.', 'error');
+  }
+}
+
+function doLogout() {
+  _adminAuth = false;
+  renderAdmin();
+}
+
+// ── Admin – CIT list ───────────────────────────────────────────────────────────
+async function loadAdminCITs() {
+  try {
+    const r = await fetch('/api/admin/cits');
+    const d = await r.json();
+    const sel = document.getElementById('del-cit-sel');
+    sel.innerHTML = '<option value="">-- Selecciona un CIT --</option>' +
+      (d.nombres || []).map(n => `<option value="${n}">${n}</option>`).join('');
+  } catch(e) {}
+}
+
+async function deleteCIT() {
+  const sel = document.getElementById('del-cit-sel');
+  const nombre = sel.value;
+  if (!nombre) return;
+  if (!confirm(`¿Eliminar todos los datos de "${nombre}"? Esta acción no se puede deshacer.`)) return;
+  const msg = document.getElementById('del-msg');
+  try {
+    showSpinner('Eliminando...');
+    const r = await fetch(`/api/admin/cit/${encodeURIComponent(nombre)}`, { method: 'DELETE' });
+    const d = await r.json();
+    hideSpinner();
+    msg.innerHTML = alertHtml(`"${nombre}" eliminado correctamente.`, 'success');
+    loadAdminCITs();
+    // Refrescar mapa y stats
+    document.getElementById('map-iframe').src = '/map?' + Date.now();
+    loadStats();
+    _citData = [];
+  } catch(e) {
+    hideSpinner();
+    msg.innerHTML = alertHtml('Error: ' + e.message, 'error');
+  }
+}
+
+// ── Admin – CIT upload ─────────────────────────────────────────────────────────
+function onCitFile(input) {
+  _citFile = input.files[0];
+  document.getElementById('cit-fname').textContent = _citFile ? _citFile.name : '';
+  document.getElementById('cit-upload-btn').disabled = !_citFile;
+}
+
+document.getElementById('cit-filtrar').addEventListener('change', function() {
+  document.getElementById('cit-radio-group').style.display = this.checked ? '' : 'none';
+});
+
+async function uploadCIT() {
+  if (!_citFile) return;
+  const btn = document.getElementById('cit-upload-btn');
+  const msg = document.getElementById('cit-msg');
+  const filtrar = document.getElementById('cit-filtrar').checked;
+  const radio   = document.getElementById('cit-radio').value;
+
+  const fd = new FormData();
+  fd.append('file', _citFile);
+  fd.append('filtrar_radio', filtrar ? 'true' : 'false');
+  fd.append('radio_km', radio);
+
+  showSpinner('Geocodificando municipios... Esto puede tardar varios minutos.');
+  btn.disabled = true;
+  msg.innerHTML = '';
+
+  try {
+    const r = await fetch('/api/admin/upload-cit', { method: 'POST', body: fd });
+    const d = await r.json();
+    hideSpinner();
+
+    if (r.ok) {
+      msg.innerHTML = alertHtml(
+        `"${d.nombre_cit}" guardado: ${d.municipios_incluidos} municipios en ${d.sedes} sede(s).`,
+        'success'
+      );
+      _citFile = null;
+      document.getElementById('cit-fname').textContent = '';
+      document.getElementById('map-iframe').src = '/map?' + Date.now();
+      loadStats();
+      _citData = [];
+    } else {
+      msg.innerHTML = alertHtml('Error: ' + (d.detail || 'Error desconocido'), 'error');
+    }
+  } catch(e) {
+    hideSpinner();
+    msg.innerHTML = alertHtml('Error de conexión: ' + e.message, 'error');
+  } finally {
+    btn.disabled = !_citFile;
+  }
+}
+
+// ── Admin – Directorio upload ──────────────────────────────────────────────────
+function onDirFile(input) {
+  _dirFile = input.files[0];
+  document.getElementById('dir-fname').textContent = _dirFile ? _dirFile.name : '';
+  document.getElementById('dir-upload-btn').disabled = !_dirFile;
+}
+
+async function uploadDir() {
+  if (!_dirFile) return;
+  const btn = document.getElementById('dir-upload-btn');
+  const msg = document.getElementById('dir-up-msg');
+  const fd  = new FormData();
+  fd.append('file', _dirFile);
+
+  showSpinner('Guardando directorio...');
+  btn.disabled = true;
+  msg.innerHTML = '';
+
+  try {
+    const r = await fetch('/api/admin/upload-directorio', { method: 'POST', body: fd });
+    const d = await r.json();
+    hideSpinner();
+
+    if (r.ok) {
+      msg.innerHTML = alertHtml(`Directorio actualizado: ${d.total} entradas guardadas.`, 'success');
+      _dirFile = null;
+      document.getElementById('dir-fname').textContent = '';
+      _dirData = [];
+      loadStats();
+    } else {
+      msg.innerHTML = alertHtml('Error: ' + (d.detail || 'Error desconocido'), 'error');
+    }
+  } catch(e) {
+    hideSpinner();
+    msg.innerHTML = alertHtml('Error: ' + e.message, 'error');
+  } finally {
+    btn.disabled = !_dirFile;
+  }
+}
+
+// ── Boot ───────────────────────────────────────────────────────────────────────
+loadStats();
+loadDir();
+</script>
+
+</body>
 </html>

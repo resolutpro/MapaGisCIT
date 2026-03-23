@@ -1,20 +1,29 @@
-
-from fastapi import FastAPI, HTTPException, UploadFile, File, Depends, Form
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse, FileResponse
-import pandas as pd
-import json
 import os
 import sys
-import uvicorn
+import io
+import types
+import importlib
+import tempfile
 from pathlib import Path
-import shutil
 from datetime import datetime
-from typing import List, Dict, Any, Optional
+from typing import Dict, Optional
 
-# Añadir el directorio modules al path
-sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+# -- Mock streamlit before importing modules that use it --
+mock_st = types.ModuleType("streamlit")
+mock_st.error = lambda *a, **kw: None
+mock_st.warning = lambda *a, **kw: None
+mock_st.info = lambda *a, **kw: None
+mock_st.success = lambda *a, **kw: None
+mock_st.cache_data = lambda *a, **kw: (lambda f: f)
+sys.modules.setdefault("streamlit", mock_st)
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+from fastapi import FastAPI, HTTPException, UploadFile, File, Form, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
+import pandas as pd
+import uvicorn
 
 from modules.excel_processor import ExcelProcessor
 from modules.geocoding_service import GeocodingService
@@ -23,18 +32,16 @@ from modules.map_builder import MapBuilder
 from modules.cache_manager import CacheManager
 from modules.database_manager import DatabaseManager
 
-app = FastAPI(title="CIT Mapper API", version="1.0.0")
+app = FastAPI(title="CIT Mapper API", version="2.0.0")
 
-# CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://0.0.0.0:3000"],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Inicializar servicios
 cache_manager = CacheManager()
 db_manager = DatabaseManager()
 excel_processor = ExcelProcessor()
@@ -42,246 +49,263 @@ geocoding_service = GeocodingService(cache_manager)
 influence_calculator = InfluenceCalculator()
 map_builder = MapBuilder()
 
-# Variable global para códigos de admin
-ADMIN_CODES = {"admin123", "cit2024", "manager"}
-admin_sessions = set()
+ADMIN_CODE = "CIT2025"
+_map_cache: Dict[str, str] = {}
 
-# Endpoints de estado
+ROOT = Path(__file__).parent.parent
+FRONTEND_HTML = ROOT / "frontend" / "public" / "index.html"
+LOGO_PATH = ROOT / "attached_assets" / "REDCIT_H_POS_COMP_RGB_versión digital (2) (2)_1760513937741.png"
+EXPORTS_DIR = ROOT / "exports"
+
+
+def _get_map_html() -> str:
+    key = db_manager.get_last_update_timestamp()
+    if key in _map_cache:
+        return _map_cache[key]
+    data = db_manager.get_active_cit_data()
+    if not data:
+        return (
+            "<html><body style='margin:0;height:100%;display:flex;align-items:center;"
+            "justify-content:center;font-family:sans-serif;color:#6B7280;background:#F9FAFB;'>"
+            "<div style='text-align:center;'><p style='font-size:1.1rem;'>No hay datos CIT cargados todavia.</p>"
+            "<p style='font-size:.9rem;'>Sube un Excel desde el Panel Admin.</p></div></body></html>"
+        )
+    mapa = map_builder.create_map(data)
+    EXPORTS_DIR.mkdir(exist_ok=True)
+    path = str(EXPORTS_DIR / "_map_cache.html")
+    mapa.save(path)
+    with open(path, "r", encoding="utf-8") as f:
+        html = f.read()
+    _map_cache.clear()
+    _map_cache[key] = html
+    return html
+
+
+# ── API endpoints ──────────────────────────────────────────────────────────────
+
 @app.get("/api/health")
-async def health_check():
-    return {"status": "ok", "message": "CIT Mapper API funcionando"}
+async def health():
+    return {"status": "ok"}
+
 
 @app.get("/api/stats")
 async def get_stats():
     try:
-        stats = db_manager.get_stats()
+        s = db_manager.get_database_stats()
+        directorio = db_manager.count_directorio()
         return {
-            "total_cits": stats.get("total_cits", 0),
-            "total_municipios": stats.get("total_municipios", 0),
-            "municipios_geocodificados": stats.get("municipios_geocodificados", 0),
-            "porcentaje_geocodificado": stats.get("porcentaje_geocodificado", 0)
+            "cit_activos": s["cit_activos"],
+            "total_sedes": s["total_sedes_activas"],
+            "total_municipios": s["total_municipios_activos"],
+            "porcentaje_geocodificado": round(s["porcentaje_geocodificado"], 1),
+            "entradas_directorio": directorio,
         }
-    except Exception as e:
-        return {
-            "total_cits": 0,
-            "total_municipios": 0,
-            "municipios_geocodificados": 0,
-            "porcentaje_geocodificado": 0
-        }
+    except Exception:
+        return {"cit_activos": 0, "total_sedes": 0, "total_municipios": 0,
+                "porcentaje_geocodificado": 0, "entradas_directorio": 0}
+
 
 @app.get("/api/cits")
-async def get_all_cits():
+async def get_cits():
     try:
-        cits_data = db_manager.get_all_cits_data()
-        return {"cits": cits_data}
+        data = db_manager.get_active_cit_data()
+        result = []
+        gradients = [
+            "linear-gradient(135deg,#667eea,#764ba2)",
+            "linear-gradient(135deg,#f093fb,#f5576c)",
+            "linear-gradient(135deg,#4facfe,#00f2fe)",
+            "linear-gradient(135deg,#43e97b,#38f9d7)",
+            "linear-gradient(135deg,#fa709a,#fee140)",
+            "linear-gradient(135deg,#a18cd1,#fbc2eb)",
+            "linear-gradient(135deg,#fccb90,#d57eeb)",
+        ]
+        for i, cit in enumerate(data):
+            municipios_en_area = [m for m in cit.get("municipios", []) if m.get("en_area_influencia")]
+            poblacion = sum(m.get("poblacion", 0) for m in municipios_en_area)
+            result.append({
+                "id": cit["id"],
+                "nombre": cit["nombre_cit"],
+                "sedes": len(cit.get("sedes", [])),
+                "municipios": len(municipios_en_area),
+                "poblacion": poblacion,
+                "fecha_carga": cit.get("fecha_carga", ""),
+                "gradient": gradients[i % len(gradients)],
+                "municipios_detalle": municipios_en_area[:5],
+            })
+        return {"cits": result}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error obteniendo CITs: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
 
-@app.get("/api/map-data")
-async def get_map_data():
+
+@app.get("/api/directorio")
+async def get_directorio():
     try:
-        cits_data = db_manager.get_all_cits_data()
-        
-        map_data = {
-            "centers": [],
-            "areas": [],
-            "municipalities": []
-        }
-        
-        for cit_name, cit_info in cits_data.items():
-            sedes = cit_info.get('sedes', [])
-            municipios = cit_info.get('municipios', [])
-            
-            # Añadir sedes como centros
-            for sede in sedes:
-                if sede.get('lat') and sede.get('lon'):
-                    map_data["centers"].append({
-                        "id": f"{cit_name}_{sede.get('nombre', 'sede')}",
-                        "name": f"CIT {cit_name} - {sede.get('nombre', 'Sede')}",
-                        "lat": sede['lat'],
-                        "lon": sede['lon'],
-                        "type": "cit_sede"
-                    })
-            
-            # Añadir área de influencia si existe
-            if cit_info.get('area_influencia'):
-                area = cit_info['area_influencia']
-                if area.get('centro_lat') and area.get('centro_lon') and area.get('radio_km'):
-                    map_data["areas"].append({
-                        "id": f"area_{cit_name}",
-                        "cit_name": cit_name,
-                        "center_lat": area['centro_lat'],
-                        "center_lon": area['centro_lon'],
-                        "radius_km": area['radio_km']
-                    })
-            
-            # Añadir municipios
-            for municipio in municipios:
-                if municipio.get('lat') and municipio.get('lon'):
-                    map_data["municipalities"].append({
-                        "id": f"{cit_name}_{municipio.get('nombre')}",
-                        "name": municipio['nombre'],
-                        "lat": municipio['lat'],
-                        "lon": municipio['lon'],
-                        "population": municipio.get('poblacion', 0),
-                        "distance_km": municipio.get('distancia_km', 0),
-                        "in_influence_area": municipio.get('en_area_influencia', False),
-                        "cit_name": cit_name
-                    })
-        
-        return map_data
+        entradas = db_manager.get_directorio()
+        return {"entradas": entradas}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error obteniendo datos del mapa: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
 
-# Endpoints de administración
+
+@app.get("/api/admin/cits")
+async def admin_cits():
+    try:
+        names = db_manager.get_cit_names()
+        return {"nombres": names}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/map", response_class=HTMLResponse)
+async def serve_map():
+    try:
+        return HTMLResponse(content=_get_map_html())
+    except Exception as e:
+        return HTMLResponse(content=f"<html><body>Error: {e}</body></html>")
+
+
+# ── Admin endpoints ────────────────────────────────────────────────────────────
+
 @app.post("/api/admin/login")
-async def admin_login(code: str = Form(...)):
-    if code in ADMIN_CODES:
-        session_id = f"admin_{datetime.now().timestamp()}"
-        admin_sessions.add(session_id)
-        return {"success": True, "session_id": session_id}
-    else:
-        raise HTTPException(status_code=401, detail="Código incorrecto")
+async def admin_login(request: Request):
+    body = await request.json()
+    if body.get("code") == ADMIN_CODE:
+        return {"success": True}
+    raise HTTPException(status_code=401, detail="Codigo incorrecto")
 
-@app.post("/api/admin/upload")
-async def upload_excel(
+
+@app.delete("/api/admin/cit/{nombre}")
+async def admin_delete_cit(nombre: str):
+    try:
+        deleted = db_manager.delete_cit_by_name(nombre)
+        _map_cache.clear()
+        return {"success": True, "eliminados": deleted}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/api/admin/upload-directorio")
+async def upload_directorio(file: UploadFile = File(...)):
+    try:
+        contents = await file.read()
+        df = pd.read_excel(io.BytesIO(contents))
+        col_map = {
+            "Territorio": "territorio",
+            "Nombre CIT": "nombre_cit",
+            "Dirección postal": "direccion_postal",
+            "Persona de contacto": "persona_contacto",
+            "Correo de contacto": "correo_contacto",
+            "Teléfono de la oficina ": "telefono",
+            "Teléfono de la oficina": "telefono",
+        }
+        df = df.rename(columns={k: v for k, v in col_map.items() if k in df.columns})
+        required = ["territorio", "nombre_cit", "persona_contacto", "correo_contacto"]
+        missing = [c for c in required if c not in df.columns]
+        if missing:
+            raise HTTPException(status_code=400, detail=f"Faltan columnas: {missing}. Encontradas: {df.columns.tolist()}")
+        entradas = []
+        for _, row in df.iterrows():
+            entradas.append({
+                "territorio": str(row.get("territorio", "") or ""),
+                "nombre_cit": str(row.get("nombre_cit", "") or ""),
+                "direccion_postal": str(row.get("direccion_postal", "") or ""),
+                "persona_contacto": str(row.get("persona_contacto", "") or ""),
+                "correo_contacto": str(row.get("correo_contacto", "") or ""),
+                "telefono": str(row.get("telefono", "") or ""),
+            })
+        total = db_manager.save_directorio(entradas)
+        return {"success": True, "total": total}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/api/admin/upload-cit")
+async def upload_cit(
     file: UploadFile = File(...),
-    cit_name: str = Form(...),
-    radius_km: float = Form(50.0)
+    filtrar_radio: str = Form("true"),
+    radio_km: str = Form("30"),
 ):
     try:
-        # Validar archivo Excel
-        if not file.filename.endswith(('.xlsx', '.xls')):
-            raise HTTPException(status_code=400, detail="Solo se permiten archivos Excel (.xlsx, .xls)")
-        
-        # Guardar archivo temporalmente
-        temp_path = f"temp_{file.filename}"
-        with open(temp_path, "wb") as buffer:
-            shutil.copyfileobj(file.file, buffer)
-        
-        try:
-            # Procesar Excel
-            result = excel_processor.process_excel(temp_path)
-            
-            if not result["success"]:
-                raise HTTPException(status_code=400, detail=result["error"])
-            
-            data = result["data"]
-            
-            # Geocodificar sedes
-            sedes_geocodificadas = []
-            for sede in data["sedes"]:
-                coords = geocoding_service.geocode_location(
-                    sede["direccion"], 
-                    sede.get("municipio", ""), 
-                    "ES"
-                )
-                if coords:
-                    sede["lat"], sede["lon"] = coords
-                sedes_geocodificadas.append(sede)
-            
-            # Geocodificar municipios
-            municipios_geocodificados = []
-            for municipio in data["municipios"]:
-                coords = geocoding_service.geocode_location(
-                    municipio["nombre"], 
-                    "", 
-                    "ES"
-                )
-                if coords:
-                    municipio["lat"], municipio["lon"] = coords
-                municipios_geocodificados.append(municipio)
-            
-            # Calcular área de influencia
-            if sedes_geocodificadas and any(s.get('lat') for s in sedes_geocodificadas):
-                sede_principal = next(s for s in sedes_geocodificadas if s.get('lat'))
-                centro_lat, centro_lon = sede_principal['lat'], sede_principal['lon']
-                
-                # Calcular distancias y área
-                area_info = influence_calculator.calculate_influence_area(
-                    centro_lat, centro_lon, municipios_geocodificados, radius_km
-                )
-                
-                # Guardar en base de datos
-                cit_data = {
-                    "sedes": sedes_geocodificadas,
-                    "municipios": municipios_geocodificados,
-                    "area_influencia": area_info,
-                    "fecha_subida": datetime.now().isoformat()
-                }
-                
-                db_manager.save_cit_data(cit_name, cit_data)
-                
-                return {
-                    "success": True,
-                    "message": f"CIT {cit_name} procesado correctamente",
-                    "stats": {
-                        "sedes": len(sedes_geocodificadas),
-                        "municipios": len(municipios_geocodificados),
-                        "municipios_en_area": len([m for m in municipios_geocodificados if m.get('en_area_influencia')])
-                    }
-                }
-            else:
-                raise HTTPException(status_code=400, detail="No se pudieron geocodificar las sedes")
-                
-        finally:
-            # Limpiar archivo temporal
-            if os.path.exists(temp_path):
-                os.remove(temp_path)
-                
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error procesando archivo: {str(e)}")
+        contents = await file.read()
 
-@app.get("/api/export/html")
-async def export_html():
-    try:
-        cits_data = db_manager.get_all_cits_data()
-        
-        if not cits_data:
-            raise HTTPException(status_code=404, detail="No hay datos para exportar")
-        
-        # Generar mapa HTML
-        mapa_html = map_builder.generate_complete_map(cits_data)
-        
-        # Guardar archivo
-        export_path = f"exports/mapa_cit_{datetime.now().strftime('%Y%m%d_%H%M%S')}.html"
-        os.makedirs("exports", exist_ok=True)
-        
-        with open(export_path, "w", encoding="utf-8") as f:
-            f.write(mapa_html)
-        
-        return FileResponse(
-            export_path,
-            media_type="text/html",
-            filename=f"mapa_cit_{datetime.now().strftime('%Y%m%d_%H%M%S')}.html"
+        # Wrapper que imita el objeto Streamlit UploadedFile
+        class _FakeFile:
+            def __init__(self, data: bytes, name: str):
+                self._buf = io.BytesIO(data)
+                self.name = name
+            def read(self, *a):
+                return self._buf.read(*a)
+            def seek(self, pos):
+                self._buf.seek(pos)
+            def getvalue(self):
+                return self._buf.getvalue()
+
+        fake = _FakeFile(contents, file.filename)
+        excel_data = excel_processor.process_file(fake)
+
+        if not excel_data:
+            raise HTTPException(status_code=400, detail="No se pudo procesar el archivo Excel. Verifica que tenga la columna 'municipio' o similar.")
+
+        # Geocodificar municipios
+        municipios_procesados = []
+        for municipio in excel_data["municipios"]:
+            coords = geocoding_service.geocode_location(municipio["nombre"])
+            if coords:
+                municipio["coordenadas"] = coords
+            municipios_procesados.append(municipio)
+
+        # Geocodificar sedes
+        sedes_procesadas = []
+        for sede in excel_data["sede_info"]["sedes"]:
+            coords = geocoding_service.geocode_location(sede["nombre"])
+            if coords:
+                sede["coordenadas"] = coords
+            sedes_procesadas.append(sede)
+
+        use_radio = filtrar_radio.lower() == "true"
+        radio = float(radio_km) if use_radio else None
+
+        municipios_con_area = influence_calculator.calcular_influencia(
+            municipios_procesados, sedes_procesadas, radio_km=radio
         )
-        
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error exportando mapa: {str(e)}")
 
-@app.delete("/api/admin/cit/{cit_name}")
-async def delete_cit(cit_name: str):
-    try:
-        db_manager.delete_cit_data(cit_name)
-        return {"success": True, "message": f"CIT {cit_name} eliminado correctamente"}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error eliminando CIT: {str(e)}")
+        db_manager.save_cit_data(
+            nombre_cit=excel_data["sede_info"]["cit_principal"],
+            archivo_original=file.filename,
+            sedes_data=sedes_procesadas,
+            municipios_data=municipios_con_area,
+            radio_influencia=float(radio_km),
+        )
+        _map_cache.clear()
 
-# Servir archivos estáticos del frontend
-if os.path.exists("../frontend/build"):
-    app.mount("/static", StaticFiles(directory="../frontend/build/static"), name="static")
-    
-    @app.get("/{full_path:path}")
-    async def serve_react_app(full_path: str):
-        if full_path.startswith("api/"):
-            raise HTTPException(status_code=404)
-        return FileResponse("../frontend/build/index.html")
+        return {
+            "success": True,
+            "nombre_cit": excel_data["sede_info"]["cit_principal"],
+            "municipios_incluidos": len(municipios_con_area),
+            "sedes": len(sedes_procesadas),
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# ── Serve logo & frontend ──────────────────────────────────────────────────────
+
+@app.get("/_assets/logo.png")
+async def serve_logo():
+    if LOGO_PATH.exists():
+        return FileResponse(str(LOGO_PATH), media_type="image/png")
+    raise HTTPException(status_code=404, detail="Logo no encontrado")
+
+
+@app.get("/{full_path:path}", response_class=HTMLResponse)
+async def serve_frontend(full_path: str, request: Request):
+    if FRONTEND_HTML.exists():
+        return HTMLResponse(content=FRONTEND_HTML.read_text(encoding="utf-8"))
+    return HTMLResponse(content="<h1>Frontend no encontrado</h1>", status_code=404)
+
 
 if __name__ == "__main__":
-    uvicorn.run(
-        "main:app",
-        host="0.0.0.0",
-        port=8000,
-        reload=True,
-        log_level="info"
-    )
+    uvicorn.run("main:app", host="0.0.0.0", port=5000, reload=False)

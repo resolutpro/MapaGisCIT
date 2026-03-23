@@ -6,7 +6,7 @@ packages = ["glibcLocales", "libxcrypt", "pkg-config", "xsimd"]
 
 [deployment]
 deploymentTarget = "autoscale"
-run = ["streamlit", "run", "app.py", "--server.port=5000"]
+run = ["sh", "-c", "cd backend && python -m uvicorn main:app --host=0.0.0.0 --port=5000"]
 
 [workflows]
 runButton = "Project"
@@ -24,13 +24,13 @@ args = "CIT Mapper App"
 name = "CIT Mapper App"
 author = "agent"
 
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "streamlit run app.py --server.port 5000"
-waitForPort = 5000
-
 [workflows.workflow.metadata]
 outputType = "webview"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd backend && python -m uvicorn main:app --host 0.0.0.0 --port 5000"
+waitForPort = 5000
 
 [[ports]]
 localPort = 5000
