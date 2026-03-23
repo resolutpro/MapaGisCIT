@@ -162,47 +162,6 @@
       color: var(--gray400);
     }
 
-    /* ── Home info strip ── */
-    .home-info-strip {
-      display: flex;
-      align-items: center;
-      gap: 0;
-      margin-bottom: .85rem;
-      padding: .55rem 1rem;
-      background: var(--gray50);
-      border: 1px solid var(--gray100);
-      border-radius: 8px;
-      flex-wrap: wrap;
-      row-gap: .4rem;
-    }
-    .info-strip-item {
-      display: flex;
-      align-items: center;
-      gap: .45rem;
-      padding: 0 .75rem;
-    }
-    .info-strip-item:first-child { padding-left: 0; }
-    .info-strip-label {
-      font-size: .69rem;
-      font-weight: 700;
-      color: var(--gray400);
-      text-transform: uppercase;
-      letter-spacing: .05em;
-      white-space: nowrap;
-    }
-    .info-strip-val {
-      font-size: .8rem;
-      font-weight: 700;
-      color: var(--navy);
-      white-space: nowrap;
-    }
-    .info-strip-sep {
-      width: 1px;
-      height: 16px;
-      background: var(--gray200);
-      flex-shrink: 0;
-    }
-
     /* ── Map toolbar ── */
     .map-toolbar {
       display: flex;
@@ -1176,24 +1135,6 @@
     </div>
   </div>
 
-  <!-- Info strip -->
-  <div class="home-info-strip" id="home-info-strip">
-    <div class="info-strip-item">
-      <span class="info-strip-label">Territorios</span>
-      <span class="info-strip-val" id="info-territorios">—</span>
-    </div>
-    <div class="info-strip-sep"></div>
-    <div class="info-strip-item">
-      <span class="info-strip-label">Directorio</span>
-      <span class="info-strip-val" id="info-directorio">—</span>
-    </div>
-    <div class="info-strip-sep"></div>
-    <div class="info-strip-item">
-      <span class="info-strip-label">Última actualización</span>
-      <span class="info-strip-val" id="info-update">—</span>
-    </div>
-  </div>
-
   <!-- Map toolbar -->
   <div class="map-toolbar">
     <div class="map-toolbar-left">
@@ -1487,18 +1428,6 @@ async function loadStats() {
     document.getElementById('kpi-cit').textContent   = d.cit_activos ?? '—';
     document.getElementById('kpi-sedes').textContent = d.total_sedes ?? '—';
     document.getElementById('kpi-mun').textContent   = fmtNum(d.total_municipios ?? 0);
-    // Info strip
-    const elDir = document.getElementById('info-directorio');
-    if (elDir && d.entradas_directorio !== undefined)
-      elDir.textContent = fmtNum(d.entradas_directorio) + ' contactos';
-    const elTer = document.getElementById('info-territorios');
-    if (elTer && d.total_territorios !== undefined)
-      elTer.textContent = d.total_territorios + (d.total_territorios === 1 ? ' territorio' : ' territorios');
-    const elUpd = document.getElementById('info-update');
-    if (elUpd && d.ultima_actualizacion) {
-      const ts = d.ultima_actualizacion;
-      elUpd.textContent = ts.includes('T') ? ts.split('T')[0] : (ts.split(' ')[0] || ts);
-    }
   } catch(e) { /* silencioso */ }
 }
 
