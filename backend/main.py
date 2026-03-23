@@ -250,16 +250,10 @@ async def upload_cit(
         contents = await file.read()
 
         # Wrapper que imita el objeto Streamlit UploadedFile
-        class _FakeFile:
+        class _FakeFile(io.BytesIO):
             def __init__(self, data: bytes, name: str):
-                self._buf = io.BytesIO(data)
+                super().__init__(data)
                 self.name = name
-            def read(self, *a):
-                return self._buf.read(*a)
-            def seek(self, pos):
-                self._buf.seek(pos)
-            def getvalue(self):
-                return self._buf.getvalue()
 
         fake = _FakeFile(contents, file.filename)
         excel_data = excel_processor.process_file(fake)
