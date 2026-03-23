@@ -151,62 +151,79 @@
       margin-bottom: 1rem;
     }
 
-    /* ── CIT cards ── */
-    .cit-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: 1.25rem;
-    }
-    .cit-card {
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: var(--shadow);
-      background: white;
-    }
-    .cit-card-header {
-      padding: 1.25rem 1.5rem;
-      color: white;
-    }
-    .cit-card-header h3 {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: .65rem;
-    }
-    .cit-stats-row {
+    /* ── Stats table ── */
+    .stats-header {
       display: flex;
-      gap: 1.25rem;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
     }
-    .cit-stat { display: flex; flex-direction: column; gap: .1rem; }
-    .cit-stat-value {
-      font-size: 1.5rem;
+    .stats-header h2 {
+      font-size: 1.1rem;
       font-weight: 700;
-      line-height: 1;
+      color: var(--navy);
     }
-    .cit-stat-label { font-size: .75rem; opacity: .85; }
-    .cit-card-body { padding: 1rem 1.5rem; }
-    .cit-card-body .meta {
-      font-size: .8rem;
+    .stats-count {
+      font-size: .82rem;
       color: var(--gray400);
     }
-    .cit-toggle {
-      margin-top: .75rem;
-      font-size: .82rem;
-      color: var(--blue2);
-      cursor: pointer;
-      font-weight: 500;
-      background: none;
-      border: none;
-      font-family: inherit;
-      padding: 0;
+    .stats-table-wrap {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
     }
-    .mun-list {
-      display: none;
-      margin-top: .75rem;
-      font-size: .82rem;
+    .stats-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .88rem;
+    }
+    .stats-table thead th {
+      background: var(--gray50);
       color: var(--gray600);
-      line-height: 1.7;
+      font-size: .75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      padding: .75rem 1.25rem;
+      text-align: left;
+      border-bottom: 1px solid var(--gray200);
     }
-    .mun-list.open { display: block; }
+    .stats-table thead th.num { text-align: right; }
+    .stats-table tbody tr {
+      border-bottom: 1px solid var(--gray100);
+      transition: background .1s;
+    }
+    .stats-table tbody tr:last-child { border-bottom: none; }
+    .stats-table tbody tr:hover { background: var(--gray50); }
+    .stats-table td {
+      padding: .85rem 1.25rem;
+      vertical-align: middle;
+    }
+    .stats-table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--navy);
+      font-weight: 600;
+    }
+    .stats-cit-name {
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .stats-cit-date {
+      font-size: .76rem;
+      color: var(--gray400);
+      margin-top: .15rem;
+    }
+    .stats-badge {
+      display: inline-block;
+      background: var(--blue-l);
+      color: var(--blue2);
+      font-size: .72rem;
+      font-weight: 700;
+      padding: .2rem .55rem;
+      border-radius: 4px;
+    }
 
     /* ── Directorio ── */
     .filters-row {
@@ -232,59 +249,70 @@
     .filters-row input:focus,
     .filters-row select:focus { border-color: var(--blue2); }
 
-    .dir-count { font-size: .85rem; color: var(--gray400); margin-bottom: 1rem; }
+    .dir-count { font-size: .82rem; color: var(--gray400); margin-bottom: 1rem; }
 
-    .territory-section { margin-bottom: 2rem; }
+    .territory-section { margin-bottom: 1.75rem; }
     .territory-title {
-      font-size: .95rem;
+      font-size: .78rem;
       font-weight: 700;
-      color: var(--navy);
-      padding: .5rem 0;
-      border-bottom: 2px solid var(--blue-l);
-      margin-bottom: .75rem;
+      color: var(--gray400);
       text-transform: uppercase;
-      letter-spacing: .04em;
+      letter-spacing: .08em;
+      margin-bottom: .65rem;
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+    }
+    .territory-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--gray200);
     }
     .dir-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: .75rem;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: .6rem;
     }
     .dir-card {
       background: white;
-      border-radius: 10px;
-      box-shadow: var(--shadow);
+      border-radius: 8px;
+      border: 1px solid var(--gray200);
       overflow: hidden;
-      transition: box-shadow .15s;
+      transition: border-color .15s, box-shadow .15s;
     }
-    .dir-card:hover { box-shadow: var(--shadow-lg); }
+    .dir-card:hover { border-color: var(--blue2); box-shadow: 0 2px 12px rgba(37,99,235,.1); }
     .dir-card-header {
-      background: var(--navy);
-      color: white;
-      padding: .75rem 1rem;
-      font-weight: 600;
-      font-size: .88rem;
+      border-left: 3px solid var(--blue2);
+      background: var(--gray50);
+      padding: .6rem .85rem;
+      font-weight: 700;
+      font-size: .82rem;
+      color: var(--navy);
+      line-height: 1.3;
     }
-    .dir-card-body { padding: .85rem 1rem; font-size: .82rem; }
+    .dir-card-body { padding: .65rem .85rem; font-size: .8rem; }
     .dir-card-body .dir-address {
       color: var(--gray400);
-      margin-bottom: .6rem;
-      font-size: .78rem;
+      margin-bottom: .5rem;
+      font-size: .74rem;
+      line-height: 1.4;
     }
     .dir-person {
       display: flex;
       flex-direction: column;
-      gap: .15rem;
-      padding: .4rem 0;
+      gap: .1rem;
+      padding: .35rem 0;
       border-top: 1px solid var(--gray100);
     }
     .dir-person:first-of-type { border-top: none; }
-    .dir-person-name { font-weight: 600; color: var(--gray800); }
+    .dir-person-name { font-weight: 600; color: var(--gray800); font-size: .8rem; }
     .dir-person-contact {
       color: var(--gray600);
       display: flex;
       flex-wrap: wrap;
-      gap: .4rem;
+      gap: .3rem;
+      font-size: .76rem;
     }
     .dir-person-contact a {
       color: var(--blue2);
@@ -292,6 +320,23 @@
     }
     .dir-person-contact a:hover { text-decoration: underline; }
     .dir-sep { color: var(--gray200); }
+    .dir-expand-btn {
+      background: none;
+      border: none;
+      color: var(--blue2);
+      font-size: .75rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      padding: .25rem 0 .1rem;
+      border-top: 1px solid var(--gray100);
+      width: 100%;
+      text-align: left;
+      margin-top: .1rem;
+    }
+    .dir-expand-btn:hover { text-decoration: underline; }
+    .dir-extra { display: none; }
+    .dir-extra.open { display: block; }
 
     /* ── Admin ── */
     .admin-container { max-width: 700px; }
@@ -514,8 +559,11 @@
 
 <!-- ── ESTADÍSTICAS ── -->
 <div class="page" id="page-stats">
-  <div class="section-title">Resumen por CIT</div>
-  <div class="cit-grid" id="cit-grid">
+  <div class="stats-header">
+    <h2>Resumen por CIT</h2>
+    <span class="stats-count" id="stats-count"></span>
+  </div>
+  <div class="stats-table-wrap" id="stats-table-wrap">
     <div class="empty-state"><div style="font-size:2rem;">—</div><p>Cargando datos...</p></div>
   </div>
 </div>
@@ -681,41 +729,44 @@ async function loadStats() {
 
 // ── Load CITs for stats page ──────────────────────────────────────────────────
 async function loadCITs() {
-  const grid = document.getElementById('cit-grid');
+  const wrap = document.getElementById('stats-table-wrap');
   try {
     const r = await fetch('/api/cits');
     const d = await r.json();
     _citData = d.cits || [];
     if (!_citData.length) {
-      grid.innerHTML = '<div class="empty-state"><div style="font-size:2rem;">—</div><p>No hay datos CIT cargados. Sube un Excel desde el Panel Admin.</p></div>';
+      wrap.innerHTML = '<div class="empty-state"><div style="font-size:2rem;">—</div><p>No hay datos CIT cargados. Sube un Excel desde el Panel Admin.</p></div>';
+      document.getElementById('stats-count').textContent = '';
       return;
     }
-    grid.innerHTML = _citData.map((cit, i) => `
-      <div class="cit-card">
-        <div class="cit-card-header" style="background:${cit.gradient}">
-          <h3>${cit.nombre}</h3>
-          <div class="cit-stats-row">
-            <div class="cit-stat">
-              <span class="cit-stat-value">${cit.municipios}</span>
-              <span class="cit-stat-label">Municipios</span>
-            </div>
-            <div class="cit-stat">
-              <span class="cit-stat-value">${cit.sedes}</span>
-              <span class="cit-stat-label">Sedes</span>
-            </div>
-            <div class="cit-stat">
-              <span class="cit-stat-value">${fmtNum(cit.poblacion)}</span>
-              <span class="cit-stat-label">Habitantes</span>
-            </div>
-          </div>
-        </div>
-        <div class="cit-card-body">
-          <div class="meta">Cargado: ${cit.fecha_carga ? cit.fecha_carga.split(' ')[0] : '—'}</div>
-        </div>
-      </div>
-    `).join('');
+    document.getElementById('stats-count').textContent = _citData.length + ' centros';
+    const rows = _citData.map(cit => {
+      const fecha = cit.fecha_carga ? cit.fecha_carga.split(' ')[0] : '—';
+      const sinArea = cit.municipios === 0;
+      return `<tr>
+        <td>
+          <div class="stats-cit-name">${cit.nombre}</div>
+          <div class="stats-cit-date">${fecha}</div>
+        </td>
+        <td class="num">${cit.sedes}</td>
+        <td class="num">${sinArea ? '<span class="stats-badge">Sin area</span>' : cit.municipios}</td>
+        <td class="num">${sinArea ? '—' : fmtNum(cit.poblacion)}</td>
+      </tr>`;
+    }).join('');
+    wrap.innerHTML = `
+      <table class="stats-table">
+        <thead>
+          <tr>
+            <th>Centro de Innovación Territorial</th>
+            <th class="num">Sedes</th>
+            <th class="num">Municipios</th>
+            <th class="num">Habitantes</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>`;
   } catch(e) {
-    grid.innerHTML = '<div class="alert alert-error">Error cargando datos: ' + e.message + '</div>';
+    wrap.innerHTML = '<div class="alert alert-error" style="margin:1rem;">Error cargando datos: ' + e.message + '</div>';
   }
 }
 
@@ -776,32 +827,53 @@ function renderDir() {
   document.getElementById('dir-content').innerHTML = html;
 }
 
+let _dirCardId = 0;
 function renderDirCard(e) {
   const personas  = (e.persona_contacto||'').split('|').map(s=>s.trim()).filter(Boolean);
   const correos   = (e.correo_contacto||'').split('|').map(s=>s.trim()).filter(Boolean);
   const telefonos = (e.telefono||'').split('|').map(s=>s.trim()).filter(Boolean);
 
-  const personasHtml = personas.length ? personas.map((p, i) => {
-    const correo = correos[i] || '';
-    const tel    = telefonos[i] || '';
+  function personHtml(i) {
+    const p   = personas[i] || '';
+    const cor = correos[i]  || '';
+    const tel = telefonos[i]|| '';
     return `<div class="dir-person">
-      <div class="dir-person-name">${p}</div>
+      ${p ? `<div class="dir-person-name">${p}</div>` : ''}
       <div class="dir-person-contact">
-        ${correo ? `<a href="mailto:${correo}">${correo}</a>` : ''}
-        ${correo && tel ? '<span class="dir-sep">·</span>' : ''}
+        ${cor ? `<a href="mailto:${cor}">${cor}</a>` : ''}
+        ${cor && tel ? '<span class="dir-sep">·</span>' : ''}
         ${tel ? `<span>${tel}</span>` : ''}
       </div>
     </div>`;
-  }).join('') : '';
+  }
+
+  const first = personas.length ? personHtml(0) : '';
+  const extras = personas.slice(1).map((_, i) => personHtml(i + 1)).join('');
+  const uid = 'dc' + (++_dirCardId);
+  const expandBtn = extras ? `
+    <button class="dir-expand-btn" onclick="toggleDirExtra('${uid}', this)">
+      + ${personas.length - 1} contacto${personas.length - 1 > 1 ? 's' : ''} mas
+    </button>
+    <div class="dir-extra" id="${uid}">${extras}</div>` : '';
 
   return `
     <div class="dir-card">
       <div class="dir-card-header">${e.nombre_cit || '—'}</div>
       <div class="dir-card-body">
         ${e.direccion_postal ? `<div class="dir-address">${e.direccion_postal}</div>` : ''}
-        ${personasHtml}
+        ${first}
+        ${expandBtn}
       </div>
     </div>`;
+}
+
+function toggleDirExtra(uid, btn) {
+  const el = document.getElementById(uid);
+  const open = el.classList.toggle('open');
+  const n = parseInt(btn.textContent.match(/\d+/)[0]);
+  btn.textContent = open
+    ? `- Ocultar contactos adicionales`
+    : `+ ${n} contacto${n > 1 ? 's' : ''} mas`;
 }
 
 // ── Admin auth ─────────────────────────────────────────────────────────────────
