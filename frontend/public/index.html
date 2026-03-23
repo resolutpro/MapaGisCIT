@@ -125,52 +125,114 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 1rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1rem;
     }
     .kpi-card {
       background: var(--white);
       border-radius: var(--radius);
-      padding: 1.1rem 1.4rem 1.1rem 1.2rem;
+      padding: 1rem 1.4rem 1rem 1.25rem;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      gap: .2rem;
       border-left: 4px solid var(--blue);
       position: relative;
+      transition: box-shadow .18s, transform .18s;
     }
+    .kpi-card:hover { box-shadow: 0 4px 18px rgba(15,39,68,.1); transform: translateY(-1px); }
     .kpi-card:nth-child(2) { border-left-color: #16A34A; }
     .kpi-card:nth-child(3) { border-left-color: #C2410C; }
     .kpi-label {
-      font-size: .72rem;
+      font-size: .69rem;
       color: var(--gray400);
-      font-weight: 600;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: .05em;
+      letter-spacing: .06em;
+      margin-bottom: .35rem;
     }
     .kpi-value {
-      font-size: 2.1rem;
+      font-size: 2rem;
       font-weight: 800;
       color: var(--navy);
       line-height: 1;
       font-variant-numeric: tabular-nums;
+      margin-bottom: .3rem;
     }
     .kpi-sub {
-      font-size: .76rem;
+      font-size: .73rem;
       color: var(--gray400);
-      margin-top: .15rem;
+    }
+
+    /* ── Home info strip ── */
+    .home-info-strip {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: .85rem;
+      padding: .55rem 1rem;
+      background: var(--gray50);
+      border: 1px solid var(--gray100);
+      border-radius: 8px;
+      flex-wrap: wrap;
+      row-gap: .4rem;
+    }
+    .info-strip-item {
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+      padding: 0 .75rem;
+    }
+    .info-strip-item:first-child { padding-left: 0; }
+    .info-strip-label {
+      font-size: .69rem;
+      font-weight: 700;
+      color: var(--gray400);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      white-space: nowrap;
+    }
+    .info-strip-val {
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+    .info-strip-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--gray200);
+      flex-shrink: 0;
     }
 
     /* ── Map toolbar ── */
     .map-toolbar {
       display: flex;
       align-items: center;
-      gap: .75rem;
+      gap: .85rem;
       margin-bottom: .65rem;
+      padding: .6rem 1rem;
+      background: var(--gray50);
+      border: 1px solid var(--gray200);
+      border-radius: var(--radius);
       flex-wrap: wrap;
     }
+    .map-toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+    .map-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .73rem;
+      color: var(--gray400);
+      flex-shrink: 0;
+    }
     .map-toolbar label {
-      font-size: .78rem;
-      font-weight: 600;
+      font-size: .75rem;
+      font-weight: 700;
       color: var(--gray600);
       white-space: nowrap;
     }
@@ -183,7 +245,7 @@
       padding: .38rem .7rem;
       background: var(--white);
       cursor: pointer;
-      min-width: 200px;
+      min-width: 190px;
       outline: none;
     }
     .map-toolbar select:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(37,99,235,.15); }
@@ -197,6 +259,7 @@
       padding: .38rem .85rem;
       cursor: pointer;
       white-space: nowrap;
+      font-family: inherit;
     }
     .map-toolbar-btn:hover { border-color: var(--blue); color: var(--blue); }
     .map-toolbar-btn--primary {
@@ -205,11 +268,6 @@
       border-color: var(--blue);
     }
     .map-toolbar-btn--primary:hover { background: #1D4ED8; border-color: #1D4ED8; color: #fff; }
-    .map-toolbar-hint {
-      font-size: .74rem;
-      color: var(--gray400);
-      margin-left: auto;
-    }
 
     /* ── Map ── */
     .map-wrapper {
@@ -220,7 +278,7 @@
     }
     .map-wrapper iframe {
       width: 100%;
-      height: 560px;
+      height: 500px;
       border: none;
       display: block;
     }
@@ -1090,17 +1148,40 @@
     </div>
   </div>
 
+  <!-- Info strip -->
+  <div class="home-info-strip" id="home-info-strip">
+    <div class="info-strip-item">
+      <span class="info-strip-label">Territorios</span>
+      <span class="info-strip-val" id="info-territorios">—</span>
+    </div>
+    <div class="info-strip-sep"></div>
+    <div class="info-strip-item">
+      <span class="info-strip-label">Directorio</span>
+      <span class="info-strip-val" id="info-directorio">—</span>
+    </div>
+    <div class="info-strip-sep"></div>
+    <div class="info-strip-item">
+      <span class="info-strip-label">Última actualización</span>
+      <span class="info-strip-val" id="info-update">—</span>
+    </div>
+  </div>
+
   <!-- Map toolbar -->
   <div class="map-toolbar">
-    <label for="map-cit-filter">Ver CIT:</label>
-    <select id="map-cit-filter">
-      <option value="">Todos los CIT</option>
-    </select>
-    <button class="map-toolbar-btn map-toolbar-btn--primary" onclick="applyMapFilter()">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;margin-right:4px;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Filtrar
-    </button>
-    <button class="map-toolbar-btn" onclick="resetMapFilter()">Ver todos</button>
-    <span class="map-toolbar-hint">Use el control de capas dentro del mapa para mostrar u ocultar sedes, áreas y municipios.</span>
+    <div class="map-toolbar-left">
+      <label for="map-cit-filter">Centro CIT</label>
+      <select id="map-cit-filter">
+        <option value="">Todos los centros</option>
+      </select>
+      <button class="map-toolbar-btn map-toolbar-btn--primary" onclick="applyMapFilter()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;margin-right:4px;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Filtrar
+      </button>
+      <button class="map-toolbar-btn" onclick="resetMapFilter()">Ver todos</button>
+    </div>
+    <div class="map-toolbar-right">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;opacity:.6;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span>Use el control de capas del mapa para mostrar u ocultar sedes, áreas y municipios.</span>
+    </div>
   </div>
 
   <!-- Map -->
@@ -1378,8 +1459,22 @@ async function loadStats() {
     document.getElementById('kpi-cit').textContent   = d.cit_activos ?? '—';
     document.getElementById('kpi-sedes').textContent = d.total_sedes ?? '—';
     document.getElementById('kpi-mun').textContent   = fmtNum(d.total_municipios ?? 0);
+    // Info strip
+    const elDir = document.getElementById('info-directorio');
+    if (elDir && d.entradas_directorio !== undefined)
+      elDir.textContent = fmtNum(d.entradas_directorio) + ' contactos';
+    const elTer = document.getElementById('info-territorios');
+    if (elTer && d.total_territorios !== undefined)
+      elTer.textContent = d.total_territorios + (d.total_territorios === 1 ? ' territorio' : ' territorios');
+    const elUpd = document.getElementById('info-update');
+    if (elUpd && d.ultima_actualizacion) {
+      const ts = d.ultima_actualizacion;
+      elUpd.textContent = ts.includes('T') ? ts.split('T')[0] : (ts.split(' ')[0] || ts);
+    }
   } catch(e) { /* silencioso */ }
 }
+
+function _updateInfoStrip(cits) { /* datos ya cargados desde loadStats */ }
 
 // ── Stats dashboard ───────────────────────────────────────────────────────────
 let _statsSort    = 'nombre';
@@ -1392,6 +1487,7 @@ async function loadCITs() {
     const [rs, rc] = await Promise.all([fetch('/api/stats'), fetch('/api/cits')]);
     const [ds, dc] = await Promise.all([rs.json(), rc.json()]);
     _citData = dc.cits || [];
+    _updateInfoStrip(_citData);
 
     // KPI totals from stats endpoint
     document.getElementById('sk-cit').textContent   = ds.cit_activos   ?? _citData.length;

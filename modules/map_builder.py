@@ -53,7 +53,7 @@ class MapBuilder:
         sede_group = folium.FeatureGroup(name="Sedes CIT")
         areas_group = folium.FeatureGroup(name="Áreas de Influencia")
         municipios_dentro_group = folium.FeatureGroup(name="Municipios en Área")
-        municipios_fuera_group = folium.FeatureGroup(name="Municipios fuera de Área")
+        municipios_fuera_group = folium.FeatureGroup(name="Municipios fuera de Área", show=False)
         
         # Procesar cada CIT
         for i, cit_data in enumerate(cit_data_list):
@@ -74,19 +74,6 @@ class MapBuilder:
             position='topright',
             collapsed=False
         ).add_to(mapa)
-        
-        # Añadir plugin de clustering para municipios si hay muchos
-        total_municipios = sum(len(cit['municipios']) for cit in cit_data_list)
-        if total_municipios > 50:
-            # Usar clustering para mejor rendimiento con muchos municipios
-            from folium import plugins
-            cluster = plugins.MarkerCluster(
-                name='Cluster Municipios',
-                overlay=True,
-                control=True,
-                maxClusterRadius=30
-            )
-            cluster.add_to(mapa)
         
         # Ajustar vista si hay datos
         if bounds:
@@ -402,13 +389,13 @@ class MapBuilder:
             # Usar CircleMarker para mejor rendimiento que Marker
             folium.CircleMarker(
                 location=coords,
-                radius=6,  # Ligeramente más grande para mejor visibilidad
+                radius=4,
                 popup=folium.Popup(popup_municipio, max_width=300),
                 tooltip=municipio['nombre'],
                 color='white',
                 fillColor=municipio_color,
-                fillOpacity=0.85,
-                weight=2
+                fillOpacity=0.75,
+                weight=1
             ).add_to(group)
     
     def _calculate_bounds(self, cit_data_list: List[Dict]) -> List[List[float]]:
@@ -463,17 +450,17 @@ class MapBuilder:
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
             <div style="width:11px;height:11px;background:#27ae60;border-radius:50%;border:2px solid white;
                         box-shadow:0 0 0 1px #27ae60;flex-shrink:0;margin-left:1px;"></div>
-            <span style="color:#374151;">Municipio en area</span>
+            <span style="color:#374151;">Municipio en área</span>
           </div>
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
             <div style="width:11px;height:11px;background:#f39c12;border-radius:50%;border:2px solid white;
                         box-shadow:0 0 0 1px #f39c12;flex-shrink:0;margin-left:1px;"></div>
-            <span style="color:#374151;">Municipio fuera de area</span>
+            <span style="color:#374151;">Municipio fuera de área</span>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
             <div style="width:22px;height:8px;border:2px dashed #3498db;border-radius:2px;
                         background:rgba(52,152,219,.12);flex-shrink:0;"></div>
-            <span style="color:#374151;">Area de influencia</span>
+            <span style="color:#374151;">Área de influencia</span>
           </div>
           <div style="margin-top:9px;padding-top:7px;border-top:1px solid #f0f0f0;
                       color:#9CA3AF;font-size:10.5px;">

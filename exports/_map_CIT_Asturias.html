@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_c9616658dd86dd40bc42276be0a020dc {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+</head>
+<body>
+    
+    
+            <div class="folium-map" id="map_c9616658dd86dd40bc42276be0a020dc" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_c9616658dd86dd40bc42276be0a020dc = L.map(
+                "map_c9616658dd86dd40bc42276be0a020dc",
+                {
+                    center: [40.4168, -3.7038],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 6,
+  "zoomControl": true,
+  "preferCanvas": true,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_55824c1d44bbda3159d87c415c0fa1fb = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 6,
+  "maxZoom": 18,
+  "maxNativeZoom": 18,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_55824c1d44bbda3159d87c415c0fa1fb.addTo(map_c9616658dd86dd40bc42276be0a020dc);
+        
+    
+            var feature_group_9a22f1184c935961de749d82174b7a1f = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var marker_f8825d21bdaaf9e11526b22138abba70 = L.marker(
+                [43.3533452, -5.8795096],
+                {
+}
+            ).addTo(feature_group_9a22f1184c935961de749d82174b7a1f);
+        
+    
+            var icon_5f355642e7dfee72717ec928f95fb804 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "red",
+  "iconColor": "white",
+  "icon": "building",
+  "prefix": "fa",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_6e70ad3b95b4aca64103c9c59f2d5b2d = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_6d3cd27c165398bb624f14f4aab15440 = $(`<div id="html_6d3cd27c165398bb624f14f4aab15440" style="width: 100.0%; height: 100.0%;">                 <b>Oviedo</b><br>                 <b>CIT:</b> CIT Asturias<br>                 <b>Tipo:</b> principal<br>                 <b>Coordenadas:</b> 43.3533, -5.8795<br>                 <b>Radio influencia:</b> 30.0 km<br>                 <b>Municipios totales:</b> 16<br>                 <b>Cargado:</b> 2026-03-10 08:07:41                 </div>`)[0];
+                popup_6e70ad3b95b4aca64103c9c59f2d5b2d.setContent(html_6d3cd27c165398bb624f14f4aab15440);
+            
+        
+
+        marker_f8825d21bdaaf9e11526b22138abba70.bindPopup(popup_6e70ad3b95b4aca64103c9c59f2d5b2d)
+        ;
+
+        
+    
+    
+            marker_f8825d21bdaaf9e11526b22138abba70.bindTooltip(
+                `<div>
+                     Principal: Oviedo
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_f8825d21bdaaf9e11526b22138abba70.setIcon(icon_5f355642e7dfee72717ec928f95fb804);
+            
+    
+            feature_group_9a22f1184c935961de749d82174b7a1f.addTo(map_c9616658dd86dd40bc42276be0a020dc);
+        
+    
+            var feature_group_b503d3be95a0c1eb2353e62abaeed277 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var polygon_cb9dece7914d383e6a0593aa1c3c24e2 = L.polygon(
+                [[43.55979901571429, -6.121784704285714], [43.42090465571428, -5.512350384285714], [43.320543955714285, -5.531140144285715], [43.12962949571428, -5.977226224285714], [43.24885618571429, -6.1228275042857145], [43.44303511571429, -6.1342121742857145], [43.50106077571428, -6.131985664285715]],
+                {"bubblingMouseEvents": true, "color": "#FF0000", "dashArray": "5, 5", "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.15, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 3}
+            ).addTo(feature_group_b503d3be95a0c1eb2353e62abaeed277);
+        
+    
+        var popup_4483d1babf356974407b907ea61f1ed2 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_a8d0c1195b6ec89e0e9e59c2acea8cfd = $(`<div id="html_a8d0c1195b6ec89e0e9e59c2acea8cfd" style="width: 100.0%; height: 100.0%;">Área de influencia: Oviedo<br>Municipios incluidos: 15<br>Sede CIT incluida</div>`)[0];
+                popup_4483d1babf356974407b907ea61f1ed2.setContent(html_a8d0c1195b6ec89e0e9e59c2acea8cfd);
+            
+        
+
+        polygon_cb9dece7914d383e6a0593aa1c3c24e2.bindPopup(popup_4483d1babf356974407b907ea61f1ed2)
+        ;
+
+        
+    
+    
+            feature_group_b503d3be95a0c1eb2353e62abaeed277.addTo(map_c9616658dd86dd40bc42276be0a020dc);
+        
+    
+            var feature_group_94ab99e70155a366c4baee16b0157617 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var circle_marker_8d1696347d134c5b1f20f04c06dd5560 = L.circleMarker(
+                [43.2603086, -6.1055773],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_94ab99e70155a366c4baee16b0157617);
+        
+    
+        var popup_1e1371c770dc0d7d864cffe1baa0a926 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_c0a9547b3810108a3ef4e5b3fcdde938 = $(`<div id="html_c0a9547b3810108a3ef4e5b3fcdde938" style="width: 100.0%; height: 100.0%;">             <b>Yernes y Tameza</b><br>             <b>Población:</b> Sin datos<br>             <b>Distancia:</b> 21.02 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT Asturias<br>             <b>Sede más cercana:</b> Oviedo             </div>`)[0];
+                popup_1e1371c770dc0d7d864cffe1baa0a926.setContent(html_c0a9547b3810108a3ef4e5b3fcdde938);
+            
+        
+
+        circle_marker_8d1696347d134c5b1f20f04c06dd5560.bindPopup(popup_1e1371c770dc0d7d864cffe1baa0a926)
+        ;
+
+        
+    
+    
+            circle_marker_8d1696347d134c5b1f20f04c06dd5560.bindTooltip(
+                `<div>
+                     Yernes y Tameza
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_ddf2ef972146fbb58de848f937977504 = L.circleMarker(
+                [43.2885065, -5.9793206],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_94ab99e70155a366c4baee16b0157617);
+        
+    
+        var popup_efcff9977f8965dae33b255a2d2e1e92 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_9916de43ca708956e74ef8f5ddffe9bf = $(`<div id="html_9916de43ca708956e74ef8f5ddffe9bf" style="width: 100.0%; height: 100.0%;">             <b>Santo Adriano</b><br>             <b>Población:</b> Sin datos<br>             <b>Distancia:</b> 10.82 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT Asturias<br>             <b>Sede más cercana:</b> Oviedo             </div>`)[0];
+                popup_efcff9977f8965dae33b255a2d2e1e92.setContent(html_9916de43ca708956e74ef8f5ddffe9bf);
+            
+        
+
+        circle_marker_ddf2ef972146fbb58de848f937977504.bindPopup(popup_efcff9977f8965dae33b255a2d2e1e92)
+        ;
+
+        
+    
+    
+            circle_marker_ddf2ef972146fbb58de848f937977504.bindTooltip(
+                `<div>
+                     Santo Adriano
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_be2d806687f272460bc71a246778db66 = L.circleMarker(
+                [43.2508048, -6.0170071],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_94ab99e70155a366c4baee16b0157617);
+        
+    
+        var popup_ecedaa37d0710f207996f1bc12d96d27 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_24757225217bf381e5e1aa7c74614ca9 = $(`<div id="html_24757225217bf381e5e1aa7c74614ca9" style="width: 100.0%; height: 100.0%;">             <b>Proaza</b><br>             <b>Población:</b> Sin datos<br>             <b>Distancia:</b> 15.93 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT Asturias<br>             <b>Sede más cercana:</b> Oviedo             </div>`)[0];
+                popup_ecedaa37d0710f207996f1bc12d96d27.setContent(html_24757225217bf381e5e1aa7c74614ca9);
+            
+        
+
+        circle_marker_be2d806687f272460bc71a246778db66.bindPopup(popup_ecedaa37d0710f207996f1bc12d96d27)
+        ;
+
+        
+    
+    
+            circle_marker_be2d806687f272460bc71a246778db66.bindTooltip(
+                `<div>
+                     Proaza
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_6d29c26d5e9f38b4a7cce46a1306cac1 = L.circleMarker(
+                [43.4963339, -5.9674824],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_94ab99e70155a366c4baee16b0157617);
+        
+    
+        var popup_f66672a84dd21820a7357aa46cdc60fe = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_88aa212785c28b8173cfda7fa4353dfd = $(`<div id="html_88aa212785c28b8173cfda7fa4353dfd" style="width: 100.0%; height: 100.0%;">             <b>Illas</b><br>             <b>Población:</b> Sin datos<br>             <b>Distancia:</b> 17.41 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT Asturias<br>             <b>Sede más cercana:</b> Oviedo             </div>`)[0];
+                popup_f66672a84dd21820a7357aa46cdc60fe.setContent(html_88aa212785c28b8173cfda7fa4353dfd);
+            
+        
+
+        circle_marker_6d29c26d5e9f38b4a7cce46a1306cac1.bindPopup(popup_f66672a84dd21820a7357aa46cdc60fe)
+        ;
+
+        
+    
+    
+            circle_marker_6d29c26d5e9f38b4a7cce46a1306cac1.bindTooltip(
+                `<div>
+                     Illas
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_d47c90c73eb6de90798fba1638b79e16 = L.circleMarker(
+                [43.1519207, -5.9732125],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_94ab99e70155a366c4baee16b0157617);
+        
+    
+        var popup_da2e6e027b5bcd7494dc346338fea490 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_f8f1f512ff6b269f7d7e5b9195ac058b = $(`<div id="html_f8f1f512ff6b269f7d7e5b9195ac058b" style="width: 100.0%; height: 100.0%;">             <b>Quirós</b><br>             <b>Población:</b> Sin datos<br>             <b>Distancia:</b> 23.65 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT Asturias<br>             <b>Sede más cercana:</b> Oviedo             </div>`)[0];
+                popup_da2e6e027b5bcd7494dc346338fea490.setContent(html_f8f1f512ff6b269f7d7e5b9195ac058b);
+            
+        
+
+        circle_marker_d47c90c73eb6de90798fba1638b79e16.bindPopup(popup_da2e6e027b5bcd7494dc346338fea490)
+        ;
+
+        
+    
+    
+            circle_marker_d47c90c73eb6de90798fba1638b79e16.bindTooltip(
+                `<div>
+                     Quirós
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_b227439f02bd4db198177c24f4f3b0e9 = L.circleMarker(
+                [43.4167163, -5.5505981],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_94ab99e70155a366c4baee16b0157617);
+        
+    
+        var popup_6d76aade1e9c344ab75852b5555d67dd = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_0a5bb58509168d462dabd87f1534c40b = $(`<div id="html_0a5bb58509168d462dabd87f1534c40b" style="width: 100.0%; height: 100.0%;">             <b>Sariego</b><br>             <b>Población:</b> Sin datos<br>             <b>Distancia:</b> 27.5 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT Asturias<br>             <b>Sede más cercana:</b> Oviedo             </div>`)[0];
+                popup_6d76aade1e9c344ab75852b5555d67dd.setContent(html_0a5bb58509168d462dabd87f1534c40b);
+            
+        
+
+        circle_marker_b227439f02bd4db198177c24f4f3b0e9.bindPopup(popup_6d76aade1e9c344ab75852b5555d67dd)
+        ;
+
+        
+    
+    
+            circle_marker_b227439f02bd4db198177c24f4f3b0e9.bindTooltip(
+                `<div>
+                     Sariego
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_25cec4ebb0699dabf36d7021a253adf2 = L.circleMarker(
+                [43.3254793, -5.5676797],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_94ab99e70155a366c4baee16b0157617);
+        
+    
+        var popup_e3c505b3d5effdbf2b097efc030022ca = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_e7f98abe3fc3475e96d4195802364609 = $(`<div id="html_e7f98abe3fc3475e96d4195802364609" style="width: 100.0%; height: 100.0%;">             <b>Bimenes</b><br>             <b>Población:</b> Sin datos<br>             <b>Distancia:</b> 25.41 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT Asturias<br>             <b>Sede más cercana:</b> Oviedo             </div>`)[0];
+                popup_e3c505b3d5effdbf2b097efc030022ca.setContent(html_e7f98abe3fc3475e96d4195802364609);
+            
+        
+
+        circle_marker_25cec4ebb0699dabf36d7021a253adf2.bindPopup(popup_e3c505b3d5effdbf2b097efc030022ca)
+        ;
+
+        
+    
+    
+            circle_marker_25cec4ebb0699dabf36d7021a253adf2.bindTooltip(
+                `<div>
+                     Bimenes
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_13c75675457dd6004237bfad40dce5c5 = L.circleMarker(
+                [43.3046855, -5.9104504],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_94ab99e70155a366c4baee16b0157617);
+        
+    
+        var popup_b4fa39eb38ee3c27b5bbe70038744dca = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_ff0a0292b301d659c06aac6a658e81bf = $(`<div id="html_ff0a0292b301d659c06aac6a658e81bf" style="width: 100.0%; height: 100.0%;">             <b>Ribera de Arriba</b><br>             <b>Población:</b> Sin datos<br>             <b>Distancia:</b> 5.96 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT Asturias<br>             <b>Sede más cercana:</b> Oviedo             </div>`)[0];
+                popup_b4fa39eb38ee3c27b5bbe70038744dca.setContent(html_ff0a0292b301d659c06aac6a658e81bf);
+            
+        
+
+        circle_marker_13c75675457dd6004237bfad40dce5c5.bindPopup(popup_b4fa39eb38ee3c27b5bbe70038744dca)
+        ;
+
+        
+    
+    
+            circle_marker_13c75675457dd6004237bfad40dce5c5.bindTooltip(
+                `<div>
+                     Ribera de Arriba
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_4356b87378e1dac96e67e19b76264043 = L.circleMarker(
+                [43.4144044, -5.9691463],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_94ab99e70155a366c4baee16b0157617);
+        
+    
+        var popup_95518c3cc162b6adf4e449f534c9661d = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_c72e35b63b06a489a7982181390819f3 = $(`<div id="html_c72e35b63b06a489a7982181390819f3" style="width: 100.0%; height: 100.0%;">             <b>Les Regueres</b><br>             <b>Población:</b> Sin datos<br>             <b>Distancia:</b> 9.93 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT Asturias<br>             <b>Sede más cercana:</b> Oviedo             </div>`)[0];
+                popup_95518c3cc162b6adf4e449f534c9661d.setContent(html_c72e35b63b06a489a7982181390819f3);
+            
+        
+
+        circle_marker_4356b87378e1dac96e67e19b76264043.bindPopup(popup_95518c3cc162b6adf4e449f534c9661d)
+        ;
+
+        
+    
+    
+            circle_marker_4356b87378e1dac96e67e19b76264043.bindTooltip(
+                `<div>
+                     Les Regueres
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_fd1eb725d91a6303f6847d87e4f42d4a = L.circleMarker(
+                [43.2085515, -5.890184],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_94ab99e70155a366c4baee16b0157617);
+        
+    
+        var popup_90124dec79a15bf50cb28efa074d8686 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_ed8e3073afa173dd8bea0c2541fd2fb9 = $(`<div id="html_ed8e3073afa173dd8bea0c2541fd2fb9" style="width: 100.0%; height: 100.0%;">             <b>Riosa</b><br>             <b>Población:</b> Sin datos<br>             <b>Distancia:</b> 16.12 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT Asturias<br>             <b>Sede más cercana:</b> Oviedo             </div>`)[0];
+                popup_90124dec79a15bf50cb28efa074d8686.setContent(html_ed8e3073afa173dd8bea0c2541fd2fb9);
+            
+        
+
+        circle_marker_fd1eb725d91a6303f6847d87e4f42d4a.bindPopup(popup_90124dec79a15bf50cb28efa074d8686)
+        ;
+
+        
+    
+    
+            circle_marker_fd1eb725d91a6303f6847d87e4f42d4a.bindTooltip(
+                `<div>
+                     Riosa
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_9ec6308a10e948b785db114c305647bd = L.circleMarker(
+                [43.5429839, -6.1046293],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_94ab99e70155a366c4baee16b0157617);
+        
+    
+        var popup_14f108fd1c301a04ccfefbcf5ebe2958 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_aaa773f7ebddb88b3caa4837a2078509 = $(`<div id="html_aaa773f7ebddb88b3caa4837a2078509" style="width: 100.0%; height: 100.0%;">             <b>Muros de Nalón</b><br>             <b>Población:</b> Sin datos<br>             <b>Distancia:</b> 27.84 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT Asturias<br>             <b>Sede más cercana:</b> Oviedo             </div>`)[0];
+                popup_14f108fd1c301a04ccfefbcf5ebe2958.setContent(html_aaa773f7ebddb88b3caa4837a2078509);
+            
+        
+
+        circle_marker_9ec6308a10e948b785db114c305647bd.bindPopup(popup_14f108fd1c301a04ccfefbcf5ebe2958)
+        ;
+
+        
+    
+    
+            circle_marker_9ec6308a10e948b785db114c305647bd.bindTooltip(
+                `<div>
+                     Muros de Nalón
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_5c21d7a2e33395c94cda076f8b9b578f = L.circleMarker(
+                [43.4368349, -6.115927],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_94ab99e70155a366c4baee16b0157617);
+        
+    
+        var popup_a71facb8b085c02872afc041b2d81ee8 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_6d42f61274a4d022c20339873e7636e9 = $(`<div id="html_6d42f61274a4d022c20339873e7636e9" style="width: 100.0%; height: 100.0%;">             <b>Candamo/Candamu</b><br>             <b>Población:</b> Sin datos<br>             <b>Distancia:</b> 21.24 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT Asturias<br>             <b>Sede más cercana:</b> Oviedo             </div>`)[0];
+                popup_a71facb8b085c02872afc041b2d81ee8.setContent(html_6d42f61274a4d022c20339873e7636e9);
+            
+        
+
+        circle_marker_5c21d7a2e33395c94cda076f8b9b578f.bindPopup(popup_a71facb8b085c02872afc041b2d81ee8)
+        ;
+
+        
+    
+    
+            circle_marker_5c21d7a2e33395c94cda076f8b9b578f.bindTooltip(
+                `<div>
+                     Candamo/Candamu
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_26396028ac5b971fdf23e74b1d06c850 = L.circleMarker(
+                [43.2669129, -5.900945],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_94ab99e70155a366c4baee16b0157617);
+        
+    
+        var popup_cfd64b8599c519e0b98316d56ca27f05 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_3fdc42bf5239b9f1260c608da4ee4c5d = $(`<div id="html_3fdc42bf5239b9f1260c608da4ee4c5d" style="width: 100.0%; height: 100.0%;">             <b>Morcín</b><br>             <b>Población:</b> Sin datos<br>             <b>Distancia:</b> 9.77 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT Asturias<br>             <b>Sede más cercana:</b> Oviedo             </div>`)[0];
+                popup_cfd64b8599c519e0b98316d56ca27f05.setContent(html_3fdc42bf5239b9f1260c608da4ee4c5d);
+            
+        
+
+        circle_marker_26396028ac5b971fdf23e74b1d06c850.bindPopup(popup_cfd64b8599c519e0b98316d56ca27f05)
+        ;
+
+        
+    
+    
+            circle_marker_26396028ac5b971fdf23e74b1d06c850.bindTooltip(
+                `<div>
+                     Morcín
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_8ce2b4e99bae465cfaed77a4fff2f70a = L.circleMarker(
+                [43.5344337, -6.0691092],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_94ab99e70155a366c4baee16b0157617);
+        
+    
+        var popup_1a2a8c06d03f8417d749cb5c4d09fa85 = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_9608a2a41eba3aa56f64c58a4f2af0d5 = $(`<div id="html_9608a2a41eba3aa56f64c58a4f2af0d5" style="width: 100.0%; height: 100.0%;">             <b>Sotu'l Barcu</b><br>             <b>Población:</b> Sin datos<br>             <b>Distancia:</b> 25.29 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT Asturias<br>             <b>Sede más cercana:</b> Oviedo             </div>`)[0];
+                popup_1a2a8c06d03f8417d749cb5c4d09fa85.setContent(html_9608a2a41eba3aa56f64c58a4f2af0d5);
+            
+        
+
+        circle_marker_8ce2b4e99bae465cfaed77a4fff2f70a.bindPopup(popup_1a2a8c06d03f8417d749cb5c4d09fa85)
+        ;
+
+        
+    
+    
+            circle_marker_8ce2b4e99bae465cfaed77a4fff2f70a.bindTooltip(
+                `<div>
+                     Sotu'l Barcu
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_7e1368edacb8fc51036812e038d581b8 = L.circleMarker(
+                [43.4895855, -6.1139029],
+                {"bubblingMouseEvents": true, "color": "white", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#FF0000", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 6, "stroke": true, "weight": 2}
+            ).addTo(feature_group_94ab99e70155a366c4baee16b0157617);
+        
+    
+        var popup_22fb8d5b125b636f4663ede5f21d3b0a = L.popup({
+  "maxWidth": 300,
+});
+
+        
+            
+                var html_dd6a8a9edd6afa10927c8091fbda0144 = $(`<div id="html_dd6a8a9edd6afa10927c8091fbda0144" style="width: 100.0%; height: 100.0%;">             <b>Pravia</b><br>             <b>Población:</b> Sin datos<br>             <b>Distancia:</b> 24.25 km<br>             <b>Tiempo viaje:</b> 0 min<br>             <b>En área influencia:</b> Si<br>             <b>CIT:</b> CIT Asturias<br>             <b>Sede más cercana:</b> Oviedo             </div>`)[0];
+                popup_22fb8d5b125b636f4663ede5f21d3b0a.setContent(html_dd6a8a9edd6afa10927c8091fbda0144);
+            
+        
+
+        circle_marker_7e1368edacb8fc51036812e038d581b8.bindPopup(popup_22fb8d5b125b636f4663ede5f21d3b0a)
+        ;
+
+        
+    
+    
+            circle_marker_7e1368edacb8fc51036812e038d581b8.bindTooltip(
+                `<div>
+                     Pravia
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_94ab99e70155a366c4baee16b0157617.addTo(map_c9616658dd86dd40bc42276be0a020dc);
+        
+    
+            var feature_group_b58a91088f60a428bb4abfb46ee4c1c0 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            feature_group_b58a91088f60a428bb4abfb46ee4c1c0.addTo(map_c9616658dd86dd40bc42276be0a020dc);
+        
+    
+            var layer_control_845450c2279c0150e067eb526f3be0cf_layers = {
+                base_layers : {
+                    "openstreetmap" : tile_layer_55824c1d44bbda3159d87c415c0fa1fb,
+                },
+                overlays :  {
+                    "Sedes CIT" : feature_group_9a22f1184c935961de749d82174b7a1f,
+                    "\u00c1reas de Influencia" : feature_group_b503d3be95a0c1eb2353e62abaeed277,
+                    "Municipios en \u00c1rea" : feature_group_94ab99e70155a366c4baee16b0157617,
+                    "Municipios fuera de \u00c1rea" : feature_group_b58a91088f60a428bb4abfb46ee4c1c0,
+                },
+            };
+            let layer_control_845450c2279c0150e067eb526f3be0cf = L.control.layers(
+                layer_control_845450c2279c0150e067eb526f3be0cf_layers.base_layers,
+                layer_control_845450c2279c0150e067eb526f3be0cf_layers.overlays,
+                {
+  "position": "topright",
+  "collapsed": false,
+  "autoZIndex": true,
+}
+            ).addTo(map_c9616658dd86dd40bc42276be0a020dc);
+
+        
+    
+            map_c9616658dd86dd40bc42276be0a020dc.fitBounds(
+                [[43.1519207, -6.115927], [43.5429839, -5.5505981]],
+                {"padding": [20, 20]}
+            );
+        
+</script>
+</html>

@@ -343,6 +343,17 @@ class DatabaseManager:
         finally:
             session.close()
 
+    def count_territorios(self) -> int:
+        """Cuenta los territorios distintos en el directorio"""
+        session = self.SessionLocal()
+        try:
+            return session.query(DirectorioEntry.territorio).filter(
+                DirectorioEntry.territorio != None,
+                DirectorioEntry.territorio != ''
+            ).distinct().count()
+        finally:
+            session.close()
+
     def get_database_stats(self) -> Dict:
         """
         Obtiene estadísticas de la base de datos

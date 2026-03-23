@@ -98,16 +98,21 @@ async def get_stats():
     try:
         s = db_manager.get_database_stats()
         directorio = db_manager.count_directorio()
+        territorios = db_manager.count_territorios()
+        ultima_actualizacion = db_manager.get_last_update_timestamp()
         return {
             "cit_activos": s["cit_activos"],
             "total_sedes": s["total_sedes_activas"],
             "total_municipios": s["total_municipios_activos"],
             "porcentaje_geocodificado": round(s["porcentaje_geocodificado"], 1),
             "entradas_directorio": directorio,
+            "total_territorios": territorios,
+            "ultima_actualizacion": ultima_actualizacion if ultima_actualizacion != "no_data" else None,
         }
     except Exception:
         return {"cit_activos": 0, "total_sedes": 0, "total_municipios": 0,
-                "porcentaje_geocodificado": 0, "entradas_directorio": 0}
+                "porcentaje_geocodificado": 0, "entradas_directorio": 0,
+                "total_territorios": 0, "ultima_actualizacion": None}
 
 
 @app.get("/api/cits")
