@@ -15,6 +15,22 @@ from sqlalchemy.dialects.postgresql import JSON
 
 Base = declarative_base()
 
+class DirectorioEntry(Base):
+    """Tabla para almacenar el directorio de contactos CIT"""
+    __tablename__ = 'directorio_cit'
+
+    id = Column(Integer, primary_key=True)
+    territorio = Column(String(255))
+    nombre_cit = Column(String(255))
+    direccion_postal = Column(Text)
+    persona_contacto = Column(Text)
+    correo_contacto = Column(Text)
+    telefono = Column(String(255))
+    fecha_actualizacion = Column(DateTime, default=datetime.utcnow)
+
+    def __repr__(self):
+        return f"<DirectorioEntry(nombre_cit='{self.nombre_cit}', territorio='{self.territorio}')>"
+
 class CITData(Base):
     """Tabla para almacenar datos de CIT y sus municipios"""
     __tablename__ = 'cit_data'
@@ -267,6 +283,66 @@ class DatabaseManager:
         finally:
             session.close()
     
+    def save_directorio(self, entradas: List[Dict]) -> int:
+        """
+        Guarda el directorio completo de contactos CIT.
+        Elimina el directorio anterior antes de insertar el nuevo.
+        """
+        session = self.SessionLocal()
+        try:
+            session.query(DirectorioEntry).delete()
+            for entrada in entradas:
+                entry = DirectorioEntry(
+                    territorio=entrada.get('territorio', ''),
+                    nombre_cit=entrada.get('nombre_cit', ''),
+                    direccion_postal=entrada.get('direccion_postal', ''),
+                    persona_contacto=entrada.get('persona_contacto', ''),
+                    correo_contacto=entrada.get('correo_contacto', ''),
+                    telefono=str(entrada.get('telefono', '') or ''),
+                    fecha_actualizacion=datetime.utcnow()
+                )
+                session.add(entry)
+            session.commit()
+            return len(entradas)
+        except Exception as e:
+            session.rollback()
+            raise e
+        finally:
+            session.close()
+
+    def get_directorio(self) -> List[Dict]:
+        """
+        Obtiene todas las entradas del directorio de contactos
+        """
+        session = self.SessionLocal()
+        try:
+            records = session.query(DirectorioEntry).order_by(
+                DirectorioEntry.territorio, DirectorioEntry.nombre_cit
+            ).all()
+            return [
+                {
+                    'id': r.id,
+                    'territorio': r.territorio or '',
+                    'nombre_cit': r.nombre_cit or '',
+                    'direccion_postal': r.direccion_postal or '',
+                    'persona_contacto': r.persona_contacto or '',
+                    'correo_contacto': r.correo_contacto or '',
+                    'telefono': r.telefono or '',
+                    'fecha_actualizacion': r.fecha_actualizacion.strftime("%Y-%m-%d %H:%M:%S") if r.fecha_actualizacion else '',
+                }
+                for r in records
+            ]
+        finally:
+            session.close()
+
+    def count_directorio(self) -> int:
+        """Cuenta las entradas del directorio"""
+        session = self.SessionLocal()
+        try:
+            return session.query(DirectorioEntry).count()
+        finally:
+            session.close()
+
     def get_database_stats(self) -> Dict:
         """
         Obtiene estadísticas de la base de datos

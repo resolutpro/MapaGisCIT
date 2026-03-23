@@ -769,6 +769,75 @@ def generate_changelog():
     ]
     return changelog
 
+def show_directorio_page():
+    """Página de directorio de contactos CIT"""
+    st.markdown("## Directorio de Contactos")
+
+    try:
+        from modules.database_manager import DatabaseManager
+        db_manager = DatabaseManager()
+        entradas = db_manager.get_directorio()
+
+        if not entradas:
+            st.info("El directorio aun no tiene datos. El administrador puede cargarlo desde el Panel Admin.")
+            return
+
+        # Filtros
+        col_f1, col_f2 = st.columns(2)
+        with col_f1:
+            territorios = sorted(set(e['territorio'] for e in entradas if e['territorio']))
+            territorio_sel = st.selectbox("Filtrar por territorio", ["Todos"] + territorios)
+        with col_f2:
+            busqueda = st.text_input("Buscar por nombre de CIT o persona", "")
+
+        # Aplicar filtros
+        filtradas = entradas
+        if territorio_sel != "Todos":
+            filtradas = [e for e in filtradas if e['territorio'] == territorio_sel]
+        if busqueda:
+            busqueda_lower = busqueda.lower()
+            filtradas = [
+                e for e in filtradas
+                if busqueda_lower in e['nombre_cit'].lower()
+                or busqueda_lower in e['persona_contacto'].lower()
+            ]
+
+        st.markdown(f"**{len(filtradas)} centros encontrados**")
+        st.markdown("---")
+
+        # Mostrar tarjetas por territorio
+        territorio_actual = None
+        for entrada in filtradas:
+            if entrada['territorio'] != territorio_actual:
+                territorio_actual = entrada['territorio']
+                st.markdown(f"### {territorio_actual}")
+
+            personas = [p.strip() for p in entrada['persona_contacto'].split('|') if p.strip()]
+            correos = [c.strip() for c in entrada['correo_contacto'].split('|') if c.strip()]
+            telefonos = [t.strip() for t in entrada['telefono'].split('|') if t.strip()]
+
+            with st.expander(f"{entrada['nombre_cit']}", expanded=False):
+                if entrada['direccion_postal']:
+                    st.markdown(f"**Direccion:** {entrada['direccion_postal']}")
+
+                if personas:
+                    st.markdown("**Personas de contacto:**")
+                    for i, persona in enumerate(personas):
+                        correo = correos[i] if i < len(correos) else ""
+                        telefono = telefonos[i] if i < len(telefonos) else ""
+                        linea = f"- {persona}"
+                        if correo:
+                            linea += f" | {correo}"
+                        if telefono:
+                            linea += f" | {telefono}"
+                        st.markdown(linea)
+                elif entrada['correo_contacto']:
+                    st.markdown(f"**Correo:** {entrada['correo_contacto']}")
+
+    except Exception as e:
+        st.error(f"Error cargando el directorio: {str(e)}")
+
+
 def show_admin_page():
     """Página de administración con autenticación"""
     st.markdown("## Panel de Administración")
@@ -848,7 +917,7 @@ def show_admin_interface():
         db_manager = DatabaseManager()
         
         # Tabs de administración
-        tab1, tab2, tab3 = st.tabs(["📁 Cargar Datos", "🗂️ Gestión BD", "📊 Estadísticas"])
+        tab1, tab2, tab3, tab4 = st.tabs(["Cargar Datos CIT", "Directorio de Contactos", "Gestion BD", "Estadisticas"])
         
         with tab1:
             st.markdown("### Cargar archivo Excel")
@@ -985,9 +1054,71 @@ def show_admin_interface():
                 
                 except Exception as e:
                     st.error(f"❌ Error procesando archivo: {str(e)}")
-        
+
         with tab2:
-            st.markdown("### 🗂️ Gestión de Base de Datos")
+            st.markdown("### Cargar Directorio de Contactos")
+            st.markdown(
+                "Sube un Excel con las columnas: **Territorio**, **Nombre CIT**, "
+                "**Dirección postal**, **Persona de contacto**, **Correo de contacto**, **Teléfono de la oficina**. "
+                "Al subir uno nuevo reemplaza el directorio anterior por completo."
+            )
+
+            n_actual = db_manager.count_directorio()
+            if n_actual > 0:
+                st.info(f"Directorio actual: {n_actual} entradas")
+            else:
+                st.warning("El directorio esta vacio. Sube un Excel para cargarlo.")
+
+            dir_file = st.file_uploader(
+                "Selecciona el Excel del directorio",
+                type=['xlsx', 'xls'],
+                key="directorio_uploader"
+            )
+
+            if dir_file is not None:
+                try:
+                    df_dir = pd.read_excel(dir_file)
+
+                    col_map = {
+                        'Territorio': 'territorio',
+                        'Nombre CIT': 'nombre_cit',
+                        'Dirección postal': 'direccion_postal',
+                        'Persona de contacto': 'persona_contacto',
+                        'Correo de contacto': 'correo_contacto',
+                        'Teléfono de la oficina ': 'telefono',
+                        'Teléfono de la oficina': 'telefono',
+                    }
+                    df_dir = df_dir.rename(columns={k: v for k, v in col_map.items() if k in df_dir.columns})
+
+                    columnas_necesarias = ['territorio', 'nombre_cit', 'persona_contacto', 'correo_contacto']
+                    missing = [c for c in columnas_necesarias if c not in df_dir.columns]
+                    if missing:
+                        st.error(f"Faltan columnas en el Excel: {missing}. Columnas encontradas: {df_dir.columns.tolist()}")
+                    else:
+                        st.success(f"Excel cargado: {len(df_dir)} entradas")
+                        st.dataframe(df_dir.head(5), use_container_width=True)
+
+                        if st.button("Guardar Directorio", type="primary"):
+                            entradas = []
+                            for _, row in df_dir.iterrows():
+                                entradas.append({
+                                    'territorio': str(row.get('territorio', '') or ''),
+                                    'nombre_cit': str(row.get('nombre_cit', '') or ''),
+                                    'direccion_postal': str(row.get('direccion_postal', '') or ''),
+                                    'persona_contacto': str(row.get('persona_contacto', '') or ''),
+                                    'correo_contacto': str(row.get('correo_contacto', '') or ''),
+                                    'telefono': str(row.get('telefono', '') or ''),
+                                })
+                            total = db_manager.save_directorio(entradas)
+                            st.success(f"Directorio guardado correctamente: {total} entradas")
+                            time.sleep(1)
+                            st.rerun()
+
+                except Exception as e:
+                    st.error(f"Error procesando el Excel del directorio: {str(e)}")
+
+        with tab3:
+            st.markdown("### Gestion de Base de Datos")
             
             try:
                 # Mostrar CITs disponibles
@@ -1019,8 +1150,8 @@ def show_admin_interface():
             except Exception as e:
                 st.error(f"Error accediendo a BD: {str(e)}")
         
-        with tab3:
-            st.markdown("### 📊 Estadísticas del Sistema")
+        with tab4:
+            st.markdown("### Estadisticas del Sistema")
             
             try:
                 stats = db_manager.get_database_stats()
@@ -1097,18 +1228,21 @@ def main():
     render_header()
     
     # Navegación con tabs (más fluida, sin recargas)
-    tab1, tab2, tab3, tab4 = st.tabs(["Inicio", "Estadísticas", "Exportar", "Admin"])
-    
+    tab1, tab2, tab3, tab4, tab5 = st.tabs(["Inicio", "Estadísticas", "Directorio", "Exportar", "Admin"])
+
     with tab1:
         show_home_page()
-    
+
     with tab2:
         show_estadisticas_page()
-    
+
     with tab3:
-        show_exportar_page()
-    
+        show_directorio_page()
+
     with tab4:
+        show_exportar_page()
+
+    with tab5:
         show_admin_page()
 
 if __name__ == "__main__":
