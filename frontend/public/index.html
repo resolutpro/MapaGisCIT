@@ -151,53 +151,223 @@
       margin-bottom: 1rem;
     }
 
-    /* ── Stats table ── */
-    .stats-header {
-      display: flex;
-      align-items: baseline;
-      gap: 1rem;
-      margin-bottom: 1.25rem;
+    /* ── Stats dashboard ── */
+    .stats-page-header {
+      margin-bottom: 1.75rem;
     }
-    .stats-header h2 {
-      font-size: 1.1rem;
+    .stats-page-header h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -.02em;
+      margin-bottom: .3rem;
+    }
+    .stats-page-header p {
+      font-size: .9rem;
+      color: var(--gray400);
+    }
+
+    /* KPI cards */
+    .stats-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+    .stats-kpi-card {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.25rem 1.4rem;
+      display: flex;
+      align-items: flex-start;
+      gap: .9rem;
+    }
+    .stats-kpi-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .stats-kpi-icon svg { display: block; }
+    .stats-kpi-icon.c1 { background: #EFF6FF; color: #1D4ED8; }
+    .stats-kpi-icon.c2 { background: #F0FDF4; color: #16A34A; }
+    .stats-kpi-icon.c3 { background: #FFF7ED; color: #C2410C; }
+    .stats-kpi-icon.c4 { background: #FAF5FF; color: #7C3AED; }
+    .stats-kpi-body { min-width: 0; }
+    .stats-kpi-label {
+      font-size: .74rem;
+      font-weight: 600;
+      color: var(--gray400);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: .3rem;
+      white-space: nowrap;
+    }
+    .stats-kpi-value {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Rankings */
+    .stats-rankings-title {
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--gray400);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      margin-bottom: 1rem;
+    }
+    .stats-rankings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+    .ranking-card {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.1rem 1.25rem;
+    }
+    .ranking-card-title {
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--gray600);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: .9rem;
+    }
+    .ranking-row {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      margin-bottom: .55rem;
+    }
+    .ranking-row:last-child { margin-bottom: 0; }
+    .ranking-pos {
+      font-size: .72rem;
+      font-weight: 700;
+      color: var(--gray400);
+      width: 16px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .ranking-name {
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--navy);
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ranking-bar-wrap {
+      flex: 1.2;
+      height: 6px;
+      background: var(--gray100);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .ranking-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: var(--blue2);
+      transition: width .4s ease;
+    }
+    .ranking-val {
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      min-width: 40px;
+      text-align: right;
+    }
+
+    /* Table section */
+    .stats-table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: .85rem;
+      flex-wrap: wrap;
+    }
+    .stats-table-title {
+      font-size: .95rem;
       font-weight: 700;
       color: var(--navy);
     }
-    .stats-count {
-      font-size: .82rem;
-      color: var(--gray400);
+    .stats-controls {
+      display: flex;
+      gap: .65rem;
+      flex-wrap: wrap;
     }
+    .stats-controls input,
+    .stats-controls select {
+      padding: .5rem .85rem;
+      border: 1px solid var(--gray200);
+      border-radius: 8px;
+      font-size: .83rem;
+      font-family: inherit;
+      color: var(--gray800);
+      background: white;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .stats-controls input { min-width: 180px; }
+    .stats-controls input:focus,
+    .stats-controls select:focus { border-color: var(--blue2); }
+
     .stats-table-wrap {
       background: white;
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      overflow: hidden;
+      overflow: auto;
+      max-height: 520px;
     }
     .stats-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: .88rem;
+      font-size: .875rem;
     }
     .stats-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
       background: var(--gray50);
       color: var(--gray600);
-      font-size: .75rem;
-      font-weight: 600;
+      font-size: .72rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: .05em;
-      padding: .75rem 1.25rem;
+      letter-spacing: .06em;
+      padding: .8rem 1.25rem;
       text-align: left;
       border-bottom: 1px solid var(--gray200);
+      white-space: nowrap;
+      user-select: none;
+      cursor: pointer;
     }
     .stats-table thead th.num { text-align: right; }
+    .stats-table thead th.active { color: var(--blue2); }
+    .stats-table thead th .sort-icon { margin-left: .3rem; opacity: .5; font-size: .8em; }
+    .stats-table thead th.active .sort-icon { opacity: 1; }
     .stats-table tbody tr {
       border-bottom: 1px solid var(--gray100);
       transition: background .1s;
     }
     .stats-table tbody tr:last-child { border-bottom: none; }
-    .stats-table tbody tr:hover { background: var(--gray50); }
+    .stats-table tbody tr:hover { background: #F8FAFF; }
     .stats-table td {
-      padding: .85rem 1.25rem;
+      padding: .9rem 1.25rem;
       vertical-align: middle;
     }
     .stats-table td.num {
@@ -207,22 +377,48 @@
       font-weight: 600;
     }
     .stats-cit-name {
-      font-weight: 600;
+      font-weight: 700;
+      font-size: .92rem;
       color: var(--navy);
     }
     .stats-cit-date {
-      font-size: .76rem;
+      font-size: .72rem;
       color: var(--gray400);
-      margin-top: .15rem;
+      margin-top: .2rem;
     }
     .stats-badge {
-      display: inline-block;
-      background: var(--blue-l);
-      color: var(--blue2);
-      font-size: .72rem;
-      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      background: #F1F5F9;
+      color: var(--gray400);
+      font-size: .7rem;
+      font-weight: 600;
       padding: .2rem .55rem;
       border-radius: 4px;
+      letter-spacing: .02em;
+    }
+    .stats-bar-cell {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: .6rem;
+    }
+    .stats-mini-bar {
+      width: 60px;
+      height: 5px;
+      background: var(--gray100);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .stats-mini-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: var(--blue2);
+    }
+    .stats-count-badge {
+      font-size: .82rem;
+      color: var(--gray400);
+      font-weight: 400;
     }
 
     /* ── Directorio ── */
@@ -559,12 +755,85 @@
 
 <!-- ── ESTADÍSTICAS ── -->
 <div class="page" id="page-stats">
-  <div class="stats-header">
-    <h2>Resumen por CIT</h2>
-    <span class="stats-count" id="stats-count"></span>
+  <div class="stats-page-header">
+    <h1>Estadísticas</h1>
+    <p>Distribucion y cobertura de los Centros de Innovacion Territorial en España</p>
   </div>
-  <div class="stats-table-wrap" id="stats-table-wrap">
-    <div class="empty-state"><div style="font-size:2rem;">—</div><p>Cargando datos...</p></div>
+  <div class="stats-kpi-row" id="stats-kpi-row">
+    <div class="stats-kpi-card">
+      <div class="stats-kpi-icon c1">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      </div>
+      <div class="stats-kpi-body">
+        <div class="stats-kpi-label">Centros CIT</div>
+        <div class="stats-kpi-value" id="sk-cit">—</div>
+      </div>
+    </div>
+    <div class="stats-kpi-card">
+      <div class="stats-kpi-icon c2">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      </div>
+      <div class="stats-kpi-body">
+        <div class="stats-kpi-label">Sedes y Antenas</div>
+        <div class="stats-kpi-value" id="sk-sedes">—</div>
+      </div>
+    </div>
+    <div class="stats-kpi-card">
+      <div class="stats-kpi-icon c3">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+      </div>
+      <div class="stats-kpi-body">
+        <div class="stats-kpi-label">Municipios</div>
+        <div class="stats-kpi-value" id="sk-mun">—</div>
+      </div>
+    </div>
+    <div class="stats-kpi-card">
+      <div class="stats-kpi-icon c4">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div class="stats-kpi-body">
+        <div class="stats-kpi-label">Habitantes</div>
+        <div class="stats-kpi-value" id="sk-hab">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-rankings-title">Ranking comparativo</div>
+  <div class="stats-rankings-grid" id="stats-rankings-grid">
+    <div class="ranking-card"><div class="ranking-card-title">Por municipios</div><div id="rank-mun"></div></div>
+    <div class="ranking-card"><div class="ranking-card-title">Por habitantes</div><div id="rank-hab"></div></div>
+    <div class="ranking-card"><div class="ranking-card-title">Por sedes y antenas</div><div id="rank-sed"></div></div>
+  </div>
+
+  <div class="stats-table-header">
+    <div>
+      <div class="stats-table-title">Todos los centros</div>
+      <div class="stats-count-badge" id="stats-count"></div>
+    </div>
+    <div class="stats-controls">
+      <input type="text" id="stats-search" placeholder="Buscar CIT..." oninput="applyStatsFilters()" />
+      <select id="stats-sort" onchange="applyStatsFilters()">
+        <option value="nombre">Ordenar por nombre</option>
+        <option value="municipios">Mas municipios</option>
+        <option value="poblacion">Mas habitantes</option>
+        <option value="sedes">Mas sedes</option>
+      </select>
+    </div>
+  </div>
+  <div class="stats-table-wrap">
+    <table class="stats-table">
+      <thead>
+        <tr>
+          <th onclick="sortStats('nombre')">Centro de Innovacion Territorial<span class="sort-icon" id="sh-nombre">↕</span></th>
+          <th class="num" onclick="sortStats('sedes')">Sedes<span class="sort-icon" id="sh-sedes">↕</span></th>
+          <th class="num" onclick="sortStats('municipios')">Municipios<span class="sort-icon" id="sh-municipios">↕</span></th>
+          <th class="num" onclick="sortStats('poblacion')">Habitantes<span class="sort-icon" id="sh-poblacion">↕</span></th>
+        </tr>
+      </thead>
+      <tbody id="stats-tbody">
+        <tr><td colspan="4" class="empty-state"><p>Cargando datos...</p></td></tr>
+      </tbody>
+    </table>
   </div>
 </div>
 
@@ -727,47 +996,127 @@ async function loadStats() {
   } catch(e) { /* silencioso */ }
 }
 
-// ── Load CITs for stats page ──────────────────────────────────────────────────
+// ── Stats dashboard ───────────────────────────────────────────────────────────
+let _statsSort = 'nombre';
+let _statsAsc  = true;
+
 async function loadCITs() {
-  const wrap = document.getElementById('stats-table-wrap');
   try {
-    const r = await fetch('/api/cits');
-    const d = await r.json();
-    _citData = d.cits || [];
+    const [rs, rc] = await Promise.all([fetch('/api/stats'), fetch('/api/cits')]);
+    const [ds, dc] = await Promise.all([rs.json(), rc.json()]);
+    _citData = dc.cits || [];
+
+    // KPI totals from stats endpoint
+    document.getElementById('sk-cit').textContent   = ds.cit_activos   ?? _citData.length;
+    document.getElementById('sk-sedes').textContent = ds.total_sedes   ?? '—';
+    document.getElementById('sk-mun').textContent   = fmtNum(ds.total_municipios ?? 0);
+    document.getElementById('sk-hab').textContent   = fmtNum(_citData.reduce((s,c)=>s+(c.poblacion||0),0));
+
     if (!_citData.length) {
-      wrap.innerHTML = '<div class="empty-state"><div style="font-size:2rem;">—</div><p>No hay datos CIT cargados. Sube un Excel desde el Panel Admin.</p></div>';
-      document.getElementById('stats-count').textContent = '';
+      document.getElementById('stats-tbody').innerHTML =
+        '<tr><td colspan="4" style="text-align:center;padding:2.5rem;color:var(--gray400);">No hay datos CIT cargados. Sube un Excel desde el Panel Admin.</td></tr>';
       return;
     }
-    document.getElementById('stats-count').textContent = _citData.length + ' centros';
-    const rows = _citData.map(cit => {
-      const fecha = cit.fecha_carga ? cit.fecha_carga.split(' ')[0] : '—';
-      const sinArea = cit.municipios === 0;
-      return `<tr>
-        <td>
-          <div class="stats-cit-name">${cit.nombre}</div>
-          <div class="stats-cit-date">${fecha}</div>
-        </td>
-        <td class="num">${cit.sedes}</td>
-        <td class="num">${sinArea ? '<span class="stats-badge">Sin area</span>' : cit.municipios}</td>
-        <td class="num">${sinArea ? '—' : fmtNum(cit.poblacion)}</td>
-      </tr>`;
-    }).join('');
-    wrap.innerHTML = `
-      <table class="stats-table">
-        <thead>
-          <tr>
-            <th>Centro de Innovación Territorial</th>
-            <th class="num">Sedes</th>
-            <th class="num">Municipios</th>
-            <th class="num">Habitantes</th>
-          </tr>
-        </thead>
-        <tbody>${rows}</tbody>
-      </table>`;
+
+    renderRankings();
+    applyStatsFilters();
   } catch(e) {
-    wrap.innerHTML = '<div class="alert alert-error" style="margin:1rem;">Error cargando datos: ' + e.message + '</div>';
+    document.getElementById('stats-tbody').innerHTML =
+      `<tr><td colspan="4"><div class="alert alert-error" style="margin:1rem;">Error: ${e.message}</div></td></tr>`;
   }
+}
+
+function renderRankings() {
+  function buildRanking(containerId, field, formatter) {
+    const top = [..._citData]
+      .filter(c => c[field] > 0)
+      .sort((a,b) => b[field] - a[field])
+      .slice(0, 5);
+    if (!top.length) { document.getElementById(containerId).innerHTML = '<div style="color:var(--gray400);font-size:.8rem;">Sin datos</div>'; return; }
+    const maxVal = top[0][field];
+    document.getElementById(containerId).innerHTML = top.map((c, i) => `
+      <div class="ranking-row">
+        <span class="ranking-pos">${i+1}</span>
+        <span class="ranking-name" title="${c.nombre}">${c.nombre}</span>
+        <div class="ranking-bar-wrap">
+          <div class="ranking-bar-fill" style="width:${Math.round(c[field]/maxVal*100)}%"></div>
+        </div>
+        <span class="ranking-val">${formatter(c[field])}</span>
+      </div>`).join('');
+  }
+  buildRanking('rank-mun', 'municipios', n => n);
+  buildRanking('rank-hab', 'poblacion',  n => fmtNum(n));
+  buildRanking('rank-sed', 'sedes',      n => n);
+}
+
+function sortStats(col) {
+  if (_statsSort === col) { _statsAsc = !_statsAsc; }
+  else { _statsSort = col; _statsAsc = col === 'nombre'; }
+  document.getElementById('stats-sort').value = col;
+  applyStatsFilters();
+}
+
+function applyStatsFilters() {
+  const search  = (document.getElementById('stats-search').value || '').toLowerCase();
+  const sortSel = document.getElementById('stats-sort').value;
+  if (sortSel !== _statsSort) { _statsSort = sortSel; _statsAsc = sortSel === 'nombre'; }
+
+  // Update sort icons
+  ['nombre','sedes','municipios','poblacion'].forEach(col => {
+    const el = document.getElementById('sh-' + col);
+    const th = el?.parentElement;
+    if (!el) return;
+    if (col === _statsSort) {
+      el.textContent = _statsAsc ? '↑' : '↓';
+      th.classList.add('active');
+    } else {
+      el.textContent = '↕';
+      th.classList.remove('active');
+    }
+  });
+
+  let data = _citData.filter(c =>
+    !search || c.nombre.toLowerCase().includes(search)
+  );
+
+  data = data.sort((a, b) => {
+    const av = a[_statsSort] ?? '';
+    const bv = b[_statsSort] ?? '';
+    const cmp = typeof av === 'string' ? av.localeCompare(bv, 'es') : (av - bv);
+    return _statsAsc ? cmp : -cmp;
+  });
+
+  document.getElementById('stats-count').textContent =
+    data.length + ' centro' + (data.length !== 1 ? 's' : '');
+
+  const maxMun = Math.max(..._citData.map(c=>c.municipios||0), 1);
+  const maxHab = Math.max(..._citData.map(c=>c.poblacion||0), 1);
+
+  document.getElementById('stats-tbody').innerHTML = data.length
+    ? data.map(cit => {
+        const sinArea = cit.municipios === 0;
+        const fecha   = cit.fecha_carga ? cit.fecha_carga.split(' ')[0] : '—';
+        const pctMun  = Math.round((cit.municipios||0)/maxMun*100);
+        const pctHab  = Math.round((cit.poblacion||0)/maxHab*100);
+        return `<tr>
+          <td>
+            <div class="stats-cit-name">${cit.nombre}</div>
+            <div class="stats-cit-date">${fecha}</div>
+          </td>
+          <td class="num">${cit.sedes}</td>
+          <td class="num">
+            ${sinArea
+              ? '<span class="stats-badge">Sin area</span>'
+              : `<div class="stats-bar-cell"><div class="stats-mini-bar"><div class="stats-mini-bar-fill" style="width:${pctMun}%"></div></div>${cit.municipios}</div>`}
+          </td>
+          <td class="num">
+            ${sinArea
+              ? '—'
+              : `<div class="stats-bar-cell"><div class="stats-mini-bar"><div class="stats-mini-bar-fill" style="width:${pctHab}%"></div></div>${fmtNum(cit.poblacion)}</div>`}
+          </td>
+        </tr>`;
+      }).join('')
+    : '<tr><td colspan="4" style="text-align:center;padding:2rem;color:var(--gray400);">Sin resultados para la busqueda actual.</td></tr>';
 }
 
 // ── Directorio ─────────────────────────────────────────────────────────────────
