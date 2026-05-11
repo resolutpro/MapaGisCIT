@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "FUbd_vuu2F4ODqEuy8gz5"
+uri = "file://CIT_Mapper_Guia_de_uso.docx"
+type = "word_document"
+title = "CIT Mapper — Guía de uso"
