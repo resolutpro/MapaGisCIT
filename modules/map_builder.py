@@ -252,38 +252,19 @@ class MapBuilder:
                 icon = 'building' if sede['tipo'] == 'principal' else 'home'
                 tooltip_txt = f"[{tipo_label}] {sede['tipo'].title()}: {sede['nombre']}"
                 
-                if es_protocolo:
-                    # Marcador hueco (anillo) para protocolos
-                    div_html = (
-                        f'<div style="width:26px;height:26px;border-radius:50%;'
-                        f'background:#ffffff;border:3px solid {color_sede};'
-                        f'box-shadow:0 1px 4px rgba(0,0,0,.35);'
-                        f'display:flex;align-items:center;justify-content:center;">'
-                        f'<div style="width:8px;height:8px;border-radius:50%;'
-                        f'background:{color_sede};opacity:.55;"></div>'
-                        f'</div>'
+                # Mismo pin para convenios y protocolos.
+                # Diferenciación por color: convenios = colores vivos,
+                # protocolos = gris/negro (mantiene coherencia visual).
+                folium.Marker(
+                    location=sede_coords,
+                    popup=folium.Popup(popup_sede, max_width=300),
+                    tooltip=tooltip_txt,
+                    icon=folium.Icon(
+                        color=color,
+                        icon=icon,
+                        prefix='fa'
                     )
-                    folium.Marker(
-                        location=sede_coords,
-                        popup=folium.Popup(popup_sede, max_width=300),
-                        tooltip=tooltip_txt,
-                        icon=folium.DivIcon(
-                            icon_size=(26, 26),
-                            icon_anchor=(13, 13),
-                            html=div_html
-                        )
-                    ).add_to(sede_group)
-                else:
-                    folium.Marker(
-                        location=sede_coords,
-                        popup=folium.Popup(popup_sede, max_width=300),
-                        tooltip=tooltip_txt,
-                        icon=folium.Icon(
-                            color=color,
-                            icon=icon,
-                            prefix='fa'
-                        )
-                    ).add_to(sede_group)
+                ).add_to(sede_group)
                 
                 # Crear área específica para cada sede con sus municipios asignados
                 municipios_sede = [m for m in cit_data['municipios'] 
@@ -529,12 +510,11 @@ class MapBuilder:
           </div>
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
             <div style="width:14px;height:14px;border-radius:50%;background:#0066FF;flex-shrink:0;"></div>
-            <span style="color:#374151;">Sede convenio (sólida)</span>
+            <span style="color:#374151;">Sede convenio (color vivo)</span>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
-            <div style="width:14px;height:14px;border-radius:50%;background:#fff;
-                        border:2px solid #374151;box-sizing:border-box;flex-shrink:0;"></div>
-            <span style="color:#374151;">Sede protocolo (hueca, gris)</span>
+            <div style="width:14px;height:14px;border-radius:50%;background:#374151;flex-shrink:0;"></div>
+            <span style="color:#374151;">Sede protocolo (gris/negro)</span>
           </div>
           <div style="margin-top:9px;padding-top:7px;border-top:1px solid #f0f0f0;
                       color:#9CA3AF;font-size:10.5px;">
