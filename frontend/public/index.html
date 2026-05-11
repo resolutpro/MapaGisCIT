@@ -1315,6 +1315,18 @@
           <div class="file-name" id="cit-fname"></div>
         </div>
 
+        <div class="form-group" style="margin-top:.75rem;">
+          <label>Tipo de acuerdo</label>
+          <div style="display:flex;gap:1.5rem;margin-top:.4rem;">
+            <label style="display:flex;align-items:center;gap:.4rem;font-weight:500;cursor:pointer;">
+              <input type="radio" name="cit-tipo" value="convenio" checked /> Convenio
+            </label>
+            <label style="display:flex;align-items:center;gap:.4rem;font-weight:500;cursor:pointer;">
+              <input type="radio" name="cit-tipo" value="protocolo" /> Protocolo
+            </label>
+          </div>
+        </div>
+
         <div class="checkbox-group" style="margin-top:.75rem;">
           <input type="checkbox" id="cit-filtrar" checked />
           <label for="cit-filtrar">Filtrar municipios por distancia a la sede</label>
@@ -1887,10 +1899,14 @@ async function uploadCIT() {
   const filtrar = document.getElementById('cit-filtrar').checked;
   const radio   = document.getElementById('cit-radio').value;
 
+  const tipoEl = document.querySelector('input[name="cit-tipo"]:checked');
+  const tipo = tipoEl ? tipoEl.value : 'convenio';
+
   const fd = new FormData();
   fd.append('file', _citFile);
   fd.append('filtrar_radio', filtrar ? 'true' : 'false');
   fd.append('radio_km', radio);
+  fd.append('tipo_acuerdo', tipo);
 
   showSpinner('Geocodificando municipios... Esto puede tardar varios minutos.');
   btn.disabled = true;

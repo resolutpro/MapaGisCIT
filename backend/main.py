@@ -139,6 +139,7 @@ async def get_cits():
                 "municipios": len(municipios_en_area),
                 "poblacion": poblacion,
                 "fecha_carga": cit.get("fecha_carga", ""),
+                "tipo_acuerdo": cit.get("tipo_acuerdo", "convenio"),
                 "gradient": gradients[i % len(gradients)],
                 "municipios_detalle": municipios_en_area[:5],
             })
@@ -245,6 +246,7 @@ async def upload_cit(
     file: UploadFile = File(...),
     filtrar_radio: str = Form("true"),
     radio_km: str = Form("30"),
+    tipo_acuerdo: str = Form("convenio"),
 ):
     try:
         contents = await file.read()
@@ -290,6 +292,7 @@ async def upload_cit(
             sedes_data=sedes_procesadas,
             municipios_data=municipios_con_area,
             radio_influencia=float(radio_km),
+            tipo_acuerdo=tipo_acuerdo,
         )
         _map_cache.clear()
 

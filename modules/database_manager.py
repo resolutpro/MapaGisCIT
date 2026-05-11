@@ -50,6 +50,9 @@ class CITData(Base):
     # Configuración del procesamiento
     radio_influencia = Column(Float, default=30.0)
     
+    # Tipo de acuerdo: 'convenio' (por defecto) o 'protocolo'
+    tipo_acuerdo = Column(String(20), default='convenio')
+    
     # Metadatos adicionales
     total_municipios = Column(Integer)
     total_sedes = Column(Integer)
@@ -85,6 +88,7 @@ def _get_cached_cit_data(db_url: str, cache_key: str) -> List[Dict]:
                 'sedes': record.sedes_data,
                 'municipios': record.municipios_data,
                 'radio_influencia': record.radio_influencia,
+                'tipo_acuerdo': record.tipo_acuerdo or 'convenio',
                 'total_municipios': record.total_municipios,
                 'total_sedes': record.total_sedes,
                 'municipios_geocodificados': record.municipios_geocodificados,
@@ -116,13 +120,33 @@ class DatabaseManager:
         
         # Crear tablas si no existen
         Base.metadata.create_all(bind=self.engine)
+        
+        # Migración: añadir columna tipo_acuerdo si no existe (para BDs antiguas)
+        self._migrate_add_tipo_acuerdo()
+    
+    def _migrate_add_tipo_acuerdo(self):
+        """Añade la columna tipo_acuerdo a cit_data si no existe (idempotente)."""
+        from sqlalchemy import text
+        try:
+            with self.engine.begin() as conn:
+                conn.execute(text(
+                    "ALTER TABLE cit_data "
+                    "ADD COLUMN IF NOT EXISTS tipo_acuerdo VARCHAR(20) DEFAULT 'convenio'"
+                ))
+                conn.execute(text(
+                    "UPDATE cit_data SET tipo_acuerdo = 'convenio' "
+                    "WHERE tipo_acuerdo IS NULL"
+                ))
+        except Exception:
+            pass
     
     def save_cit_data(self, 
                       nombre_cit: str,
                       archivo_original: str,
                       sedes_data: List[Dict],
                       municipios_data: List[Dict],
-                      radio_influencia: float = 30.0) -> int:
+                      radio_influencia: float = 30.0,
+                      tipo_acuerdo: str = 'convenio') -> int:
         """
         Guarda datos de un CIT en la base de datos
         """
@@ -138,6 +162,9 @@ class DatabaseManager:
             
             # Crear nuevo registro
             municipios_geocodificados = len([m for m in municipios_data if 'coordenadas' in m])
+            tipo_norm = (tipo_acuerdo or 'convenio').strip().lower()
+            if tipo_norm not in ('convenio', 'protocolo'):
+                tipo_norm = 'convenio'
             
             cit_record = CITData(
                 nombre_cit=nombre_cit,
@@ -145,6 +172,7 @@ class DatabaseManager:
                 sedes_data=sedes_data,
                 municipios_data=municipios_data,
                 radio_influencia=radio_influencia,
+                tipo_acuerdo=tipo_norm,
                 total_municipios=len(municipios_data),
                 total_sedes=len(sedes_data),
                 municipios_geocodificados=municipios_geocodificados

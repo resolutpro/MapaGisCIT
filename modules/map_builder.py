@@ -49,23 +49,35 @@ class MapBuilder:
             min_zoom=6
         )
         
-        # Añadir controles de capas
-        sede_group = folium.FeatureGroup(name="Sedes CIT")
-        areas_group = folium.FeatureGroup(name="Áreas de Influencia")
+        # Añadir controles de capas (separados por tipo de acuerdo)
+        sede_convenio_group = folium.FeatureGroup(name="CIT Convenio - Sedes")
+        areas_convenio_group = folium.FeatureGroup(name="CIT Convenio - Áreas")
+        sede_protocolo_group = folium.FeatureGroup(name="CIT Protocolo - Sedes")
+        areas_protocolo_group = folium.FeatureGroup(name="CIT Protocolo - Áreas")
         municipios_dentro_group = folium.FeatureGroup(name="Municipios en Área")
         municipios_fuera_group = folium.FeatureGroup(name="Municipios fuera de Área", show=False)
         
         # Procesar cada CIT
         for i, cit_data in enumerate(cit_data_list):
+            tipo = (cit_data.get('tipo_acuerdo') or 'convenio').lower()
+            if tipo == 'protocolo':
+                sede_group = sede_protocolo_group
+                areas_group = areas_protocolo_group
+            else:
+                sede_group = sede_convenio_group
+                areas_group = areas_convenio_group
             self._add_cit_to_map(
                 mapa, cit_data, i,
                 sede_group, areas_group,
-                municipios_dentro_group, municipios_fuera_group
+                municipios_dentro_group, municipios_fuera_group,
+                tipo_acuerdo=tipo
             )
         
         # Añadir grupos al mapa
-        sede_group.add_to(mapa)
-        areas_group.add_to(mapa)
+        sede_convenio_group.add_to(mapa)
+        areas_convenio_group.add_to(mapa)
+        sede_protocolo_group.add_to(mapa)
+        areas_protocolo_group.add_to(mapa)
         municipios_dentro_group.add_to(mapa)
         municipios_fuera_group.add_to(mapa)
         
@@ -102,7 +114,7 @@ class MapBuilder:
         ]
         return colores_sedes[index % len(colores_sedes)]
     
-    def _crear_area_municipios_sede(self, municipios_coords, sede_coords, areas_group, nombre_sede, color):
+    def _crear_area_municipios_sede(self, municipios_coords, sede_coords, areas_group, nombre_sede, color, tipo_acuerdo='convenio'):
         """
         Crea un área de influencia específica para una sede basada en sus municipios
         IMPORTANTE: Siempre incluye las coordenadas de la sede CIT en el área
@@ -128,15 +140,16 @@ class MapBuilder:
                 nuevo_punto = [punto[0] + dx * 0.10, punto[1] + dy * 0.10]
                 hull_expandido.append(nuevo_punto)
             
+            es_protocolo = (tipo_acuerdo or 'convenio').lower() == 'protocolo'
             folium.Polygon(
                 locations=hull_expandido,
-                popup=f"Área de influencia: {nombre_sede}<br>Municipios incluidos: {len(municipios_coords)}<br>Sede CIT incluida",
+                popup=f"Área de influencia: {nombre_sede}<br>Tipo: {'Protocolo' if es_protocolo else 'Convenio'}<br>Municipios incluidos: {len(municipios_coords)}<br>Sede CIT incluida",
                 color=color,
                 fillColor=color,
-                fillOpacity=0.15,  # Menor opacidad para reducir superposición
-                weight=3,  # Contorno más grueso
-                opacity=0.9,  # Contorno más visible
-                dashArray="5, 5",  # Líneas discontinuas para diferenciación
+                fillOpacity=0.0 if es_protocolo else 0.15,
+                weight=3 if es_protocolo else 3,
+                opacity=0.95,
+                dashArray="2, 6" if es_protocolo else "5, 5",
                 smoothFactor=1.0
             ).add_to(areas_group)
             
@@ -161,15 +174,16 @@ class MapBuilder:
                 [min(lats) - lat_margin, min(lons) - lon_margin]   # SW
             ]
             
+            es_protocolo = (tipo_acuerdo or 'convenio').lower() == 'protocolo'
             folium.Polygon(
                 locations=rectangulo,
-                popup=f"Área aproximada: {nombre_sede}<br>Municipios: {len(municipios_coords)}<br>Sede CIT incluida",
+                popup=f"Área aproximada: {nombre_sede}<br>Tipo: {'Protocolo' if es_protocolo else 'Convenio'}<br>Municipios: {len(municipios_coords)}<br>Sede CIT incluida",
                 color=color,
                 fillColor=color,
-                fillOpacity=0.12,  # Menor opacidad
-                weight=3,  # Contorno más grueso
-                opacity=0.8,  # Contorno más visible
-                dashArray="8, 4",  # Líneas discontinuas diferentes
+                fillOpacity=0.0 if es_protocolo else 0.12,
+                weight=3,
+                opacity=0.9,
+                dashArray="2, 6" if es_protocolo else "8, 4",
                 smoothFactor=1.0
             ).add_to(areas_group)
     
@@ -177,12 +191,15 @@ class MapBuilder:
                        sede_group: folium.FeatureGroup,
                        areas_group: folium.FeatureGroup,
                        municipios_dentro_group: folium.FeatureGroup,
-                       municipios_fuera_group: folium.FeatureGroup):
+                       municipios_fuera_group: folium.FeatureGroup,
+                       tipo_acuerdo: str = 'convenio'):
         """
         Añade un CIT específico al mapa con todos sus elementos
         """
         radio_km = cit_data['radio_influencia']
         nombre_cit = cit_data.get('nombre_cit', cit_data.get('nombre_sede', 'CIT'))
+        es_protocolo = (tipo_acuerdo or 'convenio').lower() == 'protocolo'
+        tipo_label = 'Protocolo' if es_protocolo else 'Convenio'
         
         # Añadir marcadores para todas las sedes
         if 'sedes' in cit_data and cit_data['sedes']:
@@ -192,7 +209,8 @@ class MapBuilder:
                 popup_sede = f"""
                 <b>{sede['nombre']}</b><br>
                 <b>CIT:</b> {nombre_cit}<br>
-                <b>Tipo:</b> {sede['tipo']}<br>
+                <b>Acuerdo:</b> {tipo_label}<br>
+                <b>Tipo sede:</b> {sede['tipo']}<br>
                 <b>Coordenadas:</b> {sede_coords[0]:.4f}, {sede_coords[1]:.4f}<br>
                 <b>Radio influencia:</b> {radio_km} km<br>
                 <b>Municipios totales:</b> {len(cit_data['municipios'])}
@@ -215,17 +233,40 @@ class MapBuilder:
                 }
                 color = color_map.get(color_sede, 'red')
                 icon = 'building' if sede['tipo'] == 'principal' else 'home'
+                tooltip_txt = f"[{tipo_label}] {sede['tipo'].title()}: {sede['nombre']}"
                 
-                folium.Marker(
-                    location=sede_coords,
-                    popup=folium.Popup(popup_sede, max_width=300),
-                    tooltip=f"{sede['tipo'].title()}: {sede['nombre']}",
-                    icon=folium.Icon(
-                        color=color,
-                        icon=icon,
-                        prefix='fa'
+                if es_protocolo:
+                    # Marcador hueco (anillo) para protocolos
+                    div_html = (
+                        f'<div style="width:26px;height:26px;border-radius:50%;'
+                        f'background:#ffffff;border:3px solid {color_sede};'
+                        f'box-shadow:0 1px 4px rgba(0,0,0,.35);'
+                        f'display:flex;align-items:center;justify-content:center;">'
+                        f'<div style="width:8px;height:8px;border-radius:50%;'
+                        f'background:{color_sede};opacity:.55;"></div>'
+                        f'</div>'
                     )
-                ).add_to(sede_group)
+                    folium.Marker(
+                        location=sede_coords,
+                        popup=folium.Popup(popup_sede, max_width=300),
+                        tooltip=tooltip_txt,
+                        icon=folium.DivIcon(
+                            icon_size=(26, 26),
+                            icon_anchor=(13, 13),
+                            html=div_html
+                        )
+                    ).add_to(sede_group)
+                else:
+                    folium.Marker(
+                        location=sede_coords,
+                        popup=folium.Popup(popup_sede, max_width=300),
+                        tooltip=tooltip_txt,
+                        icon=folium.Icon(
+                            color=color,
+                            icon=icon,
+                            prefix='fa'
+                        )
+                    ).add_to(sede_group)
                 
                 # Crear área específica para cada sede con sus municipios asignados
                 municipios_sede = [m for m in cit_data['municipios'] 
@@ -238,7 +279,7 @@ class MapBuilder:
                     if len(municipios_coords) >= 3:
                         # Crear polígono específico para esta sede
                         color_sede = self._get_color_for_sede(i)
-                        self._crear_area_municipios_sede(municipios_coords, sede_coords, areas_group, sede['nombre'], color_sede)
+                        self._crear_area_municipios_sede(municipios_coords, sede_coords, areas_group, sede['nombre'], color_sede, tipo_acuerdo=tipo_acuerdo)
                     elif len(municipios_coords) > 0:
                         # Si hay pocos municipios, usar círculo pequeño
                         centro_mun = [
@@ -251,12 +292,13 @@ class MapBuilder:
                         folium.Circle(
                             location=centro_mun,
                             radius=radio_pequeno * 1000,
-                            popup=f"Área de {sede['nombre']}<br>Municipios: {len(municipios_sede)}<br>Radio: {radio_pequeno:.1f} km",
+                            popup=f"Área de {sede['nombre']}<br>Tipo: {tipo_label}<br>Municipios: {len(municipios_sede)}<br>Radio: {radio_pequeno:.1f} km",
                             color=color_sede,
                             fillColor=color_sede,
-                            fillOpacity=0.25,
-                            weight=2,
-                            opacity=0.8
+                            fillOpacity=0.0 if es_protocolo else 0.25,
+                            weight=3 if es_protocolo else 2,
+                            opacity=0.9,
+                            dashArray="2, 6" if es_protocolo else None
                         ).add_to(areas_group)
         else:
             # Compatibilidad con formato anterior
@@ -272,7 +314,7 @@ class MapBuilder:
             
             if len(municipios_coords) >= 3:
                 # Crear polígono que envuelve todos los municipios (formato anterior)
-                self._crear_area_municipios_sede(municipios_coords, sede_coords, areas_group, nombre_cit, self.colors['area_influencia'])
+                self._crear_area_municipios_sede(municipios_coords, sede_coords, areas_group, nombre_cit, self.colors['area_influencia'], tipo_acuerdo=tipo_acuerdo)
             elif municipios_coords:
                 # Centro de los municipios existentes
                 centro_mun = [
@@ -454,10 +496,28 @@ class MapBuilder:
                         box-shadow:0 0 0 1px #f39c12;flex-shrink:0;margin-left:1px;"></div>
             <span style="color:#374151;">Municipio fuera de área</span>
           </div>
+          <div style="margin-top:9px;padding-top:7px;border-top:1px solid #f0f0f0;
+                      font-weight:700;color:#0F2744;font-size:11.5px;margin-bottom:6px;">
+            Tipo de acuerdo
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <div style="width:22px;height:10px;border:2px solid #3498db;border-radius:2px;
+                        background:rgba(52,152,219,.18);flex-shrink:0;"></div>
+            <span style="color:#374151;">Convenio (área rellena)</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <div style="width:22px;height:10px;border:2px dashed #3498db;border-radius:2px;
+                        background:transparent;flex-shrink:0;"></div>
+            <span style="color:#374151;">Protocolo (solo borde)</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <div style="width:14px;height:14px;border-radius:50%;background:#3498db;flex-shrink:0;"></div>
+            <span style="color:#374151;">Sede convenio (sólida)</span>
+          </div>
           <div style="display:flex;align-items:center;gap:8px;">
-            <div style="width:22px;height:8px;border:2px dashed #3498db;border-radius:2px;
-                        background:rgba(52,152,219,.12);flex-shrink:0;"></div>
-            <span style="color:#374151;">Área de influencia</span>
+            <div style="width:14px;height:14px;border-radius:50%;background:#fff;
+                        border:2px solid #3498db;box-sizing:border-box;flex-shrink:0;"></div>
+            <span style="color:#374151;">Sede protocolo (hueca)</span>
           </div>
           <div style="margin-top:9px;padding-top:7px;border-top:1px solid #f0f0f0;
                       color:#9CA3AF;font-size:10.5px;">
