@@ -96,10 +96,22 @@ class MapBuilder:
         
         return mapa
     
-    def _get_color_for_sede(self, index):
+    def _get_color_for_sede(self, index, tipo_acuerdo='convenio'):
         """
-        Retorna un color diferente para cada sede - colores muy diferenciados
+        Retorna un color diferente para cada sede - colores muy diferenciados.
+        Los protocolos usan una paleta gris/neutra para distinguirse claramente
+        de los convenios (que son coloridos).
         """
+        if (tipo_acuerdo or 'convenio').lower() == 'protocolo':
+            colores_protocolo = [
+                '#374151',  # Gris pizarra oscuro
+                '#1F2937',  # Casi negro
+                '#4B5563',  # Gris medio
+                '#6B7280',  # Gris claro
+                '#111827',  # Negro azulado
+            ]
+            return colores_protocolo[index % len(colores_protocolo)]
+        
         colores_sedes = [
             '#FF0000',  # Rojo brillante
             '#0066FF',  # Azul intenso
@@ -217,7 +229,7 @@ class MapBuilder:
                 """
                 
                 # Usar color específico para cada sede
-                color_sede = self._get_color_for_sede(i)
+                color_sede = self._get_color_for_sede(i, tipo_acuerdo=tipo_acuerdo)
                 # Mapear colores hex a colores de iconos de Folium
                 color_map = {
                     '#FF0000': 'red',         # Rojo brillante
@@ -229,7 +241,12 @@ class MapBuilder:
                     '#00CCCC': 'lightblue',   # Cyan
                     '#FF0099': 'pink',        # Magenta -> rosa
                     '#006633': 'darkgreen',   # Verde oscuro
-                    '#CC0000': 'red'          # Rojo oscuro
+                    '#CC0000': 'red',         # Rojo oscuro
+                    '#374151': 'gray',
+                    '#1F2937': 'black',
+                    '#4B5563': 'gray',
+                    '#6B7280': 'lightgray',
+                    '#111827': 'black',
                 }
                 color = color_map.get(color_sede, 'red')
                 icon = 'building' if sede['tipo'] == 'principal' else 'home'
@@ -278,7 +295,7 @@ class MapBuilder:
                     
                     if len(municipios_coords) >= 3:
                         # Crear polígono específico para esta sede
-                        color_sede = self._get_color_for_sede(i)
+                        color_sede = self._get_color_for_sede(i, tipo_acuerdo=tipo_acuerdo)
                         self._crear_area_municipios_sede(municipios_coords, sede_coords, areas_group, sede['nombre'], color_sede, tipo_acuerdo=tipo_acuerdo)
                     elif len(municipios_coords) > 0:
                         # Si hay pocos municipios, usar círculo pequeño
@@ -287,7 +304,7 @@ class MapBuilder:
                             sum(coord[1] for coord in municipios_coords) / len(municipios_coords)
                         ]
                         radio_pequeno = min(15, radio_km * 0.3)
-                        color_sede = self._get_color_for_sede(i)
+                        color_sede = self._get_color_for_sede(i, tipo_acuerdo=tipo_acuerdo)
                         
                         folium.Circle(
                             location=centro_mun,
@@ -362,7 +379,7 @@ class MapBuilder:
         sede_colors = {}
         if 'sedes' in cit_data and cit_data['sedes']:
             for i, sede in enumerate(cit_data['sedes']):
-                color_hex = self._get_color_for_sede(i)
+                color_hex = self._get_color_for_sede(i, tipo_acuerdo=tipo_acuerdo)
                 sede_colors[sede['nombre']] = color_hex
                 # DEBUG: También añadir variaciones posibles del nombre
                 nombre_limpio = sede['nombre'].strip().lower()
@@ -501,23 +518,23 @@ class MapBuilder:
             Tipo de acuerdo
           </div>
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-            <div style="width:22px;height:10px;border:2px solid #3498db;border-radius:2px;
-                        background:rgba(52,152,219,.18);flex-shrink:0;"></div>
-            <span style="color:#374151;">Convenio (área rellena)</span>
+            <div style="width:22px;height:10px;border:2px solid #0066FF;border-radius:2px;
+                        background:rgba(0,102,255,.18);flex-shrink:0;"></div>
+            <span style="color:#374151;">Convenio (color + relleno)</span>
           </div>
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-            <div style="width:22px;height:10px;border:2px dashed #3498db;border-radius:2px;
+            <div style="width:22px;height:10px;border:2px dashed #374151;border-radius:2px;
                         background:transparent;flex-shrink:0;"></div>
-            <span style="color:#374151;">Protocolo (solo borde)</span>
+            <span style="color:#374151;">Protocolo (gris, solo borde)</span>
           </div>
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-            <div style="width:14px;height:14px;border-radius:50%;background:#3498db;flex-shrink:0;"></div>
+            <div style="width:14px;height:14px;border-radius:50%;background:#0066FF;flex-shrink:0;"></div>
             <span style="color:#374151;">Sede convenio (sólida)</span>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
             <div style="width:14px;height:14px;border-radius:50%;background:#fff;
-                        border:2px solid #3498db;box-sizing:border-box;flex-shrink:0;"></div>
-            <span style="color:#374151;">Sede protocolo (hueca)</span>
+                        border:2px solid #374151;box-sizing:border-box;flex-shrink:0;"></div>
+            <span style="color:#374151;">Sede protocolo (hueca, gris)</span>
           </div>
           <div style="margin-top:9px;padding-top:7px;border-top:1px solid #f0f0f0;
                       color:#9CA3AF;font-size:10.5px;">
