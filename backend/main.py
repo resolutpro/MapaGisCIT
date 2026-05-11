@@ -320,7 +320,14 @@ async def serve_logo():
 @app.get("/{full_path:path}", response_class=HTMLResponse)
 async def serve_frontend(full_path: str, request: Request):
     if FRONTEND_HTML.exists():
-        return HTMLResponse(content=FRONTEND_HTML.read_text(encoding="utf-8"))
+        return HTMLResponse(
+            content=FRONTEND_HTML.read_text(encoding="utf-8"),
+            headers={
+                "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+                "Pragma": "no-cache",
+                "Expires": "0",
+            },
+        )
     return HTMLResponse(content="<h1>Frontend no encontrado</h1>", status_code=404)
 
 
