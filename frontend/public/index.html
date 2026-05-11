@@ -1914,10 +1914,15 @@ async function uploadCIT() {
 
   try {
     const r = await fetch('/api/admin/upload-cit', { method: 'POST', body: fd });
-    const d = await r.json();
+    const ct = r.headers.get('content-type') || '';
+    const raw = await r.text();
+    let d = {};
+    if (ct.includes('application/json')) {
+      try { d = JSON.parse(raw); } catch(_) { d = {}; }
+    }
     hideSpinner();
 
-    if (r.ok) {
+    if (r.ok && d.success) {
       msg.innerHTML = alertHtml(
         `"${d.nombre_cit}" guardado: ${d.municipios_incluidos} municipios en ${d.sedes} sede(s).`,
         'success'
@@ -1928,11 +1933,26 @@ async function uploadCIT() {
       loadStats();
       _citData = [];
     } else {
-      msg.innerHTML = alertHtml('Error: ' + (d.detail || 'Error desconocido'), 'error');
+      let errorMsg;
+      if (d.detail) {
+        errorMsg = d.detail;
+      } else if (r.status === 502 || r.status === 504) {
+        errorMsg = 'El servidor tardó demasiado en responder (timeout del proxy). Si el Excel tiene muchos municipios, intenta dividirlo o reducir el radio.';
+      } else if (r.status === 413) {
+        errorMsg = 'El archivo es demasiado grande para subirse.';
+      } else if (r.status === 0) {
+        errorMsg = 'No se pudo conectar con el servidor.';
+      } else {
+        errorMsg = `Respuesta inesperada del servidor (HTTP ${r.status}). Vuelve a intentarlo.`;
+      }
+      msg.innerHTML = alertHtml('Error: ' + errorMsg, 'error');
     }
   } catch(e) {
     hideSpinner();
-    msg.innerHTML = alertHtml('Error de conexión: ' + e.message, 'error');
+    msg.innerHTML = alertHtml(
+      'Error de conexión: ' + e.message + '. Esto suele pasar si el servidor se reinició o si la subida tardó demasiado. Vuelve a intentarlo.',
+      'error'
+    );
   } finally {
     btn.disabled = !_citFile;
   }
