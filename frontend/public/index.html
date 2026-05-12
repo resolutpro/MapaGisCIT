@@ -314,6 +314,40 @@
       margin-bottom: .35rem;
       white-space: nowrap;
     }
+    .stats-kpi-breakdown {
+      font-size: .72rem;
+      color: var(--gray400);
+      margin-top: .35rem;
+      display: flex;
+      gap: .55rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .stats-kpi-breakdown .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      padding: 1px 7px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: .7rem;
+      line-height: 1.4;
+    }
+    .stats-kpi-breakdown .pill.conv { background: #DBEAFE; color: #1E40AF; }
+    .stats-kpi-breakdown .pill.prot { background: #E5E7EB; color: #1F2937; }
+    .tipo-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+      vertical-align: middle;
+      margin-left: .5rem;
+    }
+    .tipo-badge.conv { background: #DBEAFE; color: #1E40AF; }
+    .tipo-badge.prot { background: #E5E7EB; color: #1F2937; }
     .stats-kpi-value {
       font-size: 1.9rem;
       font-weight: 800;
@@ -1174,6 +1208,7 @@
       <div class="stats-kpi-body">
         <div class="stats-kpi-label">Centros CIT</div>
         <div class="stats-kpi-value" id="sk-cit">—</div>
+        <div class="stats-kpi-breakdown" id="sk-cit-bd"></div>
       </div>
     </div>
     <div class="stats-kpi-card">
@@ -1183,6 +1218,7 @@
       <div class="stats-kpi-body">
         <div class="stats-kpi-label">Sedes y Antenas</div>
         <div class="stats-kpi-value" id="sk-sedes">—</div>
+        <div class="stats-kpi-breakdown" id="sk-sedes-bd"></div>
       </div>
     </div>
     <div class="stats-kpi-card">
@@ -1192,6 +1228,7 @@
       <div class="stats-kpi-body">
         <div class="stats-kpi-label">Municipios</div>
         <div class="stats-kpi-value" id="sk-mun">—</div>
+        <div class="stats-kpi-breakdown" id="sk-mun-bd"></div>
       </div>
     </div>
     <div class="stats-kpi-card">
@@ -1201,6 +1238,7 @@
       <div class="stats-kpi-body">
         <div class="stats-kpi-label">Habitantes</div>
         <div class="stats-kpi-value" id="sk-hab">—</div>
+        <div class="stats-kpi-breakdown" id="sk-hab-bd"></div>
       </div>
     </div>
   </div>
@@ -1219,6 +1257,11 @@
     </div>
     <div class="stats-controls">
       <input type="text" id="stats-search" placeholder="Buscar CIT..." oninput="_statsPage=1;applyStatsFilters()" />
+      <select id="stats-tipo" onchange="_statsPage=1;applyStatsFilters()">
+        <option value="">Todos los tipos</option>
+        <option value="convenio">Solo Convenio</option>
+        <option value="protocolo">Solo Protocolo</option>
+      </select>
       <select id="stats-sort" onchange="applyStatsFilters()">
         <option value="nombre">Ordenar por nombre</option>
         <option value="municipios">Más municipios</option>
@@ -1232,6 +1275,7 @@
       <thead>
         <tr>
           <th onclick="sortStats('nombre')">Centro de Innovacion Territorial<span class="sort-icon" id="sh-nombre">↕</span></th>
+          <th onclick="sortStats('tipo_acuerdo')">Tipo<span class="sort-icon" id="sh-tipo_acuerdo">↕</span></th>
           <th class="num" onclick="sortStats('sedes')">Sedes<span class="sort-icon" id="sh-sedes">↕</span></th>
           <th class="num" onclick="sortStats('municipios')">Municipios<span class="sort-icon" id="sh-municipios">↕</span></th>
           <th class="num" onclick="sortStats('poblacion')">Habitantes<span class="sort-icon" id="sh-poblacion">↕</span></th>
@@ -1239,7 +1283,7 @@
         </tr>
       </thead>
       <tbody id="stats-tbody">
-        <tr><td colspan="5" class="empty-state"><p>Cargando datos...</p></td></tr>
+        <tr><td colspan="6" class="empty-state"><p>Cargando datos...</p></td></tr>
       </tbody>
     </table>
   </div>
@@ -1463,9 +1507,19 @@ async function loadCITs() {
     document.getElementById('sk-mun').textContent   = fmtNum(ds.total_municipios ?? 0);
     document.getElementById('sk-hab').textContent   = fmtNum(_citData.reduce((s,c)=>s+(c.poblacion||0),0));
 
+    // Desgloses convenio / protocolo bajo cada KPI
+    const habConv = _citData.filter(c=>(c.tipo_acuerdo||'convenio')==='convenio').reduce((s,c)=>s+(c.poblacion||0),0);
+    const habProt = _citData.filter(c=>(c.tipo_acuerdo||'convenio')==='protocolo').reduce((s,c)=>s+(c.poblacion||0),0);
+    const breakdown = (conv, prot) =>
+      `<span class="pill conv">Convenio ${fmtNum(conv)}</span><span class="pill prot">Protocolo ${fmtNum(prot)}</span>`;
+    document.getElementById('sk-cit-bd').innerHTML   = breakdown(ds.cit_convenio||0, ds.cit_protocolo||0);
+    document.getElementById('sk-sedes-bd').innerHTML = breakdown(ds.sedes_convenio||0, ds.sedes_protocolo||0);
+    document.getElementById('sk-mun-bd').innerHTML   = breakdown(ds.municipios_convenio||0, ds.municipios_protocolo||0);
+    document.getElementById('sk-hab-bd').innerHTML   = breakdown(habConv, habProt);
+
     if (!_citData.length) {
       document.getElementById('stats-tbody').innerHTML =
-        '<tr><td colspan="4" style="text-align:center;padding:2.5rem;color:var(--gray400);">No hay datos CIT cargados. Sube un Excel desde el Panel Admin.</td></tr>';
+        '<tr><td colspan="6" style="text-align:center;padding:2.5rem;color:var(--gray400);">No hay datos CIT cargados. Sube un Excel desde el Panel Admin.</td></tr>';
       return;
     }
 
@@ -1514,7 +1568,7 @@ function applyStatsFilters() {
   if (sortSel !== _statsSort) { _statsSort = sortSel; _statsAsc = sortSel === 'nombre'; _statsPage = 1; }
 
   // Update sort icons
-  ['nombre','sedes','municipios','poblacion'].forEach(col => {
+  ['nombre','tipo_acuerdo','sedes','municipios','poblacion'].forEach(col => {
     const el = document.getElementById('sh-' + col);
     const th = el?.parentElement;
     if (!el) return;
@@ -1527,8 +1581,10 @@ function applyStatsFilters() {
     }
   });
 
+  const tipoFilter = (document.getElementById('stats-tipo')?.value || '').toLowerCase();
   let data = _citData.filter(c =>
-    !search || c.nombre.toLowerCase().includes(search)
+    (!search || c.nombre.toLowerCase().includes(search)) &&
+    (!tipoFilter || (c.tipo_acuerdo || 'convenio') === tipoFilter)
   );
 
   data = data.sort((a, b) => {
@@ -1557,10 +1613,14 @@ function applyStatsFilters() {
         const titleAttr = fecha ? ` title="Actualizado: ${fecha}"` : '';
         const pctMun  = Math.round((cit.municipios||0)/maxMun*100);
         const pctHab  = sinHab ? 0 : Math.round(cit.poblacion/maxHab*100);
+        const tipoAcu = (cit.tipo_acuerdo || 'convenio').toLowerCase();
+        const tipoLabel = tipoAcu === 'protocolo' ? 'Protocolo' : 'Convenio';
+        const tipoCls = tipoAcu === 'protocolo' ? 'prot' : 'conv';
         return `<tr>
           <td>
             <div class="stats-cit-name"${titleAttr}>${cit.nombre}</div>
           </td>
+          <td><span class="tipo-badge ${tipoCls}" style="margin-left:0;">${tipoLabel}</span></td>
           <td class="num">${cit.sedes}</td>
           <td class="num">
             ${sinArea
@@ -1580,7 +1640,7 @@ function applyStatsFilters() {
           </td>
         </tr>`;
       }).join('')
-    : '<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--gray400);">Sin resultados para la búsqueda actual.</td></tr>';
+    : '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--gray400);">Sin resultados para la búsqueda actual.</td></tr>';
 
   renderPagination(total);
 }

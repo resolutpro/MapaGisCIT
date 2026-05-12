@@ -108,11 +108,20 @@ async def get_stats():
             "entradas_directorio": directorio,
             "total_territorios": territorios,
             "ultima_actualizacion": ultima_actualizacion if ultima_actualizacion != "no_data" else None,
+            "cit_convenio": s.get("cit_convenio", 0),
+            "cit_protocolo": s.get("cit_protocolo", 0),
+            "sedes_convenio": s.get("sedes_convenio", 0),
+            "sedes_protocolo": s.get("sedes_protocolo", 0),
+            "municipios_convenio": s.get("municipios_convenio", 0),
+            "municipios_protocolo": s.get("municipios_protocolo", 0),
         }
     except Exception:
         return {"cit_activos": 0, "total_sedes": 0, "total_municipios": 0,
                 "porcentaje_geocodificado": 0, "entradas_directorio": 0,
-                "total_territorios": 0, "ultima_actualizacion": None}
+                "total_territorios": 0, "ultima_actualizacion": None,
+                "cit_convenio": 0, "cit_protocolo": 0,
+                "sedes_convenio": 0, "sedes_protocolo": 0,
+                "municipios_convenio": 0, "municipios_protocolo": 0}
 
 
 @app.get("/api/cits")

@@ -401,13 +401,27 @@ class DatabaseManager:
             if total_municipios > 0:
                 porcentaje = (total_geocodificados / total_municipios) * 100
             
+            # Desglose por tipo de acuerdo
+            cit_convenio = sum(1 for r in active_records if (getattr(r, 'tipo_acuerdo', None) or 'convenio') == 'convenio')
+            cit_protocolo = sum(1 for r in active_records if (getattr(r, 'tipo_acuerdo', None) or 'convenio') == 'protocolo')
+            sedes_convenio = sum((getattr(r, 'total_sedes') or 0) for r in active_records if (getattr(r, 'tipo_acuerdo', None) or 'convenio') == 'convenio')
+            sedes_protocolo = sum((getattr(r, 'total_sedes') or 0) for r in active_records if (getattr(r, 'tipo_acuerdo', None) or 'convenio') == 'protocolo')
+            municipios_convenio = sum((getattr(r, 'total_municipios') or 0) for r in active_records if (getattr(r, 'tipo_acuerdo', None) or 'convenio') == 'convenio')
+            municipios_protocolo = sum((getattr(r, 'total_municipios') or 0) for r in active_records if (getattr(r, 'tipo_acuerdo', None) or 'convenio') == 'protocolo')
+            
             return {
                 'total_cit_registros': total_cit,
                 'cit_activos': active_cit,
                 'total_municipios_activos': total_municipios,
                 'total_sedes_activas': total_sedes,
                 'municipios_geocodificados': total_geocodificados,
-                'porcentaje_geocodificado': round(porcentaje, 2)
+                'porcentaje_geocodificado': round(porcentaje, 2),
+                'cit_convenio': cit_convenio,
+                'cit_protocolo': cit_protocolo,
+                'sedes_convenio': sedes_convenio,
+                'sedes_protocolo': sedes_protocolo,
+                'municipios_convenio': municipios_convenio,
+                'municipios_protocolo': municipios_protocolo,
             }
             
         finally:
