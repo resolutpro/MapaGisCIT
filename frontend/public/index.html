@@ -1407,10 +1407,10 @@
         </button>
       </div>
 
-      <!-- Eliminar CIT -->
+      <!-- Descargar / Eliminar CIT -->
       <div class="admin-card">
-        <h3>Eliminar datos de un CIT</h3>
-        <p>Elimina todos los registros de un CIT de la base de datos. Esta acción no se puede deshacer.</p>
+        <h3>Gestionar CIT existente</h3>
+        <p>Descarga el Excel reconstruido (con los datos guardados en BBDD) para revisarlo o editarlo, o elimina por completo todos los registros de un CIT.</p>
 
         <div class="delete-row">
           <div class="form-group" style="flex:1;margin-bottom:0;">
@@ -1419,6 +1419,7 @@
               <option value="">-- Selecciona un CIT --</option>
             </select>
           </div>
+          <button class="btn btn-secondary" onclick="downloadCITExcel()">Descargar Excel</button>
           <button class="btn btn-danger" onclick="deleteCIT()">Eliminar</button>
         </div>
         <div id="del-msg" style="margin-top:.75rem;"></div>
@@ -1928,6 +1929,21 @@ async function loadAdminCITs() {
     sel.innerHTML = '<option value="">-- Selecciona un CIT --</option>' +
       (d.nombres || []).map(n => `<option value="${n}">${formatCitName(n)}</option>`).join('');
   } catch(e) {}
+}
+
+function downloadCITExcel() {
+  const sel = document.getElementById('del-cit-sel');
+  const nombre = sel.value;
+  const msg = document.getElementById('del-msg');
+  if (!nombre) { msg.innerHTML = alertHtml('Selecciona un CIT primero.', 'error'); return; }
+  msg.innerHTML = '';
+  const url = `/api/admin/download-cit/${encodeURIComponent(nombre)}`;
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
 }
 
 async function deleteCIT() {

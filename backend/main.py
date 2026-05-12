@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
+from fastapi.responses import HTMLResponse, JSONResponse, FileResponse, StreamingResponse
 import pandas as pd
 import uvicorn
 
@@ -171,6 +171,65 @@ async def admin_cits():
     try:
         names = db_manager.get_cit_names()
         return {"nombres": names}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/admin/download-cit/{nombre}")
+async def download_cit_excel(nombre: str):
+    """Reconstruye y devuelve un Excel con los datos guardados del CIT."""
+    try:
+        data = db_manager.get_active_cit_data()
+        cit = next((d for d in data if d.get("nombre_cit") == nombre), None)
+        if not cit:
+            raise HTTPException(status_code=404, detail="CIT no encontrado")
+
+        # Hoja de municipios
+        muns_rows = []
+        for m in cit.get("municipios", []) or []:
+            coords = m.get("coordenadas") or [None, None]
+            muns_rows.append({
+                "Municipio": m.get("nombre", ""),
+                "Provincia": m.get("provincia", ""),
+                "Poblacion": m.get("poblacion", ""),
+                "Tiempo viaje (min)": m.get("tiempo_viaje", ""),
+                "En area de influencia": "Si" if m.get("en_area_influencia") else "No",
+                "Sede mas cercana": m.get("sede_mas_cercana", ""),
+                "Distancia (km)": m.get("distancia_km", ""),
+                "Latitud": coords[0] if coords else None,
+                "Longitud": coords[1] if coords else None,
+                "Nombre CIT": cit.get("nombre_cit", ""),
+            })
+        df_muns = pd.DataFrame(muns_rows)
+
+        # Hoja de sedes
+        sedes_rows = []
+        for s in cit.get("sedes", []) or []:
+            coords = s.get("coordenadas") or [None, None]
+            sedes_rows.append({
+                "Sede": s.get("nombre", ""),
+                "Tipo": s.get("tipo", ""),
+                "Latitud": coords[0] if coords else None,
+                "Longitud": coords[1] if coords else None,
+                "Nombre CIT": cit.get("nombre_cit", ""),
+            })
+        df_sedes = pd.DataFrame(sedes_rows)
+
+        buf = io.BytesIO()
+        with pd.ExcelWriter(buf, engine="openpyxl") as writer:
+            df_muns.to_excel(writer, sheet_name="Municipios", index=False)
+            df_sedes.to_excel(writer, sheet_name="Sedes", index=False)
+        buf.seek(0)
+
+        safe = "".join(c if c.isalnum() or c in "-_ " else "_" for c in nombre).strip().replace(" ", "_")
+        filename = f"CIT_{safe}.xlsx"
+        return StreamingResponse(
+            buf,
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
