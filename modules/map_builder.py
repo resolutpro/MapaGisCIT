@@ -13,14 +13,14 @@ def format_cit_name(name) -> str:
         return ''
     s = re.sub(r'^\s*c[\.\-]?\s*i[\.\-]?\s*t[\.\-]?\s*', '', str(name), flags=re.IGNORECASE).strip()
     if not s:
-        return 'Cit'
+        return 'CIT'
     out = []
     for i, w in enumerate(s.lower().split()):
         if i > 0 and w in _SPANISH_LOWER:
             out.append(w)
         else:
             out.append('-'.join(p[:1].upper() + p[1:] for p in w.split('-')))
-    return 'Cit ' + ' '.join(out)
+    return 'CIT ' + ' '.join(out)
 
 class MapBuilder:
     """

@@ -1481,12 +1481,12 @@ const _SPANISH_LOWER = new Set(['de','del','la','las','el','los','y','e','en','d
 function formatCitName(name) {
   if (!name) return '';
   let s = String(name).trim().replace(/^\s*c[\.\-]?\s*i[\.\-]?\s*t[\.\-]?\s*/i, '').trim();
-  if (!s) return 'Cit';
+  if (!s) return 'CIT';
   const out = s.toLowerCase().split(/\s+/).map((w, i) => {
     if (i > 0 && _SPANISH_LOWER.has(w)) return w;
     return w.split('-').map(p => p.charAt(0).toUpperCase() + p.slice(1)).join('-');
   });
-  return 'Cit ' + out.join(' ');
+  return 'CIT ' + out.join(' ');
 }
 
 // ── Load stats / KPIs ─────────────────────────────────────────────────────────
