@@ -1414,5 +1414,573 @@
   "salamanca, españa": [
     40.9651572,
     -5.6640182
+  ],
+  "abella de la conca, españa": [
+    42.1614592,
+    1.0923357
+  ],
+  "aitona, españa": [
+    41.4939531,
+    0.4591083
+  ],
+  "alàs i cerc, españa": [
+    42.3219118,
+    1.5170869
+  ],
+  "albesa, españa": [
+    41.7513409,
+    0.6591801
+  ],
+  "alcoletge, españa": [
+    41.6472222,
+    0.6944444
+  ],
+  "alfarràs, españa": [
+    41.8319289,
+    0.5703358
+  ],
+  "algerri, españa": [
+    41.81505,
+    0.6384169
+  ],
+  "alins, españa": [
+    42.549124,
+    1.3180552
+  ],
+  "almatret, españa": [
+    41.3053912,
+    0.423659
+  ],
+  "almenar, españa": [
+    41.7961026,
+    0.5688317
+  ],
+  "alòs de balaguer, españa": [
+    41.9124041,
+    0.9607021
+  ],
+  "alt àneu, españa": [
+    42.6903552,
+    1.0624833
+  ],
+  "arbeca, españa": [
+    41.5342106,
+    0.9396108
+  ],
+  "arsèguel, españa": [
+    42.3507602,
+    1.5830268
+  ],
+  "artesa de segre, españa": [
+    41.9376976,
+    1.098281
+  ],
+  "aspa, españa": [
+    41.4954431,
+    0.6725123
+  ],
+  "baix pallars, españa": [
+    42.3386268,
+    1.0139824
+  ],
+  "bassella, españa": [
+    42.0062092,
+    1.2960417
+  ],
+  "bellaguarda, españa": [
+    41.3372673,
+    0.7361281
+  ],
+  "biosca, españa": [
+    41.8419229,
+    1.3579097
+  ],
+  "bossòst, españa": [
+    42.7859893,
+    0.69312
+  ],
+  "bovera, españa": [
+    41.3269404,
+    0.6386632
+  ],
+  "cabó, españa": [
+    42.2391689,
+    1.2469615
+  ],
+  "camarasa, españa": [
+    41.8756649,
+    0.8778945
+  ],
+  "canejan, españa": [
+    42.8382496,
+    0.7399836
+  ],
+  "castell de mur, españa": [
+    42.1209291,
+    0.796629
+  ],
+  "castellar de la ribera, españa": [
+    42.022662,
+    1.4161208
+  ],
+  "castelldans, españa": [
+    41.4980663,
+    0.7663389
+  ],
+  "castelló de farfanya, españa": [
+    41.8203233,
+    0.7277803
+  ],
+  "cava, españa": [
+    42.3165818,
+    1.6111497
+  ],
+  "cervià de les garrigues, españa": [
+    41.425096,
+    0.8603483
+  ],
+  "ciutadilla, españa": [
+    41.5613952,
+    1.1393955
+  ],
+  "clariana de cardener, españa": [
+    41.9337762,
+    1.6255629
+  ],
+  "coll de nargó, españa": [
+    42.1739087,
+    1.3161338
+  ],
+  "conca de dalt, españa": [
+    42.2310615,
+    1.0565329
+  ],
+  "corbins, españa": [
+    41.6905677,
+    0.6930804
+  ],
+  "cubells, españa": [
+    41.8526897,
+    0.9587685
+  ],
+  "el cogul, españa": [
+    41.4670206,
+    0.6894153
+  ],
+  "el pont de bar, españa": [
+    42.3792894,
+    1.6117658
+  ],
+  "el pont de suert, españa": [
+    42.4079576,
+    0.7401693
+  ],
+  "el soleràs, españa": [
+    41.4134942,
+    0.6819598
+  ],
+  "el vilosell, españa": [
+    41.3828759,
+    0.9467814
+  ],
+  "els omellons, españa": [
+    41.502237,
+    0.9618227
+  ],
+  "els omells de na gaia, españa": [
+    41.5003209,
+    1.0749613
+  ],
+  "els torms, españa": [
+    41.3945871,
+    0.7200786
+  ],
+  "espot, españa": [
+    42.5762878,
+    1.0884847
+  ],
+  "estamariu, españa": [
+    42.3750366,
+    1.5237335
+  ],
+  "estaràs, españa": [
+    41.6918538,
+    1.3782786
+  ],
+  "esterri de cardós, españa": [
+    42.5924733,
+    1.2620454
+  ],
+  "farrera, españa": [
+    42.4802681,
+    1.2956313
+  ],
+  "fígols i alinyà, españa": [
+    42.2068675,
+    1.3889096
+  ],
+  "foradada, españa": [
+    41.876869,
+    1.0131802
+  ],
+  "fulleda, españa": [
+    41.4634427,
+    1.024406
+  ],
+  "gavet de la conca, españa": [
+    42.0793845,
+    1.0265163
+  ],
+  "gimenells i el pla de la font, españa": [
+    41.6714077,
+    0.3842872
+  ],
+  "gósol, españa": [
+    42.2365129,
+    1.6605511
+  ],
+  "granyanella, españa": [
+    41.6485431,
+    1.2236395
+  ],
+  "granyena de les garrigues, españa": [
+    41.4329666,
+    0.6491956
+  ],
+  "granyena de segarra, españa": [
+    41.6238745,
+    1.2461381
+  ],
+  "guimerà, españa": [
+    41.5646664,
+    1.1834968
+  ],
+  "guixers, españa": [
+    42.1435607,
+    1.6678083
+  ],
+  "isona i conca dellà, españa": [
+    42.1290793,
+    1.0046633
+  ],
+  "ivars de noguera, españa": [
+    41.8499999,
+    0.5860625
+  ],
+  "josa i tuixén, españa": [
+    42.2449099,
+    1.5879768
+  ],
+  "juncosa, españa": [
+    41.3715158,
+    0.7753498
+  ],
+  "juneda, españa": [
+    41.5485218,
+    0.8245593
+  ],
+  "la baronia de rialb, españa": [
+    42.0209491,
+    1.1923551
+  ],
+  "la coma i la pedra, españa": [
+    42.1744986,
+    1.5817024
+  ],
+  "la floresta, españa": [
+    41.5103082,
+    0.9195489
+  ],
+  "la granadella, españa": [
+    41.3555437,
+    0.6648954
+  ],
+  "la granja d'escarp, españa": [
+    41.4191264,
+    0.3523723
+  ],
+  "la guingueta d'àneu, españa": [
+    42.5945266,
+    1.1313477
+  ],
+  "la molsosa, españa": [
+    41.7856349,
+    1.5442557
+  ],
+  "la pobla de cérvoles, españa": [
+    41.3674223,
+    0.9157069
+  ],
+  "la sentiu de sió, españa": [
+    41.8049307,
+    0.8797113
+  ],
+  "la torre de cabdella, españa": [
+    42.4223351,
+    0.9821933
+  ],
+  "la vall de boí, españa": [
+    42.5428062,
+    0.8675631
+  ],
+  "la vansa i fórnols, españa": [
+    42.2432113,
+    1.4719326
+  ],
+  "l'albagés, españa": [
+    41.448483,
+    0.7389506
+  ],
+  "l'albi, españa": [
+    41.4234389,
+    0.9384768
+  ],
+  "les, españa": [
+    42.8126854,
+    0.7118311
+  ],
+  "les avellanes i santa linya, españa": [
+    41.9080135,
+    0.7637504
+  ],
+  "les valls d'aguilar, españa": [
+    42.3100026,
+    1.2452562
+  ],
+  "les valls de valira, españa": [
+    42.4514885,
+    1.3986254
+  ],
+  "l'espluga calba, españa": [
+    41.4958498,
+    1.0039347
+  ],
+  "lladorre, españa": [
+    42.6209464,
+    1.2494301
+  ],
+  "lladurs, españa": [
+    42.044734,
+    1.508155
+  ],
+  "llardecans, españa": [
+    41.3745721,
+    0.5500271
+  ],
+  "llavorsí, españa": [
+    42.4957479,
+    1.210519
+  ],
+  "lles de cerdanya, españa": [
+    42.3903804,
+    1.6875851
+  ],
+  "llimiana, españa": [
+    42.0750605,
+    0.91585
+  ],
+  "llobera, españa": [
+    41.9509343,
+    1.4723539
+  ],
+  "maials, españa": [
+    41.3640737,
+    0.5053309
+  ],
+  "maldà, españa": [
+    41.5505618,
+    1.0396632
+  ],
+  "massoteres, españa": [
+    41.7970722,
+    1.3103274
+  ],
+  "montellà i martinet, españa": [
+    42.3229253,
+    1.6931213
+  ],
+  "montferrer i castellbò, españa": [
+    42.3957216,
+    1.3376396
+  ],
+  "montoliu de segarra, españa": [
+    41.5900878,
+    1.2698212
+  ],
+  "montornès de segarra, españa": [
+    41.6009305,
+    1.230309
+  ],
+  "nalec, españa": [
+    41.5601757,
+    1.1151553
+  ],
+  "navès, españa": [
+    41.9911068,
+    1.639612
+  ],
+  "odèn, españa": [
+    42.1288886,
+    1.4503494
+  ],
+  "oliana, españa": [
+    42.0952259,
+    1.3108367
+  ],
+  "oliola, españa": [
+    41.8758085,
+    1.1737519
+  ],
+  "olius, españa": [
+    41.9943322,
+    1.5697161
+  ],
+  "os de balaguer, españa": [
+    41.8713099,
+    0.7193399
+  ],
+  "peramola, españa": [
+    42.0577991,
+    1.2678488
+  ],
+  "pinell de solsonès, españa": [
+    41.9419022,
+    1.3764522
+  ],
+  "pinós, españa": [
+    41.8274504,
+    1.5426078
+  ],
+  "ponts, españa": [
+    41.9154944,
+    1.1863072
+  ],
+  "prullans, españa": [
+    42.3803293,
+    1.7364774
+  ],
+  "rialp, españa": [
+    42.4430046,
+    1.1354914
+  ],
+  "ribera d'ondara, españa": [
+    41.634037,
+    1.3288471
+  ],
+  "ribera d'urgellet, españa": [
+    42.2861046,
+    1.4187688
+  ],
+  "riner, españa": [
+    41.9189771,
+    1.5483256
+  ],
+  "riu de cerdanya, españa": [
+    42.3451931,
+    1.8261265
+  ],
+  "salàs de pallars, españa": [
+    42.2120193,
+    0.932087
+  ],
+  "sanaüja, españa": [
+    41.876169,
+    1.3106363
+  ],
+  "sant esteve de la sarga, españa": [
+    42.0798949,
+    0.7640458
+  ],
+  "sant guim de freixenet, españa": [
+    41.6575687,
+    1.4208056
+  ],
+  "sant martí de riucorb, españa": [
+    41.5550892,
+    1.0798514
+  ],
+  "sarroca de bellera, españa": [
+    42.3595877,
+    0.8812388
+  ],
+  "senterada, españa": [
+    42.3249257,
+    0.9366155
+  ],
+  "seròs, españa": [
+    41.4636665,
+    0.4118677
+  ],
+  "soriguera, españa": [
+    42.3848228,
+    1.1834819
+  ],
+  "sudanell, españa": [
+    41.556894,
+    0.5669118
+  ],
+  "talarn, españa": [
+    42.1860349,
+    0.8995312
+  ],
+  "talavera, españa": [
+    41.5817985,
+    1.33826
+  ],
+  "tarrés, españa": [
+    41.422847,
+    1.0195198
+  ],
+  "tírvia, españa": [
+    42.514956,
+    1.243896
+  ],
+  "tiurana, españa": [
+    41.9755539,
+    1.2563829
+  ],
+  "torà, españa": [
+    41.8120807,
+    1.4037146
+  ],
+  "torrebesses, españa": [
+    41.4265429,
+    0.5947229
+  ],
+  "torrefeta i florejacs, españa": [
+    41.7787656,
+    1.2473908
+  ],
+  "torres de segre, españa": [
+    41.5353408,
+    0.513451
+  ],
+  "vall de cardós, españa": [
+    42.5936277,
+    1.2026698
+  ],
+  "vallbona de les monges, españa": [
+    41.5249704,
+    1.0890539
+  ],
+  "vielha e mijaran, españa": [
+    42.7017572,
+    0.7954744
+  ],
+  "vilaller, españa": [
+    42.4759263,
+    0.7165615
+  ],
+  "vinaixa, españa": [
+    41.4281821,
+    0.9745809
+  ],
+  "balaguer, españa": [
+    41.7896408,
+    0.8050711
+  ],
+  "alcarras, españa": [
+    41.5632578,
+    0.5240396
   ]
 }
