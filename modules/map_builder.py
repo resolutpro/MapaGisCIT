@@ -1,9 +1,26 @@
 import folium
+import re
 from folium import plugins
 import numpy as np
 from typing import List, Dict, Tuple
 import streamlit as st
 from .influence_calculator import InfluenceCalculator
+
+_SPANISH_LOWER = {'de','del','la','las','el','los','y','e','en','da','do','dos','i'}
+
+def format_cit_name(name) -> str:
+    if not name:
+        return ''
+    s = re.sub(r'^\s*c[\.\-]?\s*i[\.\-]?\s*t[\.\-]?\s*', '', str(name), flags=re.IGNORECASE).strip()
+    if not s:
+        return 'Cit'
+    out = []
+    for i, w in enumerate(s.lower().split()):
+        if i > 0 and w in _SPANISH_LOWER:
+            out.append(w)
+        else:
+            out.append('-'.join(p[:1].upper() + p[1:] for p in w.split('-')))
+    return 'Cit ' + ' '.join(out)
 
 class MapBuilder:
     """
@@ -209,7 +226,8 @@ class MapBuilder:
         Añade un CIT específico al mapa con todos sus elementos
         """
         radio_km = cit_data['radio_influencia']
-        nombre_cit = cit_data.get('nombre_cit', cit_data.get('nombre_sede', 'CIT'))
+        nombre_cit_raw = cit_data.get('nombre_cit', cit_data.get('nombre_sede', 'CIT'))
+        nombre_cit = format_cit_name(nombre_cit_raw)
         es_protocolo = (tipo_acuerdo or 'convenio').lower() == 'protocolo'
         tipo_label = 'Protocolo' if es_protocolo else 'Convenio'
         

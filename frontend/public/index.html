@@ -1477,6 +1477,18 @@ function nanClean(v) {
   return (s.toLowerCase() === 'nan' || s === '') ? '' : s;
 }
 
+const _SPANISH_LOWER = new Set(['de','del','la','las','el','los','y','e','en','da','do','dos','i']);
+function formatCitName(name) {
+  if (!name) return '';
+  let s = String(name).trim().replace(/^\s*c[\.\-]?\s*i[\.\-]?\s*t[\.\-]?\s*/i, '').trim();
+  if (!s) return 'Cit';
+  const out = s.toLowerCase().split(/\s+/).map((w, i) => {
+    if (i > 0 && _SPANISH_LOWER.has(w)) return w;
+    return w.split('-').map(p => p.charAt(0).toUpperCase() + p.slice(1)).join('-');
+  });
+  return 'Cit ' + out.join(' ');
+}
+
 // ── Load stats / KPIs ─────────────────────────────────────────────────────────
 async function loadStats() {
   try {
@@ -1542,7 +1554,7 @@ function renderRankings() {
     document.getElementById(containerId).innerHTML = top.map((c, i) => `
       <div class="ranking-row">
         <span class="ranking-pos">${i+1}</span>
-        <span class="ranking-name" title="${c.nombre}">${c.nombre}</span>
+        <span class="ranking-name" title="${formatCitName(c.nombre)}">${formatCitName(c.nombre)}</span>
         <div class="ranking-bar-wrap">
           <div class="ranking-bar-fill" style="width:${Math.round(c[field]/maxVal*100)}%"></div>
         </div>
@@ -1618,7 +1630,7 @@ function applyStatsFilters() {
         const tipoCls = tipoAcu === 'protocolo' ? 'prot' : 'conv';
         return `<tr>
           <td>
-            <div class="stats-cit-name"${titleAttr}>${cit.nombre}</div>
+            <div class="stats-cit-name"${titleAttr}>${formatCitName(cit.nombre)}</div>
           </td>
           <td><span class="tipo-badge ${tipoCls}" style="margin-left:0;">${tipoLabel}</span></td>
           <td class="num">${cit.sedes}</td>
@@ -1798,7 +1810,7 @@ function renderDirList(data) {
     const nTotal = personas.length;
     const extra = nTotal > 1 ? `<span class="dl-extra-badge">+${nTotal - 1}</span>` : '';
     return `<tr>
-      <td><div class="dl-cit">${nanClean(e.nombre_cit)||'—'}</div></td>
+      <td><div class="dl-cit">${nanClean(e.nombre_cit) ? formatCitName(e.nombre_cit) : '—'}</div></td>
       <td><div class="dl-ter">${nanClean(e.territorio)||'—'}</div></td>
       <td><div class="dl-contact">${p0 || '<span style="color:var(--gray400);font-weight:400;font-size:.78rem;">Sin contacto</span>'}${extra}</div></td>
       <td class="dl-email">${c0 ? `<a href="mailto:${c0}">${c0}</a>` : '<span style="color:var(--gray400)">—</span>'}</td>
@@ -1856,7 +1868,7 @@ function renderDirCard(e) {
 
   return `
     <div class="dir-card">
-      <div class="dir-card-header"><div class="dir-cit-name">${nanClean(e.nombre_cit) || '—'}</div></div>
+      <div class="dir-card-header"><div class="dir-cit-name">${nanClean(e.nombre_cit) ? formatCitName(e.nombre_cit) : '—'}</div></div>
       <div class="dir-card-body">
         ${direccion ? `<div class="dir-address">${direccion}</div>` : ''}
         ${first}${expandBtn}
@@ -1914,7 +1926,7 @@ async function loadAdminCITs() {
     const d = await r.json();
     const sel = document.getElementById('del-cit-sel');
     sel.innerHTML = '<option value="">-- Selecciona un CIT --</option>' +
-      (d.nombres || []).map(n => `<option value="${n}">${n}</option>`).join('');
+      (d.nombres || []).map(n => `<option value="${n}">${formatCitName(n)}</option>`).join('');
   } catch(e) {}
 }
 
@@ -2069,7 +2081,7 @@ async function loadCITNames() {
     (d.names || []).forEach(name => {
       const o = document.createElement('option');
       o.value = name;
-      o.textContent = name;
+      o.textContent = formatCitName(name);
       sel.appendChild(o);
     });
   } catch (e) { /* silenciar errores de red */ }
