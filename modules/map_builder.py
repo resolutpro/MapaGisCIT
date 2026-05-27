@@ -1,10 +1,33 @@
 import folium
 import re
+import math
 from folium import plugins
 import numpy as np
 from typing import List, Dict, Tuple
 import streamlit as st
 from .influence_calculator import InfluenceCalculator
+
+
+def _haversine_km(lat1, lon1, lat2, lon2):
+    """Distancia en km entre dos coordenadas usando la fórmula de Haversine."""
+    R = 6371.0
+    phi1, phi2 = math.radians(lat1), math.radians(lat2)
+    dphi = math.radians(lat2 - lat1)
+    dlam = math.radians(lon2 - lon1)
+    a = math.sin(dphi/2)**2 + math.cos(phi1)*math.cos(phi2)*math.sin(dlam/2)**2
+    return R * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+
+
+def _circulo_envolvente(puntos):
+    """
+    Devuelve (centro [lat, lon], radio_km) del círculo mínimo que cubre todos los puntos.
+    Centro = centroide geográfico; radio = distancia máxima al punto más alejado + 10% margen.
+    """
+    lat_c = sum(p[0] for p in puntos) / len(puntos)
+    lon_c = sum(p[1] for p in puntos) / len(puntos)
+    radio = max(_haversine_km(lat_c, lon_c, p[0], p[1]) for p in puntos)
+    radio = max(radio * 1.10, 3.0)   # margen 10%, mínimo 3 km
+    return [lat_c, lon_c], radio
 
 _SPANISH_LOWER = {'de','del','la','las','el','los','y','e','en','da','do','dos','i'}
 
@@ -297,14 +320,15 @@ class MapBuilder:
                         color_sede = self._get_color_for_sede(i, tipo_acuerdo=tipo_acuerdo)
                         self._crear_area_municipios_sede(municipios_coords, sede_coords, areas_group, sede['nombre'], color_sede, tipo_acuerdo=tipo_acuerdo)
                     elif len(municipios_coords) > 0:
-                        # Si hay pocos municipios, usar círculo pequeño centrado en la sede
-                        radio_pequeno = min(15, radio_km * 0.3)
+                        # Círculo que cubre la sede + todos sus municipios
+                        todos_puntos = [sede_coords] + municipios_coords
+                        centro, radio_calculado = _circulo_envolvente(todos_puntos)
                         color_sede = self._get_color_for_sede(i, tipo_acuerdo=tipo_acuerdo)
-                        
+
                         folium.Circle(
-                            location=sede_coords,
-                            radius=radio_pequeno * 1000,
-                            popup=f"Área de {sede['nombre']}<br>Tipo: {tipo_label}<br>Municipios: {len(municipios_sede)}<br>Radio: {radio_pequeno:.1f} km",
+                            location=centro,
+                            radius=radio_calculado * 1000,
+                            popup=f"Área de {sede['nombre']}<br>Tipo: {tipo_label}<br>Municipios: {len(municipios_sede)}<br>Radio: {radio_calculado:.1f} km",
                             color=color_sede,
                             fillColor=color_sede,
                             fillOpacity=0.0 if es_protocolo else 0.25,
