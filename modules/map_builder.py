@@ -297,16 +297,12 @@ class MapBuilder:
                         color_sede = self._get_color_for_sede(i, tipo_acuerdo=tipo_acuerdo)
                         self._crear_area_municipios_sede(municipios_coords, sede_coords, areas_group, sede['nombre'], color_sede, tipo_acuerdo=tipo_acuerdo)
                     elif len(municipios_coords) > 0:
-                        # Si hay pocos municipios, usar círculo pequeño
-                        centro_mun = [
-                            sum(coord[0] for coord in municipios_coords) / len(municipios_coords),
-                            sum(coord[1] for coord in municipios_coords) / len(municipios_coords)
-                        ]
+                        # Si hay pocos municipios, usar círculo pequeño centrado en la sede
                         radio_pequeno = min(15, radio_km * 0.3)
                         color_sede = self._get_color_for_sede(i, tipo_acuerdo=tipo_acuerdo)
                         
                         folium.Circle(
-                            location=centro_mun,
+                            location=sede_coords,
                             radius=radio_pequeno * 1000,
                             popup=f"Área de {sede['nombre']}<br>Tipo: {tipo_label}<br>Municipios: {len(municipios_sede)}<br>Radio: {radio_pequeno:.1f} km",
                             color=color_sede,
