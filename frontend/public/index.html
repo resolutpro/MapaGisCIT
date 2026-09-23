@@ -1868,7 +1868,14 @@ function setPage(name) {
   const navBtn = document.querySelector(`nav button[data-page="${name}"]`);
   if (navBtn) navBtn.classList.add('active');
 
-  if (name === 'stats' && _citData.length === 0) loadCITs();
+  if (name === 'stats') {
+    if (_citData.length === 0) {
+      loadCITs();
+    } else {
+      updateStatsSummary(_citData);
+      applyStatsFilters();
+    }
+  }
   if (name === 'dir'   && _dirData.length  === 0) loadDir();
   if (name === 'admin') renderAdmin();
   window.scrollTo({ top: 0, behavior: 'auto' });
