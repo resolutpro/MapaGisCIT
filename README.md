@@ -266,6 +266,13 @@ La navegación es client-side: `setPage(name)` muestra/oculta divs con clase `.p
 | Estadísticas | `page-stats` | Tabla ordenable de CIT, rankings, paginación |
 | Directorio | `page-dir` | Tarjetas de contacto por territorio, vista lista/cards |
 | Admin | `page-admin` | Formulario de carga Excel, gestión y eliminación |
+| Aviso legal | `page-legal` | Titularidad, condiciones de uso y responsabilidad |
+| Privacidad | `page-privacy` | Datos tratados, finalidades, destinatarios y derechos |
+| Cookies | `page-cookies` | Cookies técnicas utilizadas y gestión desde el navegador |
+
+Las páginas principales disponen de rutas navegables (`/estadisticas`, `/directorio`,
+`/administracion`, `/aviso-legal`, `/privacidad` y `/cookies`) y respetan la navegación
+Atrás/Adelante del navegador.
 
 ### Comunicación con el backend
 
@@ -279,7 +286,11 @@ El navegador nunca guarda ni reenvía la contraseña después del login. La cook
 
 - CSS custom properties (variables) para colores: `--navy`, `--blue2`, `--gray*`.
 - Sin frameworks CSS externos. Sin emojis en ningún texto visible.
-- Responsive básico con media query en 640px.
+- Diseño responsive con puntos de ajuste para escritorio, tableta y móvil. En pantallas
+  pequeñas la navegación se muestra como barra inferior y la tabla de estadísticas se
+  transforma en tarjetas legibles sin desplazamiento horizontal.
+- Foco visible, enlace para saltar al contenido, controles con nombres accesibles y
+  acordeones operables con teclado.
 - Números con separador de miles mediante `toLocaleString('es-ES')`.
 
 ---

@@ -187,9 +187,9 @@ def load_settings() -> SecuritySettings:
         public_directory_enabled=_env_bool("PUBLIC_DIRECTORY_ENABLED", False),
         public_directory_fields=public_fields,
         enforce_db_tls=_env_bool("DB_SSL_REQUIRE", production),
-        privacy_policy_url=policy_urls["PRIVACY_POLICY_URL"] or "#",
-        cookie_policy_url=policy_urls["COOKIE_POLICY_URL"] or "#",
-        legal_notice_url=policy_urls["LEGAL_NOTICE_URL"] or "#",
+        privacy_policy_url=policy_urls["PRIVACY_POLICY_URL"] or "/privacidad",
+        cookie_policy_url=policy_urls["COOKIE_POLICY_URL"] or "/cookies",
+        legal_notice_url=policy_urls["LEGAL_NOTICE_URL"] or "/aviso-legal",
     )
 
 

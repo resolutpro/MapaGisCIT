@@ -76,6 +76,19 @@ class ApiSecurityTests(unittest.TestCase):
         self.assertIn(f'<script nonce="{nonce_match.group(1)}">', response.text)
         self.assertIsNone(re.search(r"\son(?:click|change|input|keydown|load)=", response.text))
 
+    def test_legal_pages_are_served_by_the_frontend(self):
+        pages = {
+            "/aviso-legal": ('id="page-legal"', "Aviso legal"),
+            "/privacidad": ('id="page-privacy"', "Política de privacidad"),
+            "/cookies": ('id="page-cookies"', "Política de cookies"),
+        }
+        for path, expected in pages.items():
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(expected[0], response.text)
+                self.assertIn(expected[1], response.text)
+
     def test_admin_endpoints_require_session_and_csrf(self):
         self.assertEqual(self.client.get("/api/admin/cits").status_code, 401)
         login = self.client.post("/api/admin/login", json={"code": "clave-integracion-segura"})

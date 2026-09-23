@@ -32,7 +32,7 @@
     }
 
     /* ── Header ── */
-    header {
+    header.app-header {
       background: var(--navy);
       color: white;
       padding: 0 2rem;
@@ -45,16 +45,16 @@
       top: 0;
       z-index: 200;
     }
-    header img { height: 38px; border-radius: 0; }
-    header h1 {
+    header.app-header img { height: 38px; border-radius: 0; }
+    header.app-header h1 {
       font-size: 1.1rem;
       font-weight: 600;
       letter-spacing: -.01em;
       color: white;
       white-space: nowrap;
     }
-    header .spacer { flex: 1; }
-    header .admin-btn {
+    header.app-header .spacer { flex: 1; }
+    header.app-header .admin-btn {
       background: rgba(255,255,255,.1);
       border: 1px solid rgba(255,255,255,.2);
       color: white;
@@ -65,10 +65,10 @@
       transition: background .15s;
       font-family: inherit;
     }
-    header .admin-btn:hover { background: rgba(255,255,255,.18); }
+    header.app-header .admin-btn:hover { background: rgba(255,255,255,.18); }
 
     /* ── Nav ── */
-    nav {
+    header nav {
       background: var(--white);
       border-bottom: 1px solid var(--gray200);
       display: flex;
@@ -78,7 +78,7 @@
       top: 64px;
       z-index: 150;
     }
-    nav button {
+    header nav button {
       background: none;
       border: none;
       border-bottom: 3px solid transparent;
@@ -91,8 +91,8 @@
       font-family: inherit;
       margin-bottom: -1px;
     }
-    nav button:hover { color: var(--blue2); }
-    nav button.active {
+    header nav button:hover { color: var(--blue2); }
+    header nav button.active {
       color: var(--blue2);
       border-bottom-color: var(--blue2);
       font-weight: 600;
@@ -754,6 +754,7 @@
     .dir-territory { margin-bottom: .3rem; }
     .dir-territory-header {
       display: flex;
+      width: 100%;
       align-items: center;
       gap: .75rem;
       padding: .68rem 1rem;
@@ -762,6 +763,9 @@
       border-radius: 9px;
       cursor: pointer;
       user-select: none;
+      color: inherit;
+      font-family: inherit;
+      text-align: left;
       transition: border-color .15s, background .15s, box-shadow .15s;
     }
     .dir-territory-header:hover { background: #F5F8FF; border-color: #B8D0F6; }
@@ -1149,6 +1153,22 @@
       white-space: nowrap !important;
       border: 0 !important;
     }
+    .skip-link {
+      position: fixed;
+      z-index: 1000;
+      top: .75rem;
+      left: .75rem;
+      padding: .7rem 1rem;
+      border-radius: 8px;
+      background: white;
+      color: var(--navy);
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-180%);
+      transition: transform .15s ease;
+    }
+    .skip-link:focus { transform: translateY(0); }
 
     header.app-header {
       height: 76px;
@@ -1438,7 +1458,82 @@
     .dir-card-actions { display: flex; gap: .4rem; padding-top: .55rem; margin-top: .35rem; border-top: 1px solid var(--gray100); }
     .dir-map-btn { border: 0; background: transparent; color: var(--blue); font-size: .72rem; font-weight: 700; cursor: pointer; padding: .2rem 0; }
 
-    footer { margin-top: 1rem !important; }
+    /* ── Páginas legales ── */
+    .legal-page { width: 100%; max-width: 1120px; }
+    .legal-hero {
+      padding: clamp(1.2rem, 3vw, 2.2rem);
+      margin-bottom: 1rem;
+      overflow: hidden;
+      position: relative;
+      color: white;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--navy-deep), #173F68);
+      box-shadow: var(--shadow-lg);
+    }
+    .legal-hero::after {
+      content: '';
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      right: -90px;
+      top: -110px;
+      border-radius: 50%;
+      background: rgba(114, 175, 255, .13);
+    }
+    .legal-hero .page-eyebrow { color: #91C1FF; }
+    .legal-hero h1 { margin: .2rem 0 .45rem; font-size: clamp(1.65rem, 3vw, 2.35rem); letter-spacing: -.035em; }
+    .legal-hero p { max-width: 760px; color: rgba(255,255,255,.76); line-height: 1.6; overflow-wrap: anywhere; }
+    .legal-updated { display: inline-flex; margin-top: .8rem; font-size: .74rem; color: rgba(255,255,255,.64); }
+    .legal-layout { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 1rem; align-items: start; min-width: 0; }
+    .legal-content {
+      min-width: 0;
+      padding: clamp(1.15rem, 3vw, 2rem);
+      border: 1px solid var(--gray200);
+      border-radius: 14px;
+      background: white;
+      box-shadow: var(--shadow);
+      overflow-wrap: anywhere;
+    }
+    .legal-content section + section { margin-top: 1.7rem; padding-top: 1.7rem; border-top: 1px solid var(--gray200); }
+    .legal-content h2 { margin-bottom: .65rem; color: var(--navy); font-size: 1.1rem; line-height: 1.3; }
+    .legal-content h3 { margin: 1rem 0 .4rem; color: var(--gray700); font-size: .94rem; }
+    .legal-content p, .legal-content li { color: var(--gray600); font-size: .9rem; line-height: 1.7; }
+    .legal-content p + p { margin-top: .75rem; }
+    .legal-content ul { margin: .55rem 0 0 1.2rem; }
+    .legal-content li + li { margin-top: .35rem; }
+    .legal-content a { color: var(--blue); font-weight: 600; text-underline-offset: 2px; }
+    .legal-facts { display: grid; grid-template-columns: minmax(150px, .55fr) 1fr; margin-top: .85rem; border: 1px solid var(--gray200); border-radius: 10px; overflow: hidden; }
+    .legal-facts dt, .legal-facts dd { padding: .7rem .85rem; border-bottom: 1px solid var(--gray200); font-size: .84rem; line-height: 1.5; }
+    .legal-facts dt { color: var(--gray600); font-weight: 700; background: var(--gray50); }
+    .legal-facts dd { min-width: 0; color: var(--gray700); overflow-wrap: anywhere; }
+    .legal-facts dt:last-of-type, .legal-facts dd:last-of-type { border-bottom: 0; }
+    .legal-nav {
+      min-width: 0;
+      position: sticky;
+      top: 92px;
+      padding: 1rem;
+      border: 1px solid var(--gray200);
+      border-radius: 12px;
+      background: white;
+      box-shadow: var(--shadow);
+    }
+    .legal-nav strong { display: block; margin-bottom: .7rem; color: var(--navy); font-size: .76rem; letter-spacing: .06em; text-transform: uppercase; }
+    .legal-nav a { display: block; padding: .55rem .65rem; border-radius: 7px; color: var(--gray600); font-size: .82rem; font-weight: 600; text-decoration: none; }
+    .legal-nav a:hover, .legal-nav a.active { color: var(--blue); background: var(--blue-l); }
+    .legal-note { margin-top: 1rem; padding: .9rem 1rem; border-left: 3px solid var(--blue); border-radius: 8px; background: var(--blue-l); color: var(--gray600); font-size: .84rem; line-height: 1.6; }
+    .legal-back { display: inline-flex; align-items: center; gap: .4rem; margin-bottom: .8rem; color: var(--blue); font-size: .82rem; font-weight: 700; text-decoration: none; }
+
+    .site-footer {
+      margin-top: 1rem;
+      padding: 1rem clamp(1rem, 3vw, 2.5rem);
+      color: rgba(255,255,255,.62);
+      background: var(--navy-deep);
+      font-size: .76rem;
+    }
+    .site-footer-inner { display: flex; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; max-width: 1530px; margin: 0 auto; }
+    .site-footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem 1rem; }
+    .site-footer a { color: rgba(255,255,255,.78); text-decoration: none; }
+    .site-footer a:hover { color: white; text-decoration: underline; text-underline-offset: 3px; }
 
     @media (max-width: 980px) {
       header.app-header { gap: .8rem; }
@@ -1450,14 +1545,44 @@
     }
 
     @media (max-width: 760px) {
-      header.app-header { height: 66px; padding: 0 .75rem; }
+      body { padding-bottom: 64px; }
+      header.app-header { height: 66px; padding: 0 .75rem; backdrop-filter: none; }
       .brand { margin-right: auto; }
       .brand img { width: 44px; height: 38px; }
       .brand-copy { display: none; }
       header.app-header .spacer { display: none; }
-      header.app-header nav { order: 2; gap: .05rem; }
-      header.app-header nav button { width: 40px; justify-content: center; padding: 0; }
-      header.app-header nav button span, header.app-header .admin-btn span { display: none; }
+      header.app-header nav {
+        position: fixed;
+        z-index: 300;
+        top: auto !important;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100vw;
+        max-width: 100vw;
+        order: initial;
+        height: 64px;
+        padding: .3rem max(.45rem, env(safe-area-inset-right)) calc(.3rem + env(safe-area-inset-bottom)) max(.45rem, env(safe-area-inset-left));
+        gap: .15rem;
+        justify-content: space-around;
+        background: rgba(11, 31, 53, .98);
+        border-top: 1px solid rgba(255,255,255,.1);
+        box-shadow: 0 -8px 26px rgba(11,31,53,.18);
+        backdrop-filter: blur(16px);
+      }
+      header.app-header nav button {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+        height: 54px;
+        padding: .25rem .35rem;
+        flex-direction: column;
+        justify-content: center;
+        gap: .15rem;
+        font-size: .65rem;
+      }
+      header.app-header nav button span { display: inline; }
+      header.app-header .admin-btn span { display: none; }
       header.app-header .admin-btn { order: 3; width: 40px; justify-content: center; padding: 0; }
       .page { padding: 1rem .75rem 1.5rem; }
       .home-intro { align-items: flex-start; }
@@ -1475,11 +1600,43 @@
       .stats-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .stats-controls { width: 100%; }
       .stats-controls input, .stats-controls select { flex: 1 1 100%; width: 100%; }
-      .stats-table { min-width: 820px; }
+      .stats-table-wrap { overflow: visible; border: 0; background: transparent; }
+      .stats-table, .stats-table tbody { display: block; width: 100%; }
+      .stats-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+      .stats-table tbody { display: grid; gap: .7rem; }
+      .stats-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .7rem 1rem;
+        padding: 1rem;
+        border: 1px solid var(--gray200);
+        border-radius: 12px;
+        background: white;
+        box-shadow: var(--shadow);
+      }
+      .stats-table td, .stats-table td.num { display: block; height: auto; padding: 0; text-align: left; }
+      .stats-table td::before { content: attr(data-label); display: block; margin-bottom: .2rem; color: var(--gray500); font-size: .63rem; font-weight: 800; letter-spacing: .055em; text-transform: uppercase; }
+      .stats-table td:first-child, .stats-table td:last-child { grid-column: 1 / -1; }
+      .stats-table td:first-child { padding-bottom: .65rem; border-bottom: 1px solid var(--gray100); }
+      .stats-table td:last-child { padding: .25rem 0 0 !important; }
+      .stats-table td:last-child::before { display: none; }
+      .stats-bar-cell { justify-content: flex-start; }
+      .stats-action-link { width: 100%; min-height: 40px; justify-content: center; }
       .dir-filters-bar { top: 66px; }
       .dir-filters-right { width: 100%; justify-content: space-between; padding: .5rem 0 0; border-left: 0; border-top: 1px solid var(--gray100); }
       .dir-list-wrap { overflow-x: auto; }
       .dir-list-table { min-width: 780px; }
+      .legal-layout { grid-template-columns: 1fr; }
+      .legal-page, .legal-layout, .legal-content, .legal-facts { max-width: 100%; }
+      .legal-nav { position: static; order: -1; display: flex; max-width: 100%; gap: .3rem; overflow-x: auto; padding: .55rem; scrollbar-width: none; }
+      .legal-nav::-webkit-scrollbar { display: none; }
+      .legal-nav strong { display: none; }
+      .legal-nav a { flex: 0 0 auto; }
+      .legal-facts { grid-template-columns: 1fr; }
+      .legal-facts dt, .legal-facts dd { border-bottom: 0; }
+      .legal-facts dd { border-bottom: 1px solid var(--gray200); }
+      .legal-facts dd:last-child { border-bottom: 0; }
+      .site-footer-inner { flex-direction: column; text-align: center; }
     }
 
     @media (max-width: 430px) {
@@ -1489,6 +1646,10 @@
       .map-toolbar-left { grid-template-columns: 1fr; }
       .control-with-icon { grid-column: auto; }
       .stats-kpi-row { grid-template-columns: 1fr; }
+      .stats-table tbody tr { grid-template-columns: 1fr; }
+      .stats-table td:first-child, .stats-table td:last-child { grid-column: auto; }
+      .stats-table td:not(:last-child) { padding-bottom: .55rem; border-bottom: 1px solid var(--gray100); }
+      .legal-hero { border-radius: 12px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1498,8 +1659,10 @@
 </head>
 <body>
 
+<a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+
 <!-- Spinner overlay -->
-<div class="spinner-overlay" id="spinner">
+<div class="spinner-overlay" id="spinner" role="status" aria-live="polite" aria-hidden="true">
   <div class="spinner"></div>
   <div class="spinner-msg" id="spinner-msg">Procesando...</div>
 </div>
@@ -1533,6 +1696,8 @@
     <span>Administración</span>
   </button>
 </header>
+
+<main id="main-content" tabindex="-1">
 
 <!-- ── HOME ── -->
 <div class="page active" id="page-home">
@@ -1666,16 +1831,16 @@
   <div class="stats-table-header">
     <div class="stats-table-title-group">
       <div class="stats-table-title">Todos los centros</div>
-      <div class="stats-count-badge" id="stats-count"></div>
+      <div class="stats-count-badge" id="stats-count" aria-live="polite"></div>
     </div>
     <div class="stats-controls">
-          <input type="text" id="stats-search" placeholder="Buscar CIT..." />
-          <select id="stats-tipo">
+          <input type="search" id="stats-search" placeholder="Buscar CIT..." aria-label="Buscar centro CIT" />
+          <select id="stats-tipo" aria-label="Filtrar por tipo de acuerdo">
         <option value="">Todos los tipos</option>
         <option value="convenio">Solo Convenio</option>
         <option value="protocolo">Solo Protocolo</option>
       </select>
-          <select id="stats-sort">
+          <select id="stats-sort" aria-label="Ordenar centros">
         <option value="nombre">Ordenar por nombre</option>
         <option value="municipios">Más municipios</option>
         <option value="poblacion">Más habitantes</option>
@@ -1687,11 +1852,11 @@
     <table class="stats-table">
       <thead>
         <tr>
-                <th data-sort-column="nombre">Centro de Innovacion Territorial<span class="sort-icon" id="sh-nombre">↕</span></th>
-                <th data-sort-column="tipo_acuerdo">Tipo<span class="sort-icon" id="sh-tipo_acuerdo">↕</span></th>
-                <th class="num" data-sort-column="sedes">Sedes<span class="sort-icon" id="sh-sedes">↕</span></th>
-                <th class="num" data-sort-column="municipios">Municipios<span class="sort-icon" id="sh-municipios">↕</span></th>
-                <th class="num" data-sort-column="poblacion">Habitantes<span class="sort-icon" id="sh-poblacion">↕</span></th>
+                <th data-sort-column="nombre" role="button" tabindex="0" aria-sort="ascending">Centro de Innovación Territorial<span class="sort-icon" id="sh-nombre">↕</span></th>
+                <th data-sort-column="tipo_acuerdo" role="button" tabindex="0" aria-sort="none">Tipo<span class="sort-icon" id="sh-tipo_acuerdo">↕</span></th>
+                <th class="num" data-sort-column="sedes" role="button" tabindex="0" aria-sort="none">Sedes<span class="sort-icon" id="sh-sedes">↕</span></th>
+                <th class="num" data-sort-column="municipios" role="button" tabindex="0" aria-sort="none">Municipios<span class="sort-icon" id="sh-municipios">↕</span></th>
+                <th class="num" data-sort-column="poblacion" role="button" tabindex="0" aria-sort="none">Habitantes<span class="sort-icon" id="sh-poblacion">↕</span></th>
           <th></th>
         </tr>
       </thead>
@@ -1715,23 +1880,23 @@
   <div class="dir-filters-bar">
     <div class="dir-filters-inner">
       <div class="dir-filters-left">
-          <input type="text" id="dir-search" placeholder="Buscar por CIT, persona, email, telefono..." />
-          <select id="dir-territorio">
+          <input type="search" id="dir-search" placeholder="Buscar por CIT, persona, email o teléfono..." aria-label="Buscar en el directorio" />
+          <select id="dir-territorio" aria-label="Filtrar por territorio">
           <option value="">Todos los territorios</option>
         </select>
-          <select id="dir-contacto">
+          <select id="dir-contacto" aria-label="Filtrar por disponibilidad de contacto">
           <option value="">Todos los centros</option>
           <option value="con">Con contacto</option>
           <option value="sin">Sin contacto</option>
         </select>
       </div>
       <div class="dir-filters-right">
-        <span class="dir-count" id="dir-count"></span>
+        <span class="dir-count" id="dir-count" aria-live="polite"></span>
         <div class="dir-view-toggle">
-          <button class="view-btn active" id="btn-view-cards" data-dir-view="cards" title="Vista tarjetas">
+          <button class="view-btn active" id="btn-view-cards" data-dir-view="cards" title="Vista tarjetas" aria-label="Mostrar como tarjetas" aria-pressed="true">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="0" y="0" width="6" height="6" rx="1"/><rect x="10" y="0" width="6" height="6" rx="1"/><rect x="0" y="10" width="6" height="6" rx="1"/><rect x="10" y="10" width="6" height="6" rx="1"/></svg>
           </button>
-          <button class="view-btn" id="btn-view-list" data-dir-view="list" title="Vista lista">
+          <button class="view-btn" id="btn-view-list" data-dir-view="list" title="Vista lista" aria-label="Mostrar como lista" aria-pressed="false">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect y="1" width="16" height="2" rx="1"/><rect y="7" width="16" height="2" rx="1"/><rect y="13" width="16" height="2" rx="1"/></svg>
           </button>
         </div>
@@ -1849,6 +2014,167 @@
   </div><!-- /admin-panel -->
 </div><!-- /page-admin -->
 
+<!-- ── AVISO LEGAL ── -->
+<div class="page legal-page" id="page-legal">
+  <a class="legal-back" href="/" data-page="home" aria-label="Volver al mapa">← Volver al mapa</a>
+  <header class="legal-hero">
+    <span class="page-eyebrow">Información institucional</span>
+    <h1>Aviso legal</h1>
+    <p>Condiciones de acceso, utilización y responsabilidad del Mapa de Centros de Innovación Territorial.</p>
+    <span class="legal-updated">Última actualización: septiembre de 2026</span>
+  </header>
+  <div class="legal-layout">
+    <article class="legal-content">
+      <section id="legal-titular">
+        <h2>1. Titularidad del servicio</h2>
+        <p>El Mapa de Centros de Innovación Territorial es un servicio informativo gestionado en el marco de la Oficina Técnica NODO CIT MITECO-CIUDEN. La entidad responsable es la Fundación Ciudad de la Energía-CIUDEN, F.S.P.</p>
+        <dl class="legal-facts">
+          <dt>Entidad</dt><dd>Fundación Ciudad de la Energía-CIUDEN, F.S.P.</dd>
+          <dt>NIF</dt><dd>G-84.737.238</dd>
+          <dt>Domicilio</dt><dd>Avda. Presidente Rodríguez Zapatero, s/n, 24492 Cubillos del Sil (León)</dd>
+          <dt>Contacto</dt><dd><a href="mailto:informacion@ciuden.es">informacion@ciuden.es</a> · 987 456 323 / 987 457 454</dd>
+          <dt>Registro</dt><dd>Registro de Fundaciones del Ministerio de Educación y Ciencia, número 913</dd>
+        </dl>
+      </section>
+      <section id="legal-finalidad">
+        <h2>2. Finalidad y alcance</h2>
+        <p>La aplicación permite consultar la distribución territorial de los centros CIT, sus sedes y antenas, municipios incluidos en sus áreas de influencia, estadísticas agregadas y, cuando su publicación esté habilitada, datos profesionales de contacto.</p>
+        <p>La información tiene carácter divulgativo y no constituye una certificación administrativa ni produce efectos jurídicos vinculantes. Los datos pueden cambiar entre actualizaciones.</p>
+      </section>
+      <section id="legal-uso">
+        <h2>3. Condiciones de uso</h2>
+        <p>La persona usuaria se compromete a utilizar el servicio de forma lícita, respetando la buena fe, los derechos de terceros y la seguridad de la plataforma. No se permite intentar alterar los datos, impedir el funcionamiento del servicio o acceder a zonas restringidas sin autorización.</p>
+      </section>
+      <section id="legal-contenidos">
+        <h2>4. Contenidos, reutilización y enlaces</h2>
+        <p>Los textos, diseño, código, marcas y elementos gráficos están protegidos por la normativa de propiedad intelectual e industrial y pertenecen a sus respectivos titulares. La reutilización de información pública deberá respetar la normativa aplicable, citar la fuente y conservar la fecha de actualización cuando esté disponible.</p>
+        <p>Los enlaces a servicios de terceros se facilitan para completar la experiencia. Sus contenidos, disponibilidad y políticas dependen de sus responsables.</p>
+      </section>
+      <section id="legal-responsabilidad">
+        <h2>5. Disponibilidad y responsabilidad</h2>
+        <p>Se adoptan medidas razonables para mantener la información actualizada y el servicio disponible. No obstante, pueden producirse interrupciones por mantenimiento, incidencias técnicas o causas ajenas. Si detectas un dato incorrecto, puedes comunicarlo a <a href="mailto:informacion@ciuden.es">informacion@ciuden.es</a>.</p>
+        <p>La ley aplicable es la española, sin perjuicio de los derechos que correspondan a las personas usuarias conforme a la normativa vigente.</p>
+      </section>
+    </article>
+    <nav class="legal-nav" aria-label="Índice del aviso legal">
+      <strong>En esta página</strong>
+      <a href="#legal-titular">Titularidad</a>
+      <a href="#legal-finalidad">Finalidad</a>
+      <a href="#legal-uso">Uso</a>
+      <a href="#legal-contenidos">Contenidos</a>
+      <a href="#legal-responsabilidad">Responsabilidad</a>
+    </nav>
+  </div>
+</div>
+
+<!-- ── PRIVACIDAD ── -->
+<div class="page legal-page" id="page-privacy">
+  <a class="legal-back" href="/" data-page="home" aria-label="Volver al mapa">← Volver al mapa</a>
+  <header class="legal-hero">
+    <span class="page-eyebrow">Protección de datos</span>
+    <h1>Política de privacidad</h1>
+    <p>Información clara sobre los datos que utiliza la aplicación, su finalidad y los derechos de las personas interesadas.</p>
+    <span class="legal-updated">Última actualización: septiembre de 2026</span>
+  </header>
+  <div class="legal-layout">
+    <article class="legal-content">
+      <section id="privacy-responsable">
+        <h2>1. Responsable del tratamiento</h2>
+        <dl class="legal-facts">
+          <dt>Responsable</dt><dd>Fundación Ciudad de la Energía-CIUDEN, F.S.P.</dd>
+          <dt>Domicilio</dt><dd>Avda. Presidente Rodríguez Zapatero, s/n, 24492 Cubillos del Sil (León)</dd>
+          <dt>Protección de datos</dt><dd><a href="mailto:lopd@ciuden.es">lopd@ciuden.es</a></dd>
+        </dl>
+      </section>
+      <section id="privacy-datos">
+        <h2>2. Datos tratados por la aplicación</h2>
+        <ul>
+          <li><strong>Datos territoriales y estadísticos:</strong> centros, sedes, municipios, coordenadas, población y tipo de acuerdo.</li>
+          <li><strong>Directorio profesional:</strong> territorio, centro, dirección postal, persona de contacto, correo profesional y teléfono, únicamente cuando su publicación esté habilitada.</li>
+          <li><strong>Administración:</strong> archivos Excel aportados por personal autorizado y una credencial de acceso que se verifica mediante un hash seguro; la contraseña no se publica ni se almacena en texto claro.</li>
+          <li><strong>Seguridad técnica:</strong> dirección IP, identificador de petición, fecha, resultado de operaciones administrativas y datos técnicos imprescindibles para limitar abusos y diagnosticar incidencias.</li>
+        </ul>
+      </section>
+      <section id="privacy-finalidad">
+        <h2>3. Finalidades y legitimación</h2>
+        <p>Los datos se utilizan para representar la cobertura territorial de la Red CIT, elaborar estadísticas, mantener un directorio profesional autorizado, gestionar las cargas realizadas por administradores y proteger la disponibilidad e integridad del servicio.</p>
+        <div class="legal-note">Los datos profesionales del directorio solo deben publicarse cuando exista una base jurídica válida, se haya informado a las personas afectadas y se respete el principio de minimización.</div>
+      </section>
+      <section id="privacy-destinatarios">
+        <h2>4. Proveedores y destinatarios</h2>
+        <p>La infraestructura de alojamiento y los servicios técnicos necesarios pueden tratar datos por cuenta del responsable conforme a sus contratos y obligaciones legales. El mapa solicita teselas cartográficas a OpenStreetMap; esas peticiones pueden comunicar datos técnicos de conexión al proveedor.</p>
+        <p>No se venden datos personales ni se elaboran perfiles comerciales. No se adoptan decisiones automatizadas sobre las personas usuarias.</p>
+      </section>
+      <section id="privacy-conservacion">
+        <h2>5. Conservación y seguridad</h2>
+        <p>Los datos se conservarán mientras sean necesarios para las finalidades indicadas y durante los plazos exigidos por la normativa aplicable. Los registros técnicos se limitarán a lo necesario para seguridad, auditoría y resolución de incidencias.</p>
+        <p>La aplicación aplica control de acceso administrativo, sesiones firmadas, protección CSRF, límites de peticiones, validación de archivos, cifrado en tránsito en producción y restricciones de publicación del directorio.</p>
+      </section>
+      <section id="privacy-derechos">
+        <h2>6. Derechos de las personas</h2>
+        <p>Puedes solicitar acceso, rectificación, supresión, oposición, limitación o portabilidad, cuando proceda, escribiendo a <a href="mailto:lopd@ciuden.es">lopd@ciuden.es</a> o por correo postal al domicilio indicado. También puedes presentar una reclamación ante la <a href="https://www.aepd.es/" rel="noopener noreferrer">Agencia Española de Protección de Datos</a>.</p>
+      </section>
+    </article>
+    <nav class="legal-nav" aria-label="Índice de privacidad">
+      <strong>En esta página</strong>
+      <a href="#privacy-responsable">Responsable</a>
+      <a href="#privacy-datos">Datos tratados</a>
+      <a href="#privacy-finalidad">Finalidades</a>
+      <a href="#privacy-destinatarios">Destinatarios</a>
+      <a href="#privacy-conservacion">Conservación</a>
+      <a href="#privacy-derechos">Derechos</a>
+    </nav>
+  </div>
+</div>
+
+<!-- ── COOKIES ── -->
+<div class="page legal-page" id="page-cookies">
+  <a class="legal-back" href="/" data-page="home" aria-label="Volver al mapa">← Volver al mapa</a>
+  <header class="legal-hero">
+    <span class="page-eyebrow">Transparencia técnica</span>
+    <h1>Política de cookies</h1>
+    <p>La parte pública no utiliza cookies publicitarias ni analíticas. Solo existe una cookie técnica para la sesión de administración.</p>
+    <span class="legal-updated">Última actualización: septiembre de 2026</span>
+  </header>
+  <div class="legal-layout">
+    <article class="legal-content">
+      <section id="cookies-uso">
+        <h2>1. Uso de cookies</h2>
+        <p>Una cookie es un pequeño archivo que un sitio web puede guardar en el navegador. Esta aplicación no instala cookies durante la consulta pública del mapa, las estadísticas o el directorio, y no integra herramientas de publicidad o analítica de comportamiento.</p>
+      </section>
+      <section id="cookies-tecnicas">
+        <h2>2. Cookie estrictamente necesaria</h2>
+        <dl class="legal-facts">
+          <dt>Nombre</dt><dd><code>cit_admin_session</code></dd>
+          <dt>Responsable</dt><dd>Propia</dd>
+          <dt>Finalidad</dt><dd>Mantener autenticada de forma segura la sesión del panel de administración.</dd>
+          <dt>Duración</dt><dd>30 minutos por defecto; el plazo puede ser reducido o ampliado por configuración dentro de los límites de seguridad.</dd>
+          <dt>Protecciones</dt><dd><code>HttpOnly</code>, <code>SameSite=Strict</code> y <code>Secure</code> en producción.</dd>
+        </dl>
+        <p>Al ser imprescindible para un servicio solicitado expresamente por personal autorizado, esta cookie no requiere consentimiento. La aplicación elimina la sesión al cerrar sesión.</p>
+      </section>
+      <section id="cookies-terceros">
+        <h2>3. Contenido de terceros</h2>
+        <p>El mapa utiliza cartografía de OpenStreetMap. La descarga de teselas se realiza desde sus servidores y queda sujeta a su <a href="https://osmfoundation.org/wiki/Privacy_Policy" rel="noopener noreferrer">política de privacidad</a>. La aplicación no utiliza esa conexión para crear perfiles.</p>
+      </section>
+      <section id="cookies-gestion">
+        <h2>4. Cómo gestionar cookies</h2>
+        <p>Puedes consultar, bloquear o eliminar cookies desde la configuración de tu navegador. Bloquear la cookie técnica impedirá iniciar sesión en el panel de administración, pero no afectará a la consulta pública.</p>
+        <div class="legal-note">Si en el futuro se incorporan cookies analíticas, publicitarias o de personalización, deberán permanecer desactivadas hasta obtener el consentimiento correspondiente.</div>
+      </section>
+    </article>
+    <nav class="legal-nav" aria-label="Índice de cookies">
+      <strong>En esta página</strong>
+      <a href="#cookies-uso">Uso de cookies</a>
+      <a href="#cookies-tecnicas">Cookie técnica</a>
+      <a href="#cookies-terceros">Terceros</a>
+      <a href="#cookies-gestion">Gestionarlas</a>
+    </nav>
+  </div>
+</div>
+
+</main>
+
 
 <script>
 // ── State ──────────────────────────────────────────────────────────────────────
@@ -1861,12 +2187,42 @@ let _citFile   = null;
 let _dirFile   = null;
 
 // ── Navigation ─────────────────────────────────────────────────────────────────
-function setPage(name) {
+const PAGE_META = {
+  home:    { path: '/',               title: 'Mapa de Centros de Innovación Territorial' },
+  stats:   { path: '/estadisticas',   title: 'Estadísticas · Red CIT' },
+  dir:     { path: '/directorio',     title: 'Directorio · Red CIT' },
+  admin:   { path: '/administracion', title: 'Administración · Red CIT' },
+  legal:   { path: '/aviso-legal',    title: 'Aviso legal · Red CIT' },
+  privacy: { path: '/privacidad',     title: 'Privacidad · Red CIT' },
+  cookies: { path: '/cookies',        title: 'Cookies · Red CIT' },
+};
+const PATH_PAGE = Object.fromEntries(Object.entries(PAGE_META).map(([page, meta]) => [meta.path, page]));
+
+function normalizedPath() {
+  const path = window.location.pathname.replace(/\/+$/, '');
+  return path || '/';
+}
+
+function setPage(name, options = {}) {
+  if (!PAGE_META[name] || !document.getElementById('page-' + name)) name = 'home';
+  const updateHistory = options.updateHistory !== false;
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('header nav button').forEach(button => {
+    button.classList.remove('active');
+    button.removeAttribute('aria-current');
+  });
   document.getElementById('page-' + name).classList.add('active');
-  const navBtn = document.querySelector(`nav button[data-page="${name}"]`);
-  if (navBtn) navBtn.classList.add('active');
+  const navBtn = document.querySelector(`header nav button[data-page="${name}"]`);
+  if (navBtn) {
+    navBtn.classList.add('active');
+    navBtn.setAttribute('aria-current', 'page');
+  }
+
+  document.title = PAGE_META[name].title;
+  document.body.dataset.currentPage = name;
+  if (updateHistory && normalizedPath() !== PAGE_META[name].path) {
+    window.history.pushState({ page: name }, '', PAGE_META[name].path);
+  }
 
   if (name === 'stats') {
     if (_citData.length === 0) {
@@ -1886,9 +2242,15 @@ function goAdmin() { setPage('admin'); }
 // ── Spinner ────────────────────────────────────────────────────────────────────
 function showSpinner(msg) {
   document.getElementById('spinner-msg').textContent = msg || 'Procesando...';
-  document.getElementById('spinner').classList.add('visible');
+  const spinner = document.getElementById('spinner');
+  spinner.classList.add('visible');
+  spinner.setAttribute('aria-hidden', 'false');
 }
-function hideSpinner() { document.getElementById('spinner').classList.remove('visible'); }
+function hideSpinner() {
+  const spinner = document.getElementById('spinner');
+  spinner.classList.remove('visible');
+  spinner.setAttribute('aria-hidden', 'true');
+}
 
 // ── Alert helpers ──────────────────────────────────────────────────────────────
 function escapeHtml(value) {
@@ -2051,9 +2413,11 @@ function applyStatsFilters() {
     if (col === _statsSort) {
       el.textContent = _statsAsc ? '↑' : '↓';
       th.classList.add('active');
+      th.setAttribute('aria-sort', _statsAsc ? 'ascending' : 'descending');
     } else {
       el.textContent = '↕';
       th.classList.remove('active');
+      th.setAttribute('aria-sort', 'none');
     }
   });
 
@@ -2093,22 +2457,22 @@ function applyStatsFilters() {
         const tipoLabel = tipoAcu === 'protocolo' ? 'Protocolo' : 'Convenio';
         const tipoCls = tipoAcu === 'protocolo' ? 'prot' : 'conv';
         return `<tr data-cit-map-id="${Number(cit.id)}" tabindex="0" aria-label="Ver ${escapeAttr(formatCitName(cit.nombre))} en el mapa">
-          <td>
+          <td data-label="Centro">
             <div class="stats-cit-name"${titleAttr}>${escapeHtml(formatCitName(cit.nombre))}</div>
           </td>
-          <td><span class="tipo-badge ${tipoCls}" style="margin-left:0;">${tipoLabel}</span></td>
-          <td class="num">${Number(cit.sedes) || 0}</td>
-          <td class="num">
+          <td data-label="Tipo"><span class="tipo-badge ${tipoCls}" style="margin-left:0;">${tipoLabel}</span></td>
+          <td class="num" data-label="Sedes">${Number(cit.sedes) || 0}</td>
+          <td class="num" data-label="Municipios">
             ${sinArea
               ? '<span class="stats-badge">Sin area</span>'
               : `<div class="stats-bar-cell"><div class="stats-mini-bar"><div class="stats-mini-bar-fill" style="width:${pctMun}%"></div></div><span>${Number(cit.municipios) || 0}</span></div>`}
           </td>
-          <td class="num">
+          <td class="num" data-label="Habitantes">
             ${sinArea || sinHab
               ? '<span style="color:var(--gray400);font-size:.82rem;font-weight:500;">—</span>'
               : `<div class="stats-bar-cell"><div class="stats-mini-bar"><div class="stats-mini-bar-fill" style="width:${pctHab}%"></div></div><span>${fmtNum(cit.poblacion)}</span></div>`}
           </td>
-          <td style="text-align:right;padding-right:1rem;">
+          <td data-label="Acciones" style="text-align:right;padding-right:1rem;">
             <button class="stats-action-link" data-cit-map-id="${Number(cit.id)}">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
               Ver en mapa
@@ -2225,8 +2589,12 @@ let _dirCardId = 0;
 
 function setDirView(view) {
   _dirView = view;
-  document.getElementById('btn-view-cards').classList.toggle('active', view === 'cards');
-  document.getElementById('btn-view-list').classList.toggle('active', view === 'list');
+  const cardsButton = document.getElementById('btn-view-cards');
+  const listButton = document.getElementById('btn-view-list');
+  cardsButton.classList.toggle('active', view === 'cards');
+  listButton.classList.toggle('active', view === 'list');
+  cardsButton.setAttribute('aria-pressed', String(view === 'cards'));
+  listButton.setAttribute('aria-pressed', String(view === 'list'));
   renderDir();
 }
 
@@ -2312,12 +2680,12 @@ function renderDirCards(data, autoExpand) {
     const open = autoExpand || numGroups === 1;
     return `
       <div class="dir-territory">
-        <div class="dir-territory-header ${open ? 'open' : ''}" data-territory-id="${uid}">
+        <button type="button" class="dir-territory-header ${open ? 'open' : ''}" data-territory-id="${uid}" aria-expanded="${open}" aria-controls="${uid}">
           <span class="ter-name">${escapeHtml(ter)}</span>
           <span class="ter-meta">${entries.length} centro${entries.length !== 1 ? 's' : ''}</span>
           ${_chevronSvg}
-        </div>
-        <div class="dir-territory-body ${open ? 'open' : ''}" id="${uid}">
+        </button>
+        <div class="dir-territory-body ${open ? 'open' : ''}" id="${uid}" aria-hidden="${!open}">
           <div class="dir-grid">${entries.map(e => renderDirCard(e)).join('')}</div>
         </div>
       </div>`;
@@ -2331,6 +2699,8 @@ function toggleTerritory(uid) {
   const header = body.previousElementSibling;
   const open   = body.classList.toggle('open');
   header.classList.toggle('open', open);
+  header.setAttribute('aria-expanded', String(open));
+  body.setAttribute('aria-hidden', String(!open));
 }
 
 function renderDirList(data) {
@@ -2733,7 +3103,22 @@ function resetMapFilter() {
 // ── Event binding (sin manejadores JavaScript inline) ─────────────────────────
 document.addEventListener('click', event => {
   const pageButton = event.target.closest('[data-page]');
-  if (pageButton) { setPage(pageButton.dataset.page); return; }
+  if (pageButton) {
+    event.preventDefault();
+    setPage(pageButton.dataset.page);
+    return;
+  }
+
+  const internalLink = event.target.closest('a[href]');
+  if (internalLink) {
+    const target = new URL(internalLink.href, window.location.href);
+    const routePage = PATH_PAGE[target.pathname.replace(/\/+$/, '') || '/'];
+    if (target.origin === window.location.origin && routePage && !target.hash) {
+      event.preventDefault();
+      setPage(routePage);
+      return;
+    }
+  }
 
   const sortHeader = event.target.closest('[data-sort-column]');
   if (sortHeader) { sortStats(sortHeader.dataset.sortColumn); return; }
@@ -2803,6 +3188,13 @@ document.getElementById('download-cit').addEventListener('click', downloadCITExc
 document.getElementById('delete-cit').addEventListener('click', deleteCIT);
 
 document.addEventListener('keydown', event => {
+  const sortHeader = event.target.closest('[data-sort-column]');
+  if (sortHeader && (event.key === 'Enter' || event.key === ' ')) {
+    event.preventDefault();
+    sortStats(sortHeader.dataset.sortColumn);
+    return;
+  }
+
   const row = event.target.closest('[data-cit-map-id], [data-cit-map-name]');
   if (row && !event.target.closest('button, a, input, select') && (event.key === 'Enter' || event.key === ' ')) {
     event.preventDefault();
@@ -2817,7 +3209,12 @@ document.addEventListener('keydown', event => {
   }
 });
 
+window.addEventListener('popstate', () => {
+  setPage(PATH_PAGE[normalizedPath()] || 'home', { updateHistory: false });
+});
+
 // ── Boot ───────────────────────────────────────────────────────────────────────
+setPage(PATH_PAGE[normalizedPath()] || 'home', { updateHistory: false });
 loadStats();
 loadDir();
 loadCITNames();
@@ -2825,14 +3222,15 @@ loadCITNames();
 
 
 <!-- Footer -->
-<footer style="background:var(--navy);color:rgba(255,255,255,.55);text-align:center;padding:.9rem 2rem;font-size:.78rem;margin-top:3rem;">
-  &copy; 2026 Oficina Técnica NODO CIT MITECO-CIUDEN. Todos los derechos reservados.
-  <span aria-hidden="true"> · </span>
-  <a href="{{LEGAL_NOTICE_URL}}" rel="noopener noreferrer" style="color:inherit;">Aviso legal</a>
-  <span aria-hidden="true"> · </span>
-  <a href="{{PRIVACY_POLICY_URL}}" rel="noopener noreferrer" style="color:inherit;">Privacidad</a>
-  <span aria-hidden="true"> · </span>
-  <a href="{{COOKIE_POLICY_URL}}" rel="noopener noreferrer" style="color:inherit;">Cookies</a>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>&copy; 2026 Oficina Técnica NODO CIT MITECO-CIUDEN</span>
+    <nav class="site-footer-links" aria-label="Información legal">
+      <a href="{{LEGAL_NOTICE_URL}}" data-page="legal">Aviso legal</a>
+      <a href="{{PRIVACY_POLICY_URL}}" data-page="privacy">Privacidad</a>
+      <a href="{{COOKIE_POLICY_URL}}" data-page="cookies">Cookies</a>
+    </nav>
+  </div>
 </footer>
 
 </body>
