@@ -4,16 +4,38 @@ Almacena datos de excels cargados y mantiene el historial de mapas
 """
 
 import os
-import json
-import streamlit as st
-from datetime import datetime
+import logging
+from datetime import datetime, timezone
 from typing import Dict, List, Optional, Any
-from sqlalchemy import create_engine, Column, Integer, String, Text, DateTime, Boolean, Float
+from sqlalchemy import create_engine, Column, Integer, String, Text, DateTime, Boolean, Float, inspect, text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import declarative_base
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.dialects.postgresql import JSON
 
 Base = declarative_base()
+LOGGER = logging.getLogger("cit_mapper.database")
+
+
+def _utcnow_naive() -> datetime:
+    """UTC sin zona para mantener compatibilidad con las columnas existentes."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def _engine_kwargs(db_url: str) -> Dict[str, Any]:
+    """Opciones comunes; exige TLS en PostgreSQL de producción por defecto."""
+    environment = os.getenv("APP_ENV", "production").strip().lower()
+    tls_default = environment not in {"development", "test"}
+    tls_enabled = os.getenv("DB_SSL_REQUIRE", str(tls_default)).strip().lower() in {
+        "1", "true", "yes", "on"
+    }
+    kwargs: Dict[str, Any] = {
+        "pool_pre_ping": True,
+        "pool_recycle": 300,
+    }
+    if tls_enabled and db_url.lower().startswith(("postgresql://", "postgresql+psycopg2://")):
+        kwargs["connect_args"] = {"sslmode": "require"}
+    return kwargs
 
 class DirectorioEntry(Base):
     """Tabla para almacenar el directorio de contactos CIT"""
@@ -26,7 +48,7 @@ class DirectorioEntry(Base):
     persona_contacto = Column(Text)
     correo_contacto = Column(Text)
     telefono = Column(String(255))
-    fecha_actualizacion = Column(DateTime, default=datetime.utcnow)
+    fecha_actualizacion = Column(DateTime, default=_utcnow_naive)
 
     def __repr__(self):
         return f"<DirectorioEntry(nombre_cit='{self.nombre_cit}', territorio='{self.territorio}')>"
@@ -38,7 +60,7 @@ class CITData(Base):
     id = Column(Integer, primary_key=True)
     nombre_cit = Column(String(255), nullable=False)
     archivo_original = Column(String(255), nullable=False)
-    fecha_carga = Column(DateTime, default=datetime.utcnow)
+    fecha_carga = Column(DateTime, default=_utcnow_naive)
     activo = Column(Boolean, default=True)
     
     # Datos de sedes (JSON)
@@ -61,17 +83,26 @@ class CITData(Base):
     def __repr__(self):
         return f"<CITData(nombre='{self.nombre_cit}', archivo='{self.archivo_original}')>"
 
-# Función global cacheada para datos CIT (fuera de la clase para hash correcto)
-@st.cache_data(ttl=3600, show_spinner=False)
+
+class GeocodeCache(Base):
+    """Coordenadas persistentes para evitar consultas repetidas al geocodificador."""
+
+    __tablename__ = "geocode_cache"
+
+    location_key = Column(String(500), primary_key=True)
+    latitude = Column(Float, nullable=False)
+    longitude = Column(Float, nullable=False)
+    updated_at = Column(DateTime, default=_utcnow_naive, onupdate=_utcnow_naive)
+
 def _get_cached_cit_data(db_url: str, cache_key: str) -> List[Dict]:
     """
-    Obtiene datos CIT de la base de datos (CACHEADO GLOBALMENTE)
+    Obtiene los datos CIT activos de la base de datos.
     
     Args:
         db_url: URL de conexión a la base de datos
         cache_key: Timestamp para invalidación de caché
     """
-    engine = create_engine(db_url, pool_pre_ping=True, pool_recycle=300)
+    engine = create_engine(db_url, **_engine_kwargs(db_url))
     SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
     session = SessionLocal()
     
@@ -109,13 +140,9 @@ class DatabaseManager:
         if not self.db_url:
             raise ValueError("DATABASE_URL no está configurada")
         
-        self.engine = create_engine(
-            self.db_url,
-            pool_pre_ping=True,
-            pool_recycle=300,
-            pool_size=5,
-            max_overflow=10
-        )
+        engine_kwargs = _engine_kwargs(self.db_url)
+        engine_kwargs.update({"pool_size": 5, "max_overflow": 10})
+        self.engine = create_engine(self.db_url, **engine_kwargs)
         self.SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=self.engine)
         
         # Crear tablas si no existen
@@ -126,19 +153,66 @@ class DatabaseManager:
     
     def _migrate_add_tipo_acuerdo(self):
         """Añade la columna tipo_acuerdo a cit_data si no existe (idempotente)."""
-        from sqlalchemy import text
         try:
+            columns = {column["name"] for column in inspect(self.engine).get_columns("cit_data")}
             with self.engine.begin() as conn:
-                conn.execute(text(
-                    "ALTER TABLE cit_data "
-                    "ADD COLUMN IF NOT EXISTS tipo_acuerdo VARCHAR(20) DEFAULT 'convenio'"
-                ))
+                if "tipo_acuerdo" not in columns:
+                    conn.execute(text(
+                        "ALTER TABLE cit_data "
+                        "ADD COLUMN tipo_acuerdo VARCHAR(20) DEFAULT 'convenio'"
+                    ))
                 conn.execute(text(
                     "UPDATE cit_data SET tipo_acuerdo = 'convenio' "
                     "WHERE tipo_acuerdo IS NULL"
                 ))
-        except Exception:
-            pass
+        except SQLAlchemyError as exc:
+            LOGGER.exception("No se pudo aplicar la migración de tipo_acuerdo")
+            raise RuntimeError("No se pudo verificar el esquema de la base de datos") from exc
+
+    def get_coordinates(self, location_name: str) -> Optional[tuple[float, float]]:
+        """Obtiene coordenadas de la caché PostgreSQL/SQLAlchemy."""
+        key = str(location_name).strip().casefold()[:500]
+        if not key:
+            return None
+        session = self.SessionLocal()
+        try:
+            record = session.get(GeocodeCache, key)
+            if not record:
+                return None
+            latitude, longitude = float(record.latitude), float(record.longitude)
+            if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
+                return None
+            return latitude, longitude
+        finally:
+            session.close()
+
+    def save_coordinates(self, location_name: str, coordinates: tuple[float, float]) -> bool:
+        """Guarda coordenadas mediante una operación idempotente."""
+        key = str(location_name).strip().casefold()[:500]
+        try:
+            latitude, longitude = float(coordinates[0]), float(coordinates[1])
+        except (TypeError, ValueError, IndexError):
+            return False
+        if not key or not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
+            return False
+        session = self.SessionLocal()
+        try:
+            session.merge(
+                GeocodeCache(
+                    location_key=key,
+                    latitude=latitude,
+                    longitude=longitude,
+                    updated_at=_utcnow_naive(),
+                )
+            )
+            session.commit()
+            return True
+        except SQLAlchemyError:
+            session.rollback()
+            LOGGER.exception("No se pudo guardar la caché de geocodificación")
+            return False
+        finally:
+            session.close()
     
     def save_cit_data(self, 
                       nombre_cit: str,
@@ -327,7 +401,7 @@ class DatabaseManager:
                     persona_contacto=entrada.get('persona_contacto', ''),
                     correo_contacto=entrada.get('correo_contacto', ''),
                     telefono=str(entrada.get('telefono', '') or ''),
-                    fecha_actualizacion=datetime.utcnow()
+                    fecha_actualizacion=_utcnow_naive()
                 )
                 session.add(entry)
             session.commit()

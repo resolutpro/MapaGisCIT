@@ -1,10 +1,10 @@
 import folium
 import re
 import math
+from html import escape
 from folium import plugins
 import numpy as np
 from typing import List, Dict, Tuple
-import streamlit as st
 from .influence_calculator import InfluenceCalculator
 
 
@@ -30,6 +30,11 @@ def _circulo_envolvente(puntos):
     return [lat_c, lon_c], radio
 
 _SPANISH_LOWER = {'de','del','la','las','el','los','y','e','en','da','do','dos','i'}
+
+
+def _safe_html(value) -> str:
+    """Codifica cualquier dato procedente de Excel antes de insertarlo en HTML."""
+    return escape(str(value if value is not None else ''), quote=True)
 
 def format_cit_name(name) -> str:
     if not name:
@@ -89,13 +94,46 @@ class MapBuilder:
             min_zoom=6
         )
         
-        # Añadir controles de capas (separados por tipo de acuerdo)
-        sede_convenio_group = folium.FeatureGroup(name="CIT Convenio - Sedes")
-        areas_convenio_group = folium.FeatureGroup(name="CIT Convenio - Áreas")
-        sede_protocolo_group = folium.FeatureGroup(name="CIT Protocolo - Sedes")
-        areas_protocolo_group = folium.FeatureGroup(name="CIT Protocolo - Áreas")
-        municipios_dentro_group = folium.FeatureGroup(name="Municipios en Área")
-        municipios_fuera_group = folium.FeatureGroup(name="Municipios fuera de Área", show=False)
+        # Las sedes se agrupan por proximidad para mantener legible la vista nacional.
+        # Al acercar el mapa, cada grupo se separa automáticamente en sus marcadores.
+        cluster_convenio = """
+        function(cluster) {
+          return L.divIcon({
+            html: '<div><span>' + cluster.getChildCount() + '</span></div>',
+            className: 'marker-cluster cit-cluster cit-cluster-convenio',
+            iconSize: new L.Point(42, 42)
+          });
+        }
+        """
+        cluster_protocolo = """
+        function(cluster) {
+          return L.divIcon({
+            html: '<div><span>' + cluster.getChildCount() + '</span></div>',
+            className: 'marker-cluster cit-cluster cit-cluster-protocolo',
+            iconSize: new L.Point(42, 42)
+          });
+        }
+        """
+        sede_convenio_group = plugins.MarkerCluster(
+            name="Centros · Convenio",
+            overlay=True,
+            control=True,
+            show=True,
+            icon_create_function=cluster_convenio,
+            options={"maxClusterRadius": 55, "showCoverageOnHover": False},
+        )
+        areas_convenio_group = folium.FeatureGroup(name="Áreas · Convenio")
+        sede_protocolo_group = plugins.MarkerCluster(
+            name="Centros · Protocolo",
+            overlay=True,
+            control=True,
+            show=True,
+            icon_create_function=cluster_protocolo,
+            options={"maxClusterRadius": 55, "showCoverageOnHover": False},
+        )
+        areas_protocolo_group = folium.FeatureGroup(name="Áreas · Protocolo")
+        municipios_dentro_group = folium.FeatureGroup(name="Municipios · Cubiertos", show=False)
+        municipios_fuera_group = folium.FeatureGroup(name="Municipios · Fuera del área", show=False)
         
         # Procesar cada CIT
         for i, cit_data in enumerate(cit_data_list):
@@ -124,7 +162,7 @@ class MapBuilder:
         # Añadir control de capas con configuración optimizada
         folium.LayerControl(
             position='topright',
-            collapsed=False
+            collapsed=True
         ).add_to(mapa)
         
         # Ajustar vista si hay datos
@@ -133,6 +171,42 @@ class MapBuilder:
         
         # Añadir leyenda
         self._add_legend(mapa)
+
+        # Ajustes visuales del mapa y de sus controles nativos.
+        mapa.get_root().header.add_child(folium.Element("""
+        <style>
+          html, body { background:#EAF0F5; }
+          .leaflet-control-zoom, .leaflet-control-layers {
+            border:0 !important; border-radius:11px !important;
+            box-shadow:0 7px 24px rgba(15,39,68,.18) !important;
+            overflow:hidden;
+          }
+          .leaflet-control-zoom a { color:#17324D !important; border-color:#E2E8F0 !important; }
+          .leaflet-control-layers-toggle { width:44px !important; height:44px !important; background-size:20px 20px; }
+          .leaflet-control-layers-expanded {
+            min-width:228px; padding:12px 14px; color:#263B50;
+            font:600 12px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+          }
+          .leaflet-control-layers-base, .leaflet-control-layers-separator { display:none; }
+          .leaflet-control-layers-overlays label { margin:5px 0; }
+          .leaflet-control-layers-overlays input { accent-color:#1769E0; }
+          .leaflet-popup-content-wrapper { border-radius:12px; box-shadow:0 12px 34px rgba(15,39,68,.2); }
+          .leaflet-popup-content { color:#2B3E50; font:13px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+          .cit-cluster { background:rgba(23,105,224,.18); border-radius:50%; }
+          .cit-cluster > div {
+            display:flex; align-items:center; justify-content:center;
+            width:32px; height:32px; margin:5px; border-radius:50%;
+            background:#1769E0; color:#fff; font:800 12px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+            box-shadow:0 3px 10px rgba(23,105,224,.35);
+          }
+          .cit-cluster-protocolo { background:rgba(45,62,80,.18); }
+          .cit-cluster-protocolo > div { background:#2D3E50; box-shadow:0 3px 10px rgba(45,62,80,.3); }
+          .leaflet-tooltip { border:0; border-radius:7px; color:#17324D; box-shadow:0 4px 14px rgba(15,39,68,.14); }
+          @media (max-width:600px) {
+            .leaflet-control-layers-expanded { min-width:200px; max-width:calc(100vw - 32px); }
+          }
+        </style>
+        """))
         
         return mapa
     
@@ -193,9 +267,10 @@ class MapBuilder:
                 hull_expandido.append(nuevo_punto)
             
             es_protocolo = (tipo_acuerdo or 'convenio').lower() == 'protocolo'
+            nombre_sede_html = _safe_html(nombre_sede)
             folium.Polygon(
                 locations=hull_expandido,
-                popup=f"Área de influencia: {nombre_sede}<br>Tipo: {'Protocolo' if es_protocolo else 'Convenio'}<br>Municipios incluidos: {len(municipios_coords)}<br>Sede CIT incluida",
+                popup=f"Área de influencia: {nombre_sede_html}<br>Tipo: {'Protocolo' if es_protocolo else 'Convenio'}<br>Municipios incluidos: {len(municipios_coords)}<br>Sede CIT incluida",
                 color=color,
                 fillColor=color,
                 fillOpacity=0.0 if es_protocolo else 0.15,
@@ -227,9 +302,10 @@ class MapBuilder:
             ]
             
             es_protocolo = (tipo_acuerdo or 'convenio').lower() == 'protocolo'
+            nombre_sede_html = _safe_html(nombre_sede)
             folium.Polygon(
                 locations=rectangulo,
-                popup=f"Área aproximada: {nombre_sede}<br>Tipo: {'Protocolo' if es_protocolo else 'Convenio'}<br>Municipios: {len(municipios_coords)}<br>Sede CIT incluida",
+                popup=f"Área aproximada: {nombre_sede_html}<br>Tipo: {'Protocolo' if es_protocolo else 'Convenio'}<br>Municipios: {len(municipios_coords)}<br>Sede CIT incluida",
                 color=color,
                 fillColor=color,
                 fillOpacity=0.0 if es_protocolo else 0.12,
@@ -251,6 +327,7 @@ class MapBuilder:
         radio_km = cit_data['radio_influencia']
         nombre_cit_raw = cit_data.get('nombre_cit', cit_data.get('nombre_sede', 'CIT'))
         nombre_cit = format_cit_name(nombre_cit_raw)
+        nombre_cit_html = _safe_html(nombre_cit)
         es_protocolo = (tipo_acuerdo or 'convenio').lower() == 'protocolo'
         tipo_label = 'Protocolo' if es_protocolo else 'Convenio'
         
@@ -258,12 +335,14 @@ class MapBuilder:
         if 'sedes' in cit_data and cit_data['sedes']:
             for i, sede in enumerate(cit_data['sedes']):
                 sede_coords = sede['coordenadas']
+                sede_nombre_html = _safe_html(sede.get('nombre', ''))
+                sede_tipo_html = _safe_html(sede.get('tipo', ''))
                 
                 popup_sede = f"""
-                <b>{sede['nombre']}</b><br>
-                <b>CIT:</b> {nombre_cit}<br>
+                <b>{sede_nombre_html}</b><br>
+                <b>CIT:</b> {nombre_cit_html}<br>
                 <b>Acuerdo:</b> {tipo_label}<br>
-                <b>Tipo sede:</b> {sede['tipo']}<br>
+                <b>Tipo sede:</b> {sede_tipo_html}<br>
                 <b>Coordenadas:</b> {sede_coords[0]:.4f}, {sede_coords[1]:.4f}<br>
                 <b>Radio influencia:</b> {radio_km} km<br>
                 <b>Municipios totales:</b> {len(cit_data['municipios'])}
@@ -291,7 +370,7 @@ class MapBuilder:
                 }
                 color = color_map.get(color_sede, 'red')
                 icon = 'building' if sede['tipo'] == 'principal' else 'home'
-                tooltip_txt = f"[{tipo_label}] {sede['tipo'].title()}: {sede['nombre']}"
+                tooltip_txt = f"[{tipo_label}] {_safe_html(str(sede.get('tipo', '')).title())}: {sede_nombre_html}"
                 
                 # Mismo pin para convenios y protocolos.
                 # Diferenciación por color: convenios = colores vivos,
@@ -328,7 +407,7 @@ class MapBuilder:
                         folium.Circle(
                             location=centro,
                             radius=radio_calculado * 1000,
-                            popup=f"Área de {sede['nombre']}<br>Tipo: {tipo_label}<br>Municipios: {len(municipios_sede)}<br>Radio: {radio_calculado:.1f} km",
+                            popup=f"Área de {sede_nombre_html}<br>Tipo: {tipo_label}<br>Municipios: {len(municipios_sede)}<br>Radio: {radio_calculado:.1f} km",
                             color=color_sede,
                             fillColor=color_sede,
                             fillOpacity=0.0 if es_protocolo else 0.25,
@@ -362,7 +441,7 @@ class MapBuilder:
                 radio_ajustado = radio_pequeno
             
             popup_sede = f"""
-            <b>{nombre_cit}</b><br>
+            <b>{nombre_cit_html}</b><br>
             <b>Coordenadas:</b> {sede_coords[0]:.4f}, {sede_coords[1]:.4f}<br>
             <b>Radio influencia:</b> {radio_ajustado:.1f} km (ajustado)<br>
             <b>Municipios totales:</b> {len(cit_data['municipios'])}
@@ -371,7 +450,7 @@ class MapBuilder:
             folium.Marker(
                 location=sede_coords,
                 popup=folium.Popup(popup_sede, max_width=300),
-                tooltip=f"CIT: {nombre_cit}",
+                tooltip=f"CIT: {nombre_cit_html}",
                 icon=folium.Icon(
                     color='red',
                     icon='building',
@@ -416,17 +495,21 @@ class MapBuilder:
             en_area = municipio.get('en_area_influencia', False)
             
             # Información del popup
-            sede_info = municipio.get('sede_mas_cercana', nombre_cit)
+            sede_info = str(municipio.get('sede_mas_cercana', nombre_cit) or '')
             _pob = municipio.get('poblacion', 0)
-            _pob_str = f"{_pob:,}" if _pob and _pob > 0 else "Sin datos"
+            try:
+                _pob_num = int(float(_pob or 0))
+            except (TypeError, ValueError):
+                _pob_num = 0
+            _pob_str = f"{_pob_num:,}" if _pob_num > 0 else "Sin datos"
             popup_municipio = f"""
-            <b>{municipio['nombre']}</b><br>
-            <b>Población:</b> {_pob_str}<br>
-            <b>Distancia:</b> {municipio.get('distancia_km', 'N/A')} km<br>
-            <b>Tiempo viaje:</b> {municipio.get('tiempo_viaje', 'N/A')} min<br>
+            <b>{_safe_html(municipio.get('nombre', ''))}</b><br>
+            <b>Población:</b> {_safe_html(_pob_str)}<br>
+            <b>Distancia:</b> {_safe_html(municipio.get('distancia_km', 'N/A'))} km<br>
+            <b>Tiempo viaje:</b> {_safe_html(municipio.get('tiempo_viaje', 'N/A'))} min<br>
             <b>En área influencia:</b> {'Si' if en_area else 'No'}<br>
-            <b>CIT:</b> {nombre_cit}<br>
-            <b>Sede más cercana:</b> {sede_info}
+            <b>CIT:</b> {nombre_cit_html}<br>
+            <b>Sede más cercana:</b> {_safe_html(sede_info)}
             """
             
             if en_area:
@@ -466,7 +549,7 @@ class MapBuilder:
                 location=coords,
                 radius=4,
                 popup=folium.Popup(popup_municipio, max_width=300),
-                tooltip=municipio['nombre'],
+                tooltip=_safe_html(municipio.get('nombre', '')),
                 color='white',
                 fillColor=municipio_color,
                 fillOpacity=0.75,
@@ -508,72 +591,15 @@ class MapBuilder:
         Añade una leyenda al mapa (sin emoji)
         """
         legend_html = '''
-        <div style="position:fixed;bottom:28px;left:14px;z-index:9999;
-                    background:#fff;border:1px solid #d1d5db;border-radius:10px;
-                    padding:12px 16px;font-size:12px;font-family:sans-serif;
-                    box-shadow:0 2px 10px rgba(0,0,0,.12);min-width:210px;max-width:240px;">
-          <div style="font-weight:700;color:#0F2744;margin-bottom:10px;font-size:13px;
-                      border-bottom:1px solid #f0f0f0;padding-bottom:7px;">Leyenda</div>
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-            <div style="width:13px;height:13px;background:#e74c3c;border-radius:3px;flex-shrink:0;"></div>
-            <span style="color:#374151;">Sede CIT principal</span>
+        <div style="position:fixed;bottom:24px;left:14px;z-index:9999;
+                    background:rgba(255,255,255,.94);border:1px solid #dce3ea;border-radius:10px;
+                    padding:9px 12px;font:600 11px/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+                    box-shadow:0 6px 20px rgba(15,39,68,.14);backdrop-filter:blur(8px);">
+          <div style="display:flex;align-items:center;gap:7px;color:#33495f;">
+            <span style="width:9px;height:9px;border-radius:50%;background:#1769e0;"></span> Convenio
+            <span style="width:9px;height:9px;border-radius:50%;background:#374151;margin-left:5px;"></span> Protocolo
           </div>
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-            <div style="width:13px;height:13px;background:#0066FF;border-radius:3px;flex-shrink:0;"></div>
-            <span style="color:#374151;">Sede CIT secundaria</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-            <div style="width:11px;height:11px;background:#27ae60;border-radius:50%;border:2px solid white;
-                        box-shadow:0 0 0 1px #27ae60;flex-shrink:0;margin-left:1px;"></div>
-            <span style="color:#374151;">Municipio en área</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-            <div style="width:11px;height:11px;background:#f39c12;border-radius:50%;border:2px solid white;
-                        box-shadow:0 0 0 1px #f39c12;flex-shrink:0;margin-left:1px;"></div>
-            <span style="color:#374151;">Municipio fuera de área</span>
-          </div>
-          <div style="margin-top:9px;padding-top:7px;border-top:1px solid #f0f0f0;
-                      font-weight:700;color:#0F2744;font-size:11.5px;margin-bottom:6px;">
-            Tipo de acuerdo
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-            <div style="width:22px;height:10px;border:2px solid #0066FF;border-radius:2px;
-                        background:rgba(0,102,255,.18);flex-shrink:0;"></div>
-            <span style="color:#374151;">Convenio (color + relleno)</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-            <div style="width:22px;height:10px;border:2px dashed #374151;border-radius:2px;
-                        background:transparent;flex-shrink:0;"></div>
-            <span style="color:#374151;">Protocolo (gris, solo borde)</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-            <div style="width:14px;height:14px;border-radius:50%;background:#0066FF;flex-shrink:0;"></div>
-            <span style="color:#374151;">Sede convenio (color vivo)</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <div style="width:14px;height:14px;border-radius:50%;background:#374151;flex-shrink:0;"></div>
-            <span style="color:#374151;">Sede protocolo (gris/negro)</span>
-          </div>
-          <div style="margin-top:9px;padding-top:7px;border-top:1px solid #f0f0f0;
-                      color:#9CA3AF;font-size:10.5px;">
-            Cada sede tiene su color propio.<br>
-            Use el control (esquina sup. derecha) para<br>mostrar u ocultar capas.
-          </div>
+          <div style="margin-top:5px;color:#718096;font-weight:500;">Municipios ocultos inicialmente · Abrir capas</div>
         </div>
         '''
         mapa.get_root().add_child(folium.Element(legend_html))
-    
-    def export_to_html(self, mapa: folium.Map, filename: str) -> str:
-        """
-        Exporta el mapa a un archivo HTML
-        
-        Args:
-            mapa: Mapa de Folium a exportar
-            filename: Nombre del archivo de destino
-            
-        Returns:
-            Ruta del archivo generado
-        """
-        full_path = f"exports/{filename}"
-        mapa.save(full_path)
-        return full_path

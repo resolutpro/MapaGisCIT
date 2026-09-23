@@ -1,0 +1,34 @@
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Datos cargados o derivados (nunca versionar datos reales)
+*.xlsx
+*.xls
+cache/*.json
+backend/cache/*.json
+exports/*.html
+private_data/
+
+# Python / herramientas
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.uv-cache/
+
+# Frontend
+node_modules/
+frontend/build/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

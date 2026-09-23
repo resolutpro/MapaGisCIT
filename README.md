@@ -50,7 +50,7 @@ Los datos son **acumulativos y persistentes**: cada Excel subido se agrega al ma
 │  │ExcelProcessor│ │GeocodingService│ │InfluenceCalc. │  │
 │  └─────────────┘  └──────────────┘  └───────────────┘  │
 │  ┌─────────────┐  ┌──────────────┐  ┌───────────────┐  │
-│  │ MapBuilder  │  │ CacheManager │  │DatabaseManager│  │
+│  │ MapBuilder  │  │Geocodificador│  │DatabaseManager│  │
 │  └─────────────┘  └──────────────┘  └───────────────┘  │
 └──────────────────────┬──────────────────────────────────┘
                        │ SQLAlchemy ORM
@@ -93,25 +93,20 @@ Los datos son **acumulativos y persistentes**: cada Excel subido se agrega al ma
 │   ├── geocoding_service.py    # Geocodificación con Nominatim
 │   ├── influence_calculator.py # Distancias Haversine y polígonos convexos
 │   ├── map_builder.py          # Construcción del mapa Folium con capas
-│   ├── cache_manager.py        # Caché de coordenadas en base de datos
 │   └── database_manager.py     # ORM SQLAlchemy — CRUD sobre PostgreSQL
 │
 ├── frontend/
 │   └── public/
 │       └── index.html          # SPA completa (HTML + CSS + JS inline)
 │
-├── exports/                    # Mapas Folium generados en disco (caché)
-│   └── _map_*.html
-│
 ├── attached_assets/            # Logo e imágenes estáticas
 │   └── *.png
 │
-├── app.py                      # Versión Streamlit (backup, no usada en producción)
 ├── replit.md                   # Preferencias y notas del proyecto
+├── SECURITY.md                 # Configuración segura y checklist de publicación
+├── .env.example                # Variables obligatorias, sin secretos reales
 └── README.md                   # Este archivo
 ```
-
-> `frontend/src/` contiene código React residual de una versión anterior. No está compilado ni servido; es código muerto que puede ignorarse.
 
 ---
 
@@ -182,15 +177,19 @@ Todos los endpoints están definidos en `backend/main.py`. El servidor escucha e
 | `GET` | `/api/cits` | Lista completa de CIT con estadísticas para la tabla de Estadísticas |
 | `GET` | `/api/cit-names` | Nombres de todos los CIT activos (para el filtro del mapa) |
 | `GET` | `/api/directorio` | Entradas del directorio de contactos |
-| `GET` | `/api/admin/cits` | Lista de CIT para el selector de eliminación (Panel Admin) |
-| `POST` | `/api/upload` | Sube y procesa un Excel de municipios. Campos: `file`, `admin_code`, `radio_km`, `usar_filtro` |
-| `POST` | `/api/upload-directorio` | Sube un Excel de directorio. Campos: `file`, `admin_code` |
-| `DELETE` | `/api/delete-cit` | Elimina un CIT. Body JSON: `{admin_code, nombre_cit}` |
-| `GET` | `/_assets/{filename}` | Sirve archivos estáticos (logo) desde `attached_assets/` |
+| `POST` | `/api/admin/login` | Crea una sesión administrativa segura |
+| `GET` | `/api/admin/session` | Comprueba la sesión y recupera el token CSRF |
+| `POST` | `/api/admin/logout` | Cierra la sesión administrativa |
+| `GET` | `/api/admin/cits` | Lista de CIT para el selector protegido |
+| `GET` | `/api/admin/download-cit/{nombre}` | Exporta los datos de un CIT; neutraliza fórmulas |
+| `POST` | `/api/admin/upload-cit` | Valida, limita y procesa un Excel `.xlsx` |
+| `POST` | `/api/admin/upload-directorio` | Valida y reemplaza el directorio |
+| `DELETE` | `/api/admin/cit/{nombre}` | Elimina un CIT con sesión y CSRF válidos |
+| `GET` | `/_assets/logo.png` | Sirve únicamente el logo autorizado |
 
 ### Autenticación del Panel Admin
 
-No hay JWT ni sesión de servidor. La autenticación es por contraseña simple: el cliente envía el campo `admin_code` en cada petición protegida y el backend lo compara con la constante `ADMIN_CODE = "CIT2025"`. La sesión se mantiene en `localStorage` del navegador.
+La contraseña no está en el repositorio. Se configura como hash PBKDF2 mediante `ADMIN_PASSWORD_HASH`. Tras el acceso, el servidor crea una sesión firmada HMAC de corta duración en una cookie `HttpOnly`, `Secure` y `SameSite=Strict`. Todas las rutas administrativas comprueban la sesión en el backend; las operaciones que modifican datos exigen además un token CSRF.
 
 ---
 
@@ -212,7 +211,7 @@ Obtiene las coordenadas geográficas de municipios y sedes consultando la API RE
 - **Endpoint:** `https://nominatim.openstreetmap.org/search`
 - **Parámetros clave:** `countrycodes=ES`, `addressdetails=1`, `limit=3`
 - **Delay entre peticiones:** 0,6 segundos para respetar los límites de uso de Nominatim.
-- **Caché:** antes de hacer una petición HTTP, consulta `CacheManager`. Si las coordenadas ya existen en base de datos, las devuelve directamente sin llamar a la API.
+- **Caché:** antes de hacer una petición HTTP, consulta la tabla `geocode_cache`. Si las coordenadas ya existen, las devuelve directamente sin llamar a la API.
 - **Selección de resultado:** cuando Nominatim devuelve varios candidatos, el servicio aplica un ranking basado en el tipo de lugar (`city` > `town` > `village` > otros) para elegir el más apropiado.
 - **Normalización:** elimina acentos y caracteres especiales del nombre antes de consultar para mejorar la tasa de acierto.
 
@@ -235,15 +234,7 @@ Genera el mapa Folium con todas las capas.
 - **Colores de sedes:** la sede principal es siempre roja (`#e74c3c`). Las sedes secundarias reciben colores de una paleta rotativa de 20 colores para diferenciar CIT entre sí.
 - **Marcadores:** las sedes usan iconos SVG de edificio (principal) o casa (secundaria) embebidos como `DivIcon`. Los municipios se dibujan como `CircleMarker`.
 - **Popups:** cada elemento tiene un popup HTML con información detallada (nombre, población, distancia a sede, sede asignada). Sin emojis.
-- **Exportación:** el mapa se guarda en `exports/_map_{filtro}.html` antes de devolverse al cliente.
-
-### `cache_manager.py` — CacheManager
-
-Persiste las coordenadas ya obtenidas para evitar repetir llamadas a Nominatim.
-
-- Almacena pares `{nombre_normalizado: (lat, lng)}` en la base de datos PostgreSQL (o en un archivo JSON si la base de datos no está disponible).
-- `get_coordinates(name)`: devuelve coordenadas si existen en caché.
-- `save_coordinates(name, lat, lng)`: guarda nuevas coordenadas.
+- **Entrega segura:** el mapa se genera y conserva únicamente en memoria; no se escribe un HTML con datos en el repositorio.
 
 ### `database_manager.py` — DatabaseManager
 
@@ -254,6 +245,7 @@ Capa de acceso a datos sobre SQLAlchemy.
 - **`delete_cit(nombre_cit)`**: marca el registro como `activo=False` (soft delete) e invalida la caché del mapa.
 - **`get_database_stats()`**: agrega estadísticas: CIT activos, total sedes, total municipios, porcentaje geocodificado.
 - **`get_directorio()` / `save_directorio(df)`**: CRUD completo de la tabla `directorio_cit`. La carga es destructiva (borra y reinserta).
+- **`get_coordinates()` / `save_coordinates()`**: caché persistente de geocodificación en `geocode_cache` para no repetir consultas externas.
 - **Pool de conexiones:** `pool_pre_ping=True` para detectar conexiones SSL caídas; `pool_recycle=300` para renovar conexiones cada 5 minutos.
 
 ---
@@ -281,7 +273,7 @@ Todas las llamadas al backend se hacen con `fetch()` a rutas relativas. El mapa 
 
 ### Sesión de administrador
 
-La contraseña introducida se guarda en `localStorage` con la clave `cit_admin_code`. Se envía en cada petición al Panel Admin. El botón de cerrar sesión borra esa clave.
+El navegador nunca guarda ni reenvía la contraseña después del login. La cookie de sesión no es accesible desde JavaScript y expira automáticamente. El frontend solo conserva el token CSRF en memoria durante la pestaña abierta.
 
 ### Diseño
 
@@ -297,7 +289,7 @@ La contraseña introducida se guarda en `localStorage` con la clave `cit_admin_c
 Flujo completo desde que el administrador sube un Excel hasta que aparece en el mapa:
 
 ```
-Excel (.xlsx/.xls)
+Excel (.xlsx)
        │
        ▼
 ExcelProcessor.process_file()
@@ -308,7 +300,7 @@ ExcelProcessor.process_file()
        ▼
 GeocodingService.geocode_location()  [por cada municipio y sede]
   · Consulta caché local (DB)
-  · Si no está: llama a Nominatim API (delay 0.6s)
+  · Si no está: llama al geocodificador configurado respetando su límite
   · Guarda resultado en caché
        │
        ▼
@@ -327,8 +319,8 @@ DatabaseManager.save_cit_data()
 MapBuilder.create_map()   [bajo demanda al cargar /map]
   · Crea mapa Folium con capas por CIT
   · Dibuja sedes, municipios, polígonos
-  · Exporta HTML a exports/
-  · Almacena en _map_cache
+  · Escapa los textos usados en popups
+  · Almacena el HTML solo en _map_cache (memoria)
        │
        ▼
 Iframe en el frontend
@@ -341,15 +333,12 @@ Iframe en el frontend
 Definidas en `backend/requirements.txt`:
 
 ```
-fastapi==0.104.1
-uvicorn[standard]==0.24.0
-python-multipart==0.0.6
-python-jose[cryptography]==3.3.0
-passlib[bcrypt]==1.7.4
-streamlit==1.47.1        # usado como mock en el contexto FastAPI
-requests==2.32.4
+fastapi>=0.117.1
+uvicorn[standard]>=0.37.0
+python-multipart>=0.0.20
+requests>=2.33.0
 openpyxl==3.1.5
-xlrd==2.0.2
+defusedxml>=0.7.1
 pandas==2.3.1
 folium==0.20.0
 sqlalchemy==2.0.42
@@ -357,7 +346,7 @@ psycopg2-binary==2.9.10
 scipy==1.16.1
 ```
 
-> `streamlit` figura como dependencia porque los módulos de procesamiento importan `streamlit` para mostrar mensajes de progreso. En el contexto del servidor FastAPI se sustituye por un mock en `main.py` antes de importar los módulos, de modo que la dependencia real de Streamlit en producción es nula.
+La lista de producción no incluye el runtime Streamlit ni lectores del formato Excel binario antiguo (`.xls`).
 
 ---
 
@@ -368,6 +357,7 @@ scipy==1.16.1
 - Python 3.11
 - PostgreSQL accesible (Replit lo proporciona automáticamente; en local necesitas una instancia propia)
 - Variable de entorno `DATABASE_URL` con la cadena de conexión PostgreSQL
+- Variables de seguridad indicadas en `.env.example` y `SECURITY.md`
 
 ### Arrancar el servidor
 
@@ -388,9 +378,9 @@ El workflow **"CIT Mapper App"** ejecuta automáticamente el comando anterior. S
 
 - **Añadir un nuevo CIT:** subir su Excel desde el Panel Admin. No hay límite de número de CIT.
 - **Actualizar un CIT existente:** subir un nuevo Excel con el mismo nombre de archivo. El sistema reemplaza los datos anteriores del mismo CIT.
-- **Cambiar la contraseña de admin:** modificar la constante `ADMIN_CODE` en `backend/main.py` línea 52.
-- **La caché de mapas** (`exports/`) puede borrarse manualmente sin consecuencias; se regenera automáticamente en la siguiente petición al mapa.
-- **El archivo `app.py`** en la raíz es la versión Streamlit original del proyecto, conservada como backup. No está conectada a la base de datos actual y no debe usarse en producción.
+- **Cambiar la contraseña de admin:** generar un hash con `python scripts/hash_admin_password.py` y actualizar el secreto `ADMIN_PASSWORD_HASH`.
+- **La caché de mapas** vive solo en memoria y se invalida al modificar los datos o reiniciar el proceso.
+- **Publicación segura:** completar el checklist de `SECURITY.md`; el backend no arranca en producción si faltan secretos u hosts permitidos.
 
 ---
 

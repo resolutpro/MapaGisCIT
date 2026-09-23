@@ -1,21 +1,46 @@
 import requests
 import time
-import streamlit as st
-from typing import Optional, Tuple, List
-from modules.cache_manager import CacheManager
+import logging
+import os
+from typing import List, Optional, Protocol, Tuple
+from urllib.parse import urlparse
+
+
+LOGGER = logging.getLogger("cit_mapper.geocoding")
+MAX_RESPONSE_BYTES = 1_000_000
+
+
+class CoordinateCache(Protocol):
+    def get_coordinates(self, location_name: str) -> Optional[Tuple[float, float]]: ...
+    def save_coordinates(self, location_name: str, coordinates: Tuple[float, float]) -> bool: ...
 
 class GeocodingService:
     """
     Servicio de geocodificación usando la API de Nominatim (OpenStreetMap)
     """
     
-    def __init__(self, cache_manager: CacheManager):
-        self.cache_manager = cache_manager
-        self.base_url = "https://nominatim.openstreetmap.org/search"
+    def __init__(self, coordinate_cache: CoordinateCache):
+        self.coordinate_cache = coordinate_cache
+        self.base_url = os.getenv(
+            "GEOCODING_API_URL", "https://nominatim.openstreetmap.org/search"
+        ).strip()
+        parsed_url = urlparse(self.base_url)
+        production = os.getenv("APP_ENV", "production").strip().lower() not in {"development", "test"}
+        if not parsed_url.netloc or parsed_url.username or parsed_url.password:
+            raise RuntimeError("GEOCODING_API_URL no es una URL válida")
+        if production and parsed_url.scheme != "https":
+            raise RuntimeError("GEOCODING_API_URL debe usar HTTPS en producción")
+        legal_url = os.getenv("LEGAL_NOTICE_URL", "").strip()
+        user_agent = os.getenv("GEOCODING_USER_AGENT", "").strip()
+        if not user_agent:
+            user_agent = f"CIT-Mapper/3.0 (+{legal_url})" if legal_url else "CIT-Mapper/3.0"
         self.headers = {
-            'User-Agent': 'CIT-Mapper/1.0 (Educational Purpose)'
+            "User-Agent": user_agent,
+            "Accept": "application/json",
         }
-        self.delay_between_requests = 0.6  # Respetar límites de Nominatim (optimizado)
+        self.delay_between_requests = float(os.getenv("GEOCODING_DELAY_SECONDS", "1.1"))
+        if not 1.0 <= self.delay_between_requests <= 30.0:
+            raise RuntimeError("GEOCODING_DELAY_SECONDS debe estar entre 1 y 30 segundos")
     
     def geocode_location(self, location_name: str) -> Optional[Tuple[float, float]]:
         """
@@ -31,7 +56,7 @@ class GeocodingService:
         normalized_name = self._normalize_location_name(location_name)
         
         # Verificar caché primero
-        cached_coords = self.cache_manager.get_coordinates(normalized_name)
+        cached_coords = self.coordinate_cache.get_coordinates(normalized_name)
         if cached_coords:
             return cached_coords
         
@@ -51,11 +76,16 @@ class GeocodingService:
                 self.base_url,
                 params=params,
                 headers=self.headers,
-                timeout=10
+                timeout=(3.05, 10),
+                allow_redirects=False,
             )
             
             if response.status_code == 200:
+                if len(response.content) > MAX_RESPONSE_BYTES:
+                    raise ValueError("Respuesta de geocodificación demasiado grande")
                 data = response.json()
+                if not isinstance(data, list):
+                    raise ValueError("Formato de respuesta inesperado")
                 
                 if data and len(data) > 0:
                     # Seleccionar el mejor resultado basado en tipo de lugar
@@ -68,22 +98,22 @@ class GeocodingService:
                         coords = (lat, lon)
                         
                         # Guardar en caché
-                        self.cache_manager.save_coordinates(normalized_name, coords)
+                        self.coordinate_cache.save_coordinates(normalized_name, coords)
                         
                         # Esperar antes de la siguiente solicitud
                         time.sleep(self.delay_between_requests)
                         
                         return coords
                 else:
-                    st.warning(f"⚠️ No se encontraron resultados para: {location_name}")
+                    LOGGER.info("Nominatim no devolvió resultados")
                     
             else:
-                st.error(f"❌ Error en API Nominatim: {response.status_code}")
+                LOGGER.warning("Nominatim devolvió el estado %s", response.status_code)
                 
-        except requests.exceptions.RequestException as e:
-            st.error(f"❌ Error de conexión: {str(e)}")
-        except Exception as e:
-            st.error(f"❌ Error geocodificando {location_name}: {str(e)}")
+        except requests.exceptions.RequestException as exc:
+            LOGGER.warning("Error de conexión con Nominatim: %s", exc)
+        except (TypeError, ValueError, KeyError) as exc:
+            LOGGER.warning("Respuesta de Nominatim no válida: %s", exc)
         
         # Esperar antes de la siguiente solicitud incluso en caso de error
         time.sleep(self.delay_between_requests)
@@ -101,8 +131,7 @@ class GeocodingService:
         """
         results = []
         
-        for i, location in enumerate(locations):
-            st.write(f"Geocodificando {i+1}/{len(locations)}: {location}")
+        for location in locations:
             coords = self.geocode_location(location)
             results.append((location, coords))
         
@@ -199,14 +228,10 @@ class GeocodingService:
         """
         Obtiene estadísticas del caché de geocodificación
         """
-        cache_data = self.cache_manager.load_cache()
         return {
-            'total_cached': len(cache_data),
-            'cache_file_exists': self.cache_manager.cache_file_exists()
+            "persistent": True,
         }
     
     def clear_cache(self) -> bool:
-        """
-        Limpia el caché de geocodificación
-        """
-        return self.cache_manager.clear_cache()
+        """No se expone borrado masivo desde el servicio de geocodificación."""
+        return False

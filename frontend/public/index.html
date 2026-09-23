@@ -1110,12 +1110,389 @@
     .empty-state p { margin-top: .5rem; font-size: .9rem; }
 
 
-    /* ── Responsive ── */
-    @media (max-width: 640px) {
-      header h1 { font-size: .9rem; }
-      .page { padding: 1rem; }
-      .kpi-row { grid-template-columns: repeat(2, 1fr); }
-      nav button { padding: .7rem .8rem; font-size: .82rem; }
+    /* ── Renovación visual 2026 ── */
+    :root {
+      --navy: #102A43;
+      --navy-deep: #0B1F35;
+      --blue: #1769E0;
+      --blue2: #1769E0;
+      --blue-l: #EEF5FF;
+      --gray50: #F5F7FA;
+      --gray100: #EEF2F6;
+      --gray200: #DCE3EA;
+      --gray300: #CBD5E1;
+      --gray400: #6B7C8F;
+      --gray500: #5B6B7B;
+      --gray600: #405366;
+      --gray700: #2B3E50;
+      --gray800: #192D40;
+      --radius: 12px;
+      --shadow: 0 1px 2px rgba(15, 39, 68, .04), 0 5px 18px rgba(15, 39, 68, .055);
+      --shadow-lg: 0 12px 36px rgba(15, 39, 68, .12);
+    }
+
+    html { scroll-behavior: smooth; }
+    body { background: #F5F7FA; }
+    button, input, select { font: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+      outline: 3px solid rgba(23, 105, 224, .25);
+      outline-offset: 2px;
+    }
+    .sr-only {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+
+    header.app-header {
+      height: 76px;
+      padding: 0 clamp(1rem, 3vw, 2.5rem);
+      gap: clamp(1rem, 2.5vw, 2.25rem);
+      background: rgba(11, 31, 53, .98);
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+      box-shadow: 0 8px 28px rgba(11, 31, 53, .14);
+      backdrop-filter: blur(16px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .brand img { width: 55px; height: 46px; object-fit: contain; }
+    .brand-copy { display: flex; flex-direction: column; min-width: 0; }
+    .brand-eyebrow {
+      color: #72AFFF;
+      font-size: .63rem;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      margin-bottom: .1rem;
+    }
+    header.app-header h1 {
+      font-size: clamp(.86rem, 1.2vw, 1.03rem);
+      font-weight: 650;
+      letter-spacing: -.015em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    header.app-header nav {
+      position: static;
+      display: flex;
+      align-items: center;
+      gap: .2rem;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+    header.app-header nav button {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      height: 40px;
+      padding: 0 .78rem;
+      margin: 0;
+      border: 0;
+      border-radius: 9px;
+      color: rgba(255, 255, 255, .7);
+      font-size: .83rem;
+      font-weight: 600;
+    }
+    header.app-header nav button svg,
+    header.app-header .admin-btn svg {
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    header.app-header nav button:hover { color: white; background: rgba(255,255,255,.08); }
+    header.app-header nav button.active {
+      color: white;
+      background: rgba(64, 142, 255, .18);
+      box-shadow: inset 0 0 0 1px rgba(117, 174, 255, .16);
+    }
+    header.app-header .admin-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      min-height: 38px;
+      padding: 0 .8rem;
+      background: transparent;
+      border-color: rgba(255, 255, 255, .16);
+      color: rgba(255,255,255,.82);
+      font-size: .78rem;
+    }
+
+    .page { max-width: 1580px; padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 2rem; }
+    .page-eyebrow {
+      display: block;
+      margin-bottom: .25rem;
+      color: var(--blue);
+      font-size: .66rem;
+      font-weight: 800;
+      letter-spacing: .105em;
+      text-transform: uppercase;
+    }
+    .home-intro {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .home-intro h2 { margin: 0 0 .22rem; font-size: clamp(1.35rem, 2.1vw, 1.9rem); }
+    .home-intro p { max-width: none; color: var(--gray500); }
+    .data-status {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      padding-bottom: .25rem;
+      color: var(--gray500);
+      font-size: .72rem;
+      white-space: nowrap;
+    }
+    .data-status span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22A06B;
+      box-shadow: 0 0 0 4px rgba(34, 160, 107, .1);
+    }
+
+    .kpi-row {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: .65rem;
+      margin-bottom: .75rem;
+    }
+    .kpi-card {
+      min-height: 82px;
+      padding: .85rem 1rem;
+      border: 1px solid var(--gray200);
+      border-left: 1px solid var(--gray200);
+      border-radius: 11px;
+      box-shadow: none;
+      justify-content: center;
+    }
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: .85rem;
+      bottom: .85rem;
+      left: 0;
+      width: 3px;
+      border-radius: 0 4px 4px 0;
+      background: var(--blue);
+    }
+    .kpi-card:nth-child(2)::before { background: #22A06B; }
+    .kpi-card:nth-child(3)::before { background: #E66A20; }
+    .kpi-card:nth-child(4)::before { background: #7C5CE5; }
+    .kpi-card:hover { transform: none; border-color: #C8D6E4; box-shadow: 0 7px 20px rgba(15,39,68,.07); }
+    .kpi-label { margin-bottom: .22rem; font-size: .63rem; color: var(--gray500); }
+    .kpi-value { margin: 0; font-size: 1.55rem; }
+    .kpi-sub { position: absolute; right: 1rem; bottom: .92rem; max-width: 46%; text-align: right; }
+
+    .map-toolbar {
+      min-height: 56px;
+      margin-bottom: .75rem;
+      padding: .5rem .65rem;
+      background: white;
+      border-color: var(--gray200);
+      border-radius: 11px;
+      box-shadow: 0 2px 12px rgba(15,39,68,.04);
+    }
+    .map-toolbar-left { gap: .45rem; }
+    .map-toolbar select {
+      min-height: 40px;
+      min-width: 190px;
+      padding: .45rem 2rem .45rem .75rem;
+      border-color: var(--gray200);
+      border-radius: 8px;
+      color: var(--gray700);
+    }
+    .control-with-icon { position: relative; min-width: min(320px, 100%); }
+    .control-with-icon svg {
+      position: absolute;
+      left: .75rem;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      transform: translateY(-50%);
+      fill: none;
+      stroke: var(--gray400);
+      stroke-width: 2;
+      stroke-linecap: round;
+      pointer-events: none;
+    }
+    .control-with-icon select { width: 100%; padding-left: 2.15rem; }
+    .map-toolbar-btn {
+      min-height: 40px;
+      padding: .45rem .9rem;
+      border-radius: 8px;
+      font-size: .78rem;
+    }
+    .map-clear-btn { border-color: transparent; color: var(--gray500); }
+    .map-toolbar-right { color: var(--gray500); padding-right: .35rem; }
+    .map-toolbar-right svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .map-stage { position: relative; overflow: hidden; border-radius: 14px; }
+    .map-wrapper {
+      border: 1px solid #C9D4DF;
+      border-radius: 14px;
+      box-shadow: 0 16px 42px rgba(15, 39, 68, .14);
+    }
+    .map-wrapper iframe { height: clamp(500px, calc(100vh - 300px), 760px); }
+    .cit-drawer {
+      position: absolute;
+      z-index: 20;
+      top: .8rem;
+      right: .8rem;
+      bottom: .8rem;
+      width: min(350px, calc(100% - 1.6rem));
+      padding: 1.35rem;
+      overflow-y: auto;
+      background: rgba(255,255,255,.97);
+      border: 1px solid rgba(203, 213, 225, .9);
+      border-radius: 13px;
+      box-shadow: 0 18px 52px rgba(15,39,68,.22);
+      backdrop-filter: blur(14px);
+      transform: translateX(calc(100% + 2rem));
+      opacity: 0;
+      pointer-events: none;
+      transition: transform .26s ease, opacity .2s ease;
+    }
+    .cit-drawer.open { transform: translateX(0); opacity: 1; pointer-events: auto; }
+    .drawer-close {
+      position: absolute;
+      top: .75rem;
+      right: .75rem;
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--gray100);
+      color: var(--gray600);
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .drawer-kicker { color: var(--blue); font-size: .68rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+    .drawer-title { margin: .5rem 2rem .4rem 0; color: var(--navy); font-size: 1.35rem; line-height: 1.2; }
+    .drawer-badge { display: inline-flex; margin-bottom: 1.2rem; }
+    .drawer-metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: .55rem; margin-bottom: 1.2rem; }
+    .drawer-metric { padding: .75rem; border: 1px solid var(--gray200); border-radius: 10px; background: var(--gray50); }
+    .drawer-metric strong { display: block; color: var(--navy); font-size: 1.2rem; }
+    .drawer-metric span { color: var(--gray500); font-size: .68rem; }
+    .drawer-note { padding: .8rem; border-radius: 9px; background: var(--blue-l); color: var(--gray600); font-size: .77rem; line-height: 1.5; }
+
+    .stats-page-header { padding-top: 0; margin: .25rem 0 1.25rem; }
+    .stats-page-header h1, .directory-heading h1 { font-size: clamp(1.45rem, 2vw, 1.8rem); }
+    .stats-page-header p, .directory-heading p { color: var(--gray500); }
+    .stats-kpi-row { gap: .7rem; margin-bottom: 1.5rem; }
+    .stats-kpi-card { min-height: 104px; padding: 1rem; border: 1px solid var(--gray200); box-shadow: none; }
+    .stats-kpi-card:hover { transform: none; box-shadow: var(--shadow); }
+    .stats-rankings-grid { gap: .7rem; margin-bottom: 1.6rem; }
+    .ranking-card { padding: 1.1rem; border: 1px solid var(--gray200); box-shadow: none; }
+    .ranking-name { flex: 1.4; white-space: normal; line-height: 1.25; }
+    .stats-table-wrap { overflow-x: auto; border: 1px solid var(--gray200); box-shadow: none; }
+    .stats-table tbody tr { cursor: pointer; }
+    .stats-table td { height: 64px; padding: .7rem 1rem; }
+    .stats-mini-bar { width: 76px; }
+
+    .directory-heading { margin: .25rem 0 1rem; }
+    .dir-filters-bar {
+      top: 76px;
+      margin: 0 0 1rem;
+      padding: .7rem;
+      border: 1px solid var(--gray200);
+      border-radius: 11px;
+      box-shadow: 0 5px 18px rgba(15,39,68,.055);
+    }
+    .dir-filters-bar input, .dir-filters-bar select { min-height: 40px; border-radius: 8px; }
+    .dir-body { padding-top: 0; }
+    .dir-territory { margin-bottom: .5rem; }
+    .dir-territory-header { min-height: 58px; padding: .75rem 1rem; border-radius: 10px; }
+    .ter-name { font-size: .92rem; text-transform: none; }
+    .dir-territory-body { padding: .75rem; }
+    .dir-grid { grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: .7rem; }
+    .dir-card { border-radius: 10px; }
+    .dir-card-header { padding: .75rem .9rem .4rem; }
+    .dir-card-body { padding: 0 .9rem .75rem; }
+    .dir-card-actions { display: flex; gap: .4rem; padding-top: .55rem; margin-top: .35rem; border-top: 1px solid var(--gray100); }
+    .dir-map-btn { border: 0; background: transparent; color: var(--blue); font-size: .72rem; font-weight: 700; cursor: pointer; padding: .2rem 0; }
+
+    footer { margin-top: 1rem !important; }
+
+    @media (max-width: 980px) {
+      header.app-header { gap: .8rem; }
+      .brand-copy h1 { max-width: 220px; }
+      header.app-header nav button { padding: 0 .6rem; }
+      .map-toolbar-right { display: none; }
+      .stats-rankings-grid { grid-template-columns: 1fr; }
+      .ranking-card { min-width: 0; }
+    }
+
+    @media (max-width: 760px) {
+      header.app-header { height: 66px; padding: 0 .75rem; }
+      .brand { margin-right: auto; }
+      .brand img { width: 44px; height: 38px; }
+      .brand-copy { display: none; }
+      header.app-header .spacer { display: none; }
+      header.app-header nav { order: 2; gap: .05rem; }
+      header.app-header nav button { width: 40px; justify-content: center; padding: 0; }
+      header.app-header nav button span, header.app-header .admin-btn span { display: none; }
+      header.app-header .admin-btn { order: 3; width: 40px; justify-content: center; padding: 0; }
+      .page { padding: 1rem .75rem 1.5rem; }
+      .home-intro { align-items: flex-start; }
+      .data-status { display: none; }
+      .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-sub { display: none; }
+      .map-toolbar { align-items: stretch; }
+      .map-toolbar-left { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+      .control-with-icon { grid-column: 1 / -1; min-width: 0; }
+      .map-toolbar select { min-width: 0; width: 100%; }
+      .map-clear-btn { border-color: var(--gray200); }
+      .map-wrapper iframe { height: calc(100vh - 315px); min-height: 480px; }
+      .cit-drawer { top: auto; min-height: 52%; max-height: calc(100% - 1.6rem); width: calc(100% - 1.6rem); transform: translateY(calc(100% + 2rem)); }
+      .cit-drawer.open { transform: translateY(0); }
+      .stats-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stats-controls { width: 100%; }
+      .stats-controls input, .stats-controls select { flex: 1 1 100%; width: 100%; }
+      .stats-table { min-width: 820px; }
+      .dir-filters-bar { top: 66px; }
+      .dir-filters-right { width: 100%; justify-content: space-between; padding: .5rem 0 0; border-left: 0; border-top: 1px solid var(--gray100); }
+      .dir-list-wrap { overflow-x: auto; }
+      .dir-list-table { min-width: 780px; }
+    }
+
+    @media (max-width: 430px) {
+      .home-intro h2 { font-size: 1.3rem; }
+      .kpi-card { min-height: 72px; padding: .7rem .8rem; }
+      .kpi-value { font-size: 1.35rem; }
+      .map-toolbar-left { grid-template-columns: 1fr; }
+      .control-with-icon { grid-column: auto; }
+      .stats-kpi-row { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
     }
   </style>
 </head>
@@ -1127,28 +1504,46 @@
   <div class="spinner-msg" id="spinner-msg">Procesando...</div>
 </div>
 
-<!-- Header -->
-<header>
-  <img src="/_assets/logo.png" alt="RedCIT" onerror="this.style.display='none'" />
-  <h1>Mapa - Centros de Innovación Territorial</h1>
+<!-- Cabecera principal -->
+<header class="app-header">
+  <div class="brand" data-page="home" role="button" tabindex="0" aria-label="Ir al inicio">
+    <img src="/_assets/logo.png" alt="Red CIT" />
+    <div class="brand-copy">
+      <span class="brand-eyebrow">Red CIT</span>
+      <h1>Mapa de Centros de Innovación Territorial</h1>
+    </div>
+  </div>
+  <nav aria-label="Navegación principal">
+    <button class="active" data-page="home" aria-label="Inicio" title="Inicio">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5v8a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <span>Inicio</span>
+    </button>
+    <button data-page="stats" aria-label="Estadísticas" title="Estadísticas">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10m7 10V4m7 16v-7"/></svg>
+      <span>Estadísticas</span>
+    </button>
+    <button data-page="dir" aria-label="Directorio" title="Directorio">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5"/></svg>
+      <span>Directorio</span>
+    </button>
+  </nav>
   <div class="spacer"></div>
-  <button class="admin-btn" onclick="goAdmin()">Panel administrador</button>
+  <button class="admin-btn" data-page="admin" aria-label="Abrir panel de administración">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M6.5 20c.4-3.2 2.2-5 5.5-5s5.1 1.8 5.5 5M19 4v4m-2-2h4"/></svg>
+    <span>Administración</span>
+  </button>
 </header>
-
-<!-- Nav -->
-<nav>
-  <button class="active" data-page="home" onclick="setPage('home')">Inicio</button>
-  <button data-page="stats" onclick="setPage('stats')">Estadísticas</button>
-  <button data-page="dir" onclick="setPage('dir')">Directorio</button>
-</nav>
 
 <!-- ── HOME ── -->
 <div class="page active" id="page-home">
 
-  <!-- Intro -->
   <div class="home-intro">
-    <h2>Red CIT — Visualización territorial</h2>
-    <p>Distribución geográfica de los Centros de Innovación Territorial (CIT), sus sedes y áreas de influencia sobre municipios en España. Haga clic en cualquier punto del mapa para ver información detallada.</p>
+    <div>
+      <span class="page-eyebrow">Red de innovación territorial</span>
+      <h2>Explora la cobertura de la Red CIT</h2>
+      <p>Centros, sedes y áreas de influencia en todo el territorio.</p>
+    </div>
+    <span class="data-status"><span></span>Datos actualizados</span>
   </div>
 
   <!-- KPIs -->
@@ -1168,29 +1563,47 @@
       <div class="kpi-value" id="kpi-mun">—</div>
       <div class="kpi-sub">en área de influencia</div>
     </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Habitantes</div>
+      <div class="kpi-value" id="kpi-hab">—</div>
+      <div class="kpi-sub">en municipios cubiertos</div>
+    </div>
   </div>
 
   <!-- Map toolbar -->
   <div class="map-toolbar">
     <div class="map-toolbar-left">
-      <label for="map-cit-filter">Centro CIT</label>
-      <select id="map-cit-filter">
+      <label class="sr-only" for="map-cit-filter">Centro CIT</label>
+      <div class="control-with-icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <select id="map-cit-filter">
         <option value="">Todos los centros</option>
+        </select>
+      </div>
+      <label class="sr-only" for="map-type-filter">Tipo de acuerdo</label>
+      <select id="map-type-filter">
+        <option value="">Convenio y protocolo</option>
+        <option value="convenio">Solo convenio</option>
+        <option value="protocolo">Solo protocolo</option>
       </select>
-      <button class="map-toolbar-btn map-toolbar-btn--primary" onclick="applyMapFilter()">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;margin-right:4px;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Filtrar
-      </button>
-      <button class="map-toolbar-btn" onclick="resetMapFilter()">Ver todos</button>
+      <button class="map-toolbar-btn map-toolbar-btn--primary" id="map-apply-filter">Aplicar filtros</button>
+      <button class="map-toolbar-btn map-clear-btn" id="map-reset-filter">Limpiar</button>
     </div>
     <div class="map-toolbar-right">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;opacity:.6;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      <span>Use el control de capas del mapa para mostrar u ocultar sedes, áreas y municipios.</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>
+      <span>Capas y municipios disponibles dentro del mapa</span>
     </div>
   </div>
 
   <!-- Map -->
-  <div class="map-wrapper">
-    <iframe id="map-iframe" src="/map" title="Mapa CIT"></iframe>
+  <div class="map-stage">
+    <div class="map-wrapper">
+      <iframe id="map-iframe" src="/map" title="Mapa CIT"></iframe>
+    </div>
+    <aside class="cit-drawer" id="cit-drawer" aria-hidden="true" aria-label="Ficha del centro seleccionado">
+      <button class="drawer-close" id="drawer-close" aria-label="Cerrar ficha">×</button>
+      <div id="cit-drawer-content"></div>
+    </aside>
   </div>
 </div>
 
@@ -1256,13 +1669,13 @@
       <div class="stats-count-badge" id="stats-count"></div>
     </div>
     <div class="stats-controls">
-      <input type="text" id="stats-search" placeholder="Buscar CIT..." oninput="_statsPage=1;applyStatsFilters()" />
-      <select id="stats-tipo" onchange="_statsPage=1;applyStatsFilters()">
+          <input type="text" id="stats-search" placeholder="Buscar CIT..." />
+          <select id="stats-tipo">
         <option value="">Todos los tipos</option>
         <option value="convenio">Solo Convenio</option>
         <option value="protocolo">Solo Protocolo</option>
       </select>
-      <select id="stats-sort" onchange="applyStatsFilters()">
+          <select id="stats-sort">
         <option value="nombre">Ordenar por nombre</option>
         <option value="municipios">Más municipios</option>
         <option value="poblacion">Más habitantes</option>
@@ -1274,11 +1687,11 @@
     <table class="stats-table">
       <thead>
         <tr>
-          <th onclick="sortStats('nombre')">Centro de Innovacion Territorial<span class="sort-icon" id="sh-nombre">↕</span></th>
-          <th onclick="sortStats('tipo_acuerdo')">Tipo<span class="sort-icon" id="sh-tipo_acuerdo">↕</span></th>
-          <th class="num" onclick="sortStats('sedes')">Sedes<span class="sort-icon" id="sh-sedes">↕</span></th>
-          <th class="num" onclick="sortStats('municipios')">Municipios<span class="sort-icon" id="sh-municipios">↕</span></th>
-          <th class="num" onclick="sortStats('poblacion')">Habitantes<span class="sort-icon" id="sh-poblacion">↕</span></th>
+                <th data-sort-column="nombre">Centro de Innovacion Territorial<span class="sort-icon" id="sh-nombre">↕</span></th>
+                <th data-sort-column="tipo_acuerdo">Tipo<span class="sort-icon" id="sh-tipo_acuerdo">↕</span></th>
+                <th class="num" data-sort-column="sedes">Sedes<span class="sort-icon" id="sh-sedes">↕</span></th>
+                <th class="num" data-sort-column="municipios">Municipios<span class="sort-icon" id="sh-municipios">↕</span></th>
+                <th class="num" data-sort-column="poblacion">Habitantes<span class="sort-icon" id="sh-poblacion">↕</span></th>
           <th></th>
         </tr>
       </thead>
@@ -1292,14 +1705,21 @@
 
 <!-- ── DIRECTORIO ── -->
 <div class="page" id="page-dir">
+  <div class="directory-heading">
+    <div>
+      <span class="page-eyebrow">Personas y centros</span>
+      <h1>Directorio de la Red CIT</h1>
+      <p>Encuentra centros y datos de contacto por territorio.</p>
+    </div>
+  </div>
   <div class="dir-filters-bar">
     <div class="dir-filters-inner">
       <div class="dir-filters-left">
-        <input type="text" id="dir-search" placeholder="Buscar por CIT, persona, email, telefono..." oninput="renderDir()" />
-        <select id="dir-territorio" onchange="renderDir()">
+          <input type="text" id="dir-search" placeholder="Buscar por CIT, persona, email, telefono..." />
+          <select id="dir-territorio">
           <option value="">Todos los territorios</option>
         </select>
-        <select id="dir-contacto" onchange="renderDir()">
+          <select id="dir-contacto">
           <option value="">Todos los centros</option>
           <option value="con">Con contacto</option>
           <option value="sin">Sin contacto</option>
@@ -1308,10 +1728,10 @@
       <div class="dir-filters-right">
         <span class="dir-count" id="dir-count"></span>
         <div class="dir-view-toggle">
-          <button class="view-btn active" id="btn-view-cards" onclick="setDirView('cards')" title="Vista tarjetas">
+          <button class="view-btn active" id="btn-view-cards" data-dir-view="cards" title="Vista tarjetas">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="0" y="0" width="6" height="6" rx="1"/><rect x="10" y="0" width="6" height="6" rx="1"/><rect x="0" y="10" width="6" height="6" rx="1"/><rect x="10" y="10" width="6" height="6" rx="1"/></svg>
           </button>
-          <button class="view-btn" id="btn-view-list" onclick="setDirView('list')" title="Vista lista">
+          <button class="view-btn" id="btn-view-list" data-dir-view="list" title="Vista lista">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect y="1" width="16" height="2" rx="1"/><rect y="7" width="16" height="2" rx="1"/><rect y="13" width="16" height="2" rx="1"/></svg>
           </button>
         </div>
@@ -1331,10 +1751,10 @@
       <h2>Acceso de Administración</h2>
       <div class="form-group">
         <label>Código de acceso</label>
-        <input type="password" id="login-code" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()" />
+        <input type="password" id="login-code" placeholder="••••••••" maxlength="256" autocomplete="current-password" />
       </div>
       <div id="login-msg"></div>
-      <button class="btn btn-primary" onclick="doLogin()" style="width:100%;justify-content:center;margin-top:.5rem;">Entrar</button>
+      <button class="btn btn-primary" id="login-submit" style="width:100%;justify-content:center;margin-top:.5rem;">Entrar</button>
     </div>
   </div>
 
@@ -1342,7 +1762,7 @@
   <div id="admin-panel" style="display:none;">
     <div class="admin-bar">
       <h2>Panel de Administración</h2>
-      <button class="btn btn-secondary btn-sm" onclick="doLogout()">Cerrar sesión</button>
+        <button class="btn btn-secondary btn-sm" id="logout-submit">Cerrar sesión</button>
     </div>
 
     <div class="admin-panel-grid">
@@ -1352,8 +1772,8 @@
         <h3>Cargar datos de municipios (CIT)</h3>
         <p>Sube un Excel con municipios. Se geocodifican y se guardan en el mapa acumulativo.</p>
 
-        <div class="file-drop" id="cit-drop" onclick="document.getElementById('cit-file').click()">
-          <input type="file" id="cit-file" accept=".xlsx,.xls" onchange="onCitFile(this)" />
+        <div class="file-drop" id="cit-drop">
+          <input type="file" id="cit-file" accept=".xlsx" />
           <div class="icon">+</div>
           <div>Haz clic para seleccionar un Excel</div>
           <div class="file-name" id="cit-fname"></div>
@@ -1381,7 +1801,7 @@
         </div>
 
         <div id="cit-msg"></div>
-        <button class="btn btn-primary" id="cit-upload-btn" onclick="uploadCIT()" disabled>
+        <button class="btn btn-primary" id="cit-upload-btn" disabled>
           Geocodificar y Guardar
         </button>
         <p style="font-size:.78rem;color:var(--gray400);margin-top:.6rem;">
@@ -1394,15 +1814,15 @@
         <h3>Actualizar directorio de contactos</h3>
         <p>Sube el Excel del directorio. Reemplaza el directorio anterior por completo.</p>
 
-        <div class="file-drop" id="dir-drop" onclick="document.getElementById('dir-file').click()">
-          <input type="file" id="dir-file" accept=".xlsx,.xls" onchange="onDirFile(this)" />
+        <div class="file-drop" id="dir-drop">
+          <input type="file" id="dir-file" accept=".xlsx" />
           <div class="icon">+</div>
           <div>Haz clic para seleccionar un Excel</div>
           <div class="file-name" id="dir-fname"></div>
         </div>
 
         <div id="dir-up-msg" style="margin-top:.75rem;"></div>
-        <button class="btn btn-primary" id="dir-upload-btn" onclick="uploadDir()" disabled style="margin-top:.75rem;">
+        <button class="btn btn-primary" id="dir-upload-btn" disabled style="margin-top:.75rem;">
           Guardar Directorio
         </button>
       </div>
@@ -1419,8 +1839,8 @@
               <option value="">-- Selecciona un CIT --</option>
             </select>
           </div>
-          <button class="btn btn-secondary" onclick="downloadCITExcel()">Descargar Excel</button>
-          <button class="btn btn-danger" onclick="deleteCIT()">Eliminar</button>
+          <button class="btn btn-secondary" id="download-cit">Descargar Excel</button>
+          <button class="btn btn-danger" id="delete-cit">Eliminar</button>
         </div>
         <div id="del-msg" style="margin-top:.75rem;"></div>
       </div>
@@ -1433,6 +1853,8 @@
 <script>
 // ── State ──────────────────────────────────────────────────────────────────────
 let _adminAuth = false;
+let _adminSessionChecked = false;
+let _csrfToken = '';
 let _dirData   = [];
 let _citData   = [];
 let _citFile   = null;
@@ -1449,6 +1871,7 @@ function setPage(name) {
   if (name === 'stats' && _citData.length === 0) loadCITs();
   if (name === 'dir'   && _dirData.length  === 0) loadDir();
   if (name === 'admin') renderAdmin();
+  window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
 function goAdmin() { setPage('admin'); }
@@ -1461,9 +1884,38 @@ function showSpinner(msg) {
 function hideSpinner() { document.getElementById('spinner').classList.remove('visible'); }
 
 // ── Alert helpers ──────────────────────────────────────────────────────────────
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function escapeAttr(value) { return escapeHtml(value); }
+
 function alertHtml(msg, type) {
   const icons = { success:'✓', error:'✗', info:'ℹ', warn:'!' };
-  return `<div class="alert alert-${type}"><span>${icons[type]||''}</span><span>${msg}</span></div>`;
+  const safeType = Object.prototype.hasOwnProperty.call(icons, type) ? type : 'info';
+  return `<div class="alert alert-${safeType}"><span>${icons[safeType]}</span><span>${escapeHtml(msg)}</span></div>`;
+}
+
+function validUpload(file) {
+  return !!file && file.name.toLowerCase().endsWith('.xlsx') && file.size <= 8 * 1024 * 1024;
+}
+
+function emailLink(value) {
+  const email = nanClean(value);
+  if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) return escapeHtml(email);
+  return `<a href="mailto:${escapeAttr(email)}">${escapeHtml(email)}</a>`;
+}
+
+function phoneLink(value, className='') {
+  const phone = nanClean(value);
+  if (!/^[0-9+().\s-]{3,40}$/.test(phone)) return escapeHtml(phone);
+  const compact = phone.replace(/\s+/g, '');
+  return `<a href="tel:${escapeAttr(compact)}" class="${className}">${escapeHtml(phone)}</a>`;
 }
 
 // ── Format number ──────────────────────────────────────────────────────────────
@@ -1493,11 +1945,13 @@ function formatCitName(name) {
 // ── Load stats / KPIs ─────────────────────────────────────────────────────────
 async function loadStats() {
   try {
-    const r = await fetch('/api/stats');
-    const d = await r.json();
+    const [statsResponse, citsResponse] = await Promise.all([fetch('/api/stats'), fetch('/api/cits')]);
+    const [d, citsPayload] = await Promise.all([statsResponse.json(), citsResponse.json()]);
+    if (!_citData.length) _citData = citsPayload.cits || [];
     document.getElementById('kpi-cit').textContent   = d.cit_activos ?? '—';
     document.getElementById('kpi-sedes').textContent = d.total_sedes ?? '—';
     document.getElementById('kpi-mun').textContent   = fmtNum(d.total_municipios ?? 0);
+    document.getElementById('kpi-hab').textContent   = fmtNum(_citData.reduce((sum, cit) => sum + (cit.poblacion || 0), 0));
   } catch(e) { /* silencioso */ }
 }
 
@@ -1514,21 +1968,7 @@ async function loadCITs() {
     const [ds, dc] = await Promise.all([rs.json(), rc.json()]);
     _citData = dc.cits || [];
 
-    // KPI totals from stats endpoint
-    document.getElementById('sk-cit').textContent   = ds.cit_activos   ?? _citData.length;
-    document.getElementById('sk-sedes').textContent = ds.total_sedes   ?? '—';
-    document.getElementById('sk-mun').textContent   = fmtNum(ds.total_municipios ?? 0);
-    document.getElementById('sk-hab').textContent   = fmtNum(_citData.reduce((s,c)=>s+(c.poblacion||0),0));
-
-    // Desgloses convenio / protocolo bajo cada KPI
-    const habConv = _citData.filter(c=>(c.tipo_acuerdo||'convenio')==='convenio').reduce((s,c)=>s+(c.poblacion||0),0);
-    const habProt = _citData.filter(c=>(c.tipo_acuerdo||'convenio')==='protocolo').reduce((s,c)=>s+(c.poblacion||0),0);
-    const breakdown = (conv, prot) =>
-      `<span class="pill conv">Convenio ${fmtNum(conv)}</span><span class="pill prot">Protocolo ${fmtNum(prot)}</span>`;
-    document.getElementById('sk-cit-bd').innerHTML   = breakdown(ds.cit_convenio||0, ds.cit_protocolo||0);
-    document.getElementById('sk-sedes-bd').innerHTML = breakdown(ds.sedes_convenio||0, ds.sedes_protocolo||0);
-    document.getElementById('sk-mun-bd').innerHTML   = breakdown(ds.municipios_convenio||0, ds.municipios_protocolo||0);
-    document.getElementById('sk-hab-bd').innerHTML   = breakdown(habConv, habProt);
+    updateStatsSummary(_citData);
 
     if (!_citData.length) {
       document.getElementById('stats-tbody').innerHTML =
@@ -1536,17 +1976,33 @@ async function loadCITs() {
       return;
     }
 
-    renderRankings();
     applyStatsFilters();
   } catch(e) {
     document.getElementById('stats-tbody').innerHTML =
-      `<tr><td colspan="4"><div class="alert alert-error" style="margin:1rem;">Error: ${e.message}</div></td></tr>`;
+      '<tr><td colspan="6"><div class="alert alert-error" style="margin:1rem;">No se pudieron cargar las estadísticas.</div></td></tr>';
   }
 }
 
-function renderRankings() {
+function updateStatsSummary(data) {
+  const convenio = data.filter(c => (c.tipo_acuerdo || 'convenio') === 'convenio');
+  const protocolo = data.filter(c => (c.tipo_acuerdo || 'convenio') === 'protocolo');
+  const sum = (items, field) => items.reduce((total, item) => total + (Number(item[field]) || 0), 0);
+  const breakdown = (conv, prot) =>
+    `<span class="pill conv">Convenio ${fmtNum(conv)}</span><span class="pill prot">Protocolo ${fmtNum(prot)}</span>`;
+
+  document.getElementById('sk-cit').textContent = fmtNum(data.length);
+  document.getElementById('sk-sedes').textContent = fmtNum(sum(data, 'sedes'));
+  document.getElementById('sk-mun').textContent = fmtNum(sum(data, 'municipios'));
+  document.getElementById('sk-hab').textContent = fmtNum(sum(data, 'poblacion'));
+  document.getElementById('sk-cit-bd').innerHTML = breakdown(convenio.length, protocolo.length);
+  document.getElementById('sk-sedes-bd').innerHTML = breakdown(sum(convenio, 'sedes'), sum(protocolo, 'sedes'));
+  document.getElementById('sk-mun-bd').innerHTML = breakdown(sum(convenio, 'municipios'), sum(protocolo, 'municipios'));
+  document.getElementById('sk-hab-bd').innerHTML = breakdown(sum(convenio, 'poblacion'), sum(protocolo, 'poblacion'));
+}
+
+function renderRankings(source = _citData) {
   function buildRanking(containerId, field, formatter) {
-    const top = [..._citData]
+    const top = [...source]
       .filter(c => c[field] > 0)
       .sort((a,b) => b[field] - a[field])
       .slice(0, 5);
@@ -1555,7 +2011,7 @@ function renderRankings() {
     document.getElementById(containerId).innerHTML = top.map((c, i) => `
       <div class="ranking-row">
         <span class="ranking-pos">${i+1}</span>
-        <span class="ranking-name" title="${formatCitName(c.nombre)}">${formatCitName(c.nombre)}</span>
+        <span class="ranking-name" title="${escapeAttr(formatCitName(c.nombre))}">${escapeHtml(formatCitName(c.nombre))}</span>
         <div class="ranking-bar-wrap">
           <div class="ranking-bar-fill" style="width:${Math.round(c[field]/maxVal*100)}%"></div>
         </div>
@@ -1595,10 +2051,10 @@ function applyStatsFilters() {
   });
 
   const tipoFilter = (document.getElementById('stats-tipo')?.value || '').toLowerCase();
-  let data = _citData.filter(c =>
-    (!search || c.nombre.toLowerCase().includes(search)) &&
-    (!tipoFilter || (c.tipo_acuerdo || 'convenio') === tipoFilter)
-  );
+  const typeData = _citData.filter(c => !tipoFilter || (c.tipo_acuerdo || 'convenio') === tipoFilter);
+  updateStatsSummary(typeData);
+  renderRankings(typeData);
+  let data = typeData.filter(c => !search || c.nombre.toLowerCase().includes(search));
 
   data = data.sort((a, b) => {
     const av = a[_statsSort] ?? '';
@@ -1623,22 +2079,22 @@ function applyStatsFilters() {
         const sinArea = cit.municipios === 0;
         const sinHab  = !cit.poblacion || cit.poblacion === 0;
         const fecha   = cit.fecha_carga ? cit.fecha_carga.split(' ')[0] : '';
-        const titleAttr = fecha ? ` title="Actualizado: ${fecha}"` : '';
+        const titleAttr = fecha ? ` title="Actualizado: ${escapeAttr(fecha)}"` : '';
         const pctMun  = Math.round((cit.municipios||0)/maxMun*100);
         const pctHab  = sinHab ? 0 : Math.round(cit.poblacion/maxHab*100);
         const tipoAcu = (cit.tipo_acuerdo || 'convenio').toLowerCase();
         const tipoLabel = tipoAcu === 'protocolo' ? 'Protocolo' : 'Convenio';
         const tipoCls = tipoAcu === 'protocolo' ? 'prot' : 'conv';
-        return `<tr>
+        return `<tr data-cit-map-id="${Number(cit.id)}" tabindex="0" aria-label="Ver ${escapeAttr(formatCitName(cit.nombre))} en el mapa">
           <td>
-            <div class="stats-cit-name"${titleAttr}>${formatCitName(cit.nombre)}</div>
+            <div class="stats-cit-name"${titleAttr}>${escapeHtml(formatCitName(cit.nombre))}</div>
           </td>
           <td><span class="tipo-badge ${tipoCls}" style="margin-left:0;">${tipoLabel}</span></td>
-          <td class="num">${cit.sedes}</td>
+          <td class="num">${Number(cit.sedes) || 0}</td>
           <td class="num">
             ${sinArea
               ? '<span class="stats-badge">Sin area</span>'
-              : `<div class="stats-bar-cell"><div class="stats-mini-bar"><div class="stats-mini-bar-fill" style="width:${pctMun}%"></div></div><span>${cit.municipios}</span></div>`}
+              : `<div class="stats-bar-cell"><div class="stats-mini-bar"><div class="stats-mini-bar-fill" style="width:${pctMun}%"></div></div><span>${Number(cit.municipios) || 0}</span></div>`}
           </td>
           <td class="num">
             ${sinArea || sinHab
@@ -1646,7 +2102,7 @@ function applyStatsFilters() {
               : `<div class="stats-bar-cell"><div class="stats-mini-bar"><div class="stats-mini-bar-fill" style="width:${pctHab}%"></div></div><span>${fmtNum(cit.poblacion)}</span></div>`}
           </td>
           <td style="text-align:right;padding-right:1rem;">
-            <button class="stats-action-link" onclick="viewCITOnMap('${cit.nombre.replace(/'/g,"\\'")}')">
+            <button class="stats-action-link" data-cit-map-id="${Number(cit.id)}">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
               Ver en mapa
             </button>
@@ -1673,15 +2129,15 @@ function renderPagination(total) {
       if (i === 3 || i === totalPages - 2) pages += `<span style="padding:0 .2rem;color:var(--gray400);">…</span>`;
       continue;
     }
-    pages += `<button class="pg-btn${i === _statsPage ? ' active' : ''}" onclick="goStatsPage(${i})">${i}</button>`;
+    pages += `<button class="pg-btn${i === _statsPage ? ' active' : ''}" data-stats-page="${i}">${i}</button>`;
   }
 
   pg.innerHTML = `<div class="pagination">
     <span class="pagination-info">Mostrando ${start}–${end} de ${total} centros</span>
     <div class="pagination-controls">
-      <button class="pg-btn" onclick="goStatsPage(${_statsPage - 1})" ${_statsPage === 1 ? 'disabled' : ''}>&#8592;</button>
+      <button class="pg-btn" data-stats-page="${_statsPage - 1}" ${_statsPage === 1 ? 'disabled' : ''}>&#8592;</button>
       ${pages}
-      <button class="pg-btn" onclick="goStatsPage(${_statsPage + 1})" ${_statsPage === totalPages ? 'disabled' : ''}>&#8594;</button>
+      <button class="pg-btn" data-stats-page="${_statsPage + 1}" ${_statsPage === totalPages ? 'disabled' : ''}>&#8594;</button>
     </div>
   </div>`;
 }
@@ -1697,9 +2153,63 @@ function goStatsPage(page) {
 function viewCITOnMap(citName) {
   const sel = document.getElementById('map-cit-filter');
   const iframe = document.getElementById('map-iframe');
+  const typeSel = document.getElementById('map-type-filter');
   if (sel) sel.value = citName;
+  if (typeSel) typeSel.value = '';
   if (iframe) iframe.src = `/map?cit=${encodeURIComponent(citName)}`;
   setPage('home');
+  openCITDrawer(citName);
+}
+
+function viewCITOnMapById(citId) {
+  const cit = _citData.find(item => Number(item.id) === Number(citId));
+  if (cit) viewCITOnMap(cit.nombre);
+}
+
+async function openCITDrawer(citName) {
+  if (!_citData.length) {
+    try {
+      const response = await fetch('/api/cits');
+      const payload = await response.json();
+      _citData = payload.cits || [];
+    } catch (_) { return; }
+  }
+
+  const cit = _citData.find(item => item.nombre === citName);
+  if (!cit) return;
+  const tipo = (cit.tipo_acuerdo || 'convenio').toLowerCase();
+  const tipoLabel = tipo === 'protocolo' ? 'Protocolo' : 'Convenio';
+  const drawer = document.getElementById('cit-drawer');
+  document.getElementById('cit-drawer-content').innerHTML = `
+    <span class="drawer-kicker">Centro seleccionado</span>
+    <h3 class="drawer-title">${escapeHtml(formatCitName(cit.nombre))}</h3>
+    <span class="tipo-badge ${tipo === 'protocolo' ? 'prot' : 'conv'} drawer-badge">${tipoLabel}</span>
+    <div class="drawer-metrics">
+      <div class="drawer-metric"><strong>${fmtNum(cit.sedes || 0)}</strong><span>Sedes y antenas</span></div>
+      <div class="drawer-metric"><strong>${fmtNum(cit.municipios || 0)}</strong><span>Municipios</span></div>
+      <div class="drawer-metric"><strong>${fmtNum(cit.poblacion || 0)}</strong><span>Habitantes</span></div>
+      <div class="drawer-metric"><strong>${cit.municipios ? 'Activa' : 'Pendiente'}</strong><span>Cobertura</span></div>
+    </div>
+    <p class="drawer-note">El mapa está centrado en este CIT. Activa o desactiva sedes, áreas y municipios desde el control de capas.</p>
+    <button class="btn btn-primary drawer-stats-btn" data-open-cit-stats="${Number(cit.id)}">Ver en estadísticas</button>`;
+  drawer.classList.add('open');
+  drawer.setAttribute('aria-hidden', 'false');
+}
+
+function closeCITDrawer() {
+  const drawer = document.getElementById('cit-drawer');
+  drawer.classList.remove('open');
+  drawer.setAttribute('aria-hidden', 'true');
+}
+
+function openCITStats(citId) {
+  const cit = _citData.find(item => Number(item.id) === Number(citId));
+  if (!cit) return;
+  setPage('stats');
+  document.getElementById('stats-search').value = formatCitName(cit.nombre).replace(/^CIT\s+/i, '');
+  document.getElementById('stats-tipo').value = '';
+  _statsPage = 1;
+  applyStatsFilters();
 }
 
 // ── Directorio ─────────────────────────────────────────────────────────────────
@@ -1717,16 +2227,32 @@ async function loadDir() {
   try {
     const r = await fetch('/api/directorio');
     const d = await r.json();
+    if (d.public === false) {
+      _dirData = [];
+      document.getElementById('dir-count').textContent = 'Directorio no publicado';
+      document.getElementById('dir-content').innerHTML =
+        '<div class="empty-state" style="padding-top:2.5rem;"><p>El directorio público está desactivado hasta completar su revisión de privacidad.</p></div>';
+      return;
+    }
     _dirData = d.entradas || [];
 
     const territorios = [...new Set(_dirData.map(e => e.territorio).filter(Boolean))].sort((a,b) => a.localeCompare(b,'es'));
     const sel = document.getElementById('dir-territorio');
-    sel.innerHTML = '<option value="">Todos los territorios</option>' +
-      territorios.map(t => `<option value="${t}">${t}</option>`).join('');
+    sel.replaceChildren();
+    const all = document.createElement('option');
+    all.value = '';
+    all.textContent = 'Todos los territorios';
+    sel.appendChild(all);
+    territorios.forEach(territorio => {
+      const option = document.createElement('option');
+      option.value = territorio;
+      option.textContent = territorio;
+      sel.appendChild(option);
+    });
 
     renderDir();
   } catch(e) {
-    document.getElementById('dir-content').innerHTML = '<div class="alert alert-error">Error: ' + e.message + '</div>';
+    document.getElementById('dir-content').innerHTML = alertHtml('No se pudo cargar el directorio.', 'error');
   }
 }
 
@@ -1779,8 +2305,8 @@ function renderDirCards(data, autoExpand) {
     const open = autoExpand || numGroups === 1;
     return `
       <div class="dir-territory">
-        <div class="dir-territory-header ${open ? 'open' : ''}" onclick="toggleTerritory('${uid}')">
-          <span class="ter-name">${ter}</span>
+        <div class="dir-territory-header ${open ? 'open' : ''}" data-territory-id="${uid}">
+          <span class="ter-name">${escapeHtml(ter)}</span>
           <span class="ter-meta">${entries.length} centro${entries.length !== 1 ? 's' : ''}</span>
           ${_chevronSvg}
         </div>
@@ -1810,12 +2336,12 @@ function renderDirList(data) {
     const t0 = telefonos[0]|| '';
     const nTotal = personas.length;
     const extra = nTotal > 1 ? `<span class="dl-extra-badge">+${nTotal - 1}</span>` : '';
-    return `<tr>
-      <td><div class="dl-cit">${nanClean(e.nombre_cit) ? formatCitName(e.nombre_cit) : '—'}</div></td>
-      <td><div class="dl-ter">${nanClean(e.territorio)||'—'}</div></td>
-      <td><div class="dl-contact">${p0 || '<span style="color:var(--gray400);font-weight:400;font-size:.78rem;">Sin contacto</span>'}${extra}</div></td>
-      <td class="dl-email">${c0 ? `<a href="mailto:${c0}">${c0}</a>` : '<span style="color:var(--gray400)">—</span>'}</td>
-      <td class="dl-phone">${t0 ? `<a href="tel:${t0}" style="color:inherit;text-decoration:none;">${t0}</a>` : '<span style="color:var(--gray400)">—</span>'}</td>
+    return `<tr data-cit-map-name="${escapeAttr(e.nombre_cit || '')}" tabindex="0">
+      <td><div class="dl-cit">${nanClean(e.nombre_cit) ? escapeHtml(formatCitName(e.nombre_cit)) : '—'}</div></td>
+      <td><div class="dl-ter">${nanClean(e.territorio) ? escapeHtml(e.territorio) : '—'}</div></td>
+      <td><div class="dl-contact">${p0 ? escapeHtml(p0) : '<span style="color:var(--gray400);font-weight:400;font-size:.78rem;">Sin contacto</span>'}${extra}</div></td>
+      <td class="dl-email">${c0 ? emailLink(c0) : '<span style="color:var(--gray400)">—</span>'}</td>
+      <td class="dl-phone">${t0 ? phoneLink(t0, 'dir-phone') : '<span style="color:var(--gray400)">—</span>'}</td>
       <td class="dl-num-contacts">${nTotal > 0 ? nTotal : '<span style="color:var(--gray400)">—</span>'}</td>
     </tr>`;
   }).join('');
@@ -1850,11 +2376,11 @@ function renderDirCard(e) {
     const tel = telefonos[i]|| '';
     const hasContact = cor || tel;
     return `<div class="dir-person">
-      ${p ? `<div class="dir-person-name">${p}</div>` : ''}
+      ${p ? `<div class="dir-person-name">${escapeHtml(p)}</div>` : ''}
       ${hasContact ? `<div class="dir-person-contact">
-        ${cor ? `<a href="mailto:${cor}">${cor}</a>` : ''}
+        ${cor ? emailLink(cor) : ''}
         ${cor && tel ? '<span class="dir-sep">·</span>' : ''}
-        ${tel ? `<a href="tel:${tel}" class="dir-phone">${tel}</a>` : ''}
+        ${tel ? phoneLink(tel, 'dir-phone') : ''}
       </div>` : ''}
     </div>`;
   }
@@ -1864,15 +2390,16 @@ function renderDirCard(e) {
   const extras    = personas.slice(1).map((_, i) => personHtml(i + 1)).join('');
   const nExtra    = personas.length - 1;
   const expandBtn = extras ? `
-    <button class="dir-expand-btn" onclick="toggleDirExtra('${uid}', this, ${nExtra})"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>${nExtra} contacto${nExtra > 1 ? 's' : ''} adicional${nExtra > 1 ? 'es' : ''}</button>
+    <button class="dir-expand-btn" data-dir-extra-id="${uid}" data-dir-extra-count="${nExtra}"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>${nExtra} contacto${nExtra > 1 ? 's' : ''} adicional${nExtra > 1 ? 'es' : ''}</button>
     <div class="dir-extra" id="${uid}">${extras}</div>` : '';
 
   return `
     <div class="dir-card">
-      <div class="dir-card-header"><div class="dir-cit-name">${nanClean(e.nombre_cit) ? formatCitName(e.nombre_cit) : '—'}</div></div>
+      <div class="dir-card-header"><div class="dir-cit-name">${nanClean(e.nombre_cit) ? escapeHtml(formatCitName(e.nombre_cit)) : '—'}</div></div>
       <div class="dir-card-body">
-        ${direccion ? `<div class="dir-address">${direccion}</div>` : ''}
+        ${direccion ? `<div class="dir-address">${escapeHtml(direccion)}</div>` : ''}
         ${first}${expandBtn}
+        ${nanClean(e.nombre_cit) ? `<div class="dir-card-actions"><button class="dir-map-btn" data-cit-map-name="${escapeAttr(e.nombre_cit)}">Ver en el mapa →</button></div>` : ''}
       </div>
     </div>`;
 }
@@ -1888,7 +2415,36 @@ function toggleDirExtra(uid, btn, n) {
 }
 
 // ── Admin auth ─────────────────────────────────────────────────────────────────
-function renderAdmin() {
+async function refreshAdminSession() {
+  try {
+    const response = await fetch('/api/admin/session', { credentials: 'same-origin', cache: 'no-store' });
+    if (!response.ok) throw new Error('not authenticated');
+    const data = await response.json();
+    _adminAuth = data.authenticated === true;
+    _csrfToken = data.csrf_token || '';
+  } catch (_) {
+    _adminAuth = false;
+    _csrfToken = '';
+  } finally {
+    _adminSessionChecked = true;
+  }
+}
+
+async function adminFetch(url, options={}) {
+  const headers = new Headers(options.headers || {});
+  if ((options.method || 'GET').toUpperCase() !== 'GET') headers.set('X-CSRF-Token', _csrfToken);
+  const response = await fetch(url, { ...options, headers, credentials: 'same-origin', cache: 'no-store' });
+  if (response.status === 401 || response.status === 403) {
+    _adminAuth = false;
+    _csrfToken = '';
+    _adminSessionChecked = true;
+    await renderAdmin();
+  }
+  return response;
+}
+
+async function renderAdmin() {
+  if (!_adminSessionChecked) await refreshAdminSession();
   document.getElementById('admin-login').style.display  = _adminAuth ? 'none' : 'block';
   document.getElementById('admin-panel').style.display = _adminAuth ? 'block' : 'none';
   if (_adminAuth) loadAdminCITs();
@@ -1901,49 +2457,78 @@ async function doLogin() {
     const r = await fetch('/api/admin/login', {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
+      credentials: 'same-origin',
+      cache: 'no-store',
       body: JSON.stringify({code})
     });
+    const data = await r.json().catch(() => ({}));
     if (r.ok) {
       _adminAuth = true;
+      _adminSessionChecked = true;
+      _csrfToken = data.csrf_token || '';
       document.getElementById('login-code').value = '';
+      msg.textContent = '';
       renderAdmin();
     } else {
-      msg.innerHTML = alertHtml('Código incorrecto. Inténtalo de nuevo.', 'error');
+      msg.innerHTML = alertHtml(data.detail || 'Credenciales no válidas.', 'error');
     }
   } catch(e) {
     msg.innerHTML = alertHtml('Error de conexión.', 'error');
   }
 }
 
-function doLogout() {
+async function doLogout() {
+  try {
+    await adminFetch('/api/admin/logout', { method: 'POST' });
+  } catch (_) { /* La sesión local se cierra incluso si falla la red. */ }
   _adminAuth = false;
+  _adminSessionChecked = true;
+  _csrfToken = '';
   renderAdmin();
 }
 
 // ── Admin – CIT list ───────────────────────────────────────────────────────────
 async function loadAdminCITs() {
   try {
-    const r = await fetch('/api/admin/cits');
+    const r = await adminFetch('/api/admin/cits');
+    if (!r.ok) return;
     const d = await r.json();
     const sel = document.getElementById('del-cit-sel');
-    sel.innerHTML = '<option value="">-- Selecciona un CIT --</option>' +
-      (d.nombres || []).map(n => `<option value="${n}">${formatCitName(n)}</option>`).join('');
+    sel.replaceChildren();
+    const first = document.createElement('option');
+    first.value = '';
+    first.textContent = '-- Selecciona un CIT --';
+    sel.appendChild(first);
+    (d.nombres || []).forEach(name => {
+      const option = document.createElement('option');
+      option.value = name;
+      option.textContent = formatCitName(name);
+      sel.appendChild(option);
+    });
   } catch(e) {}
 }
 
-function downloadCITExcel() {
+async function downloadCITExcel() {
   const sel = document.getElementById('del-cit-sel');
   const nombre = sel.value;
   const msg = document.getElementById('del-msg');
   if (!nombre) { msg.innerHTML = alertHtml('Selecciona un CIT primero.', 'error'); return; }
   msg.innerHTML = '';
-  const url = `/api/admin/download-cit/${encodeURIComponent(nombre)}`;
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = '';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
+  try {
+    const response = await adminFetch(`/api/admin/download-cit/${encodeURIComponent(nombre)}`);
+    if (!response.ok) throw new Error('No se pudo descargar el Excel.');
+    const blob = await response.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = objectUrl;
+    a.download = `CIT_${nombre.replace(/[^A-Za-z0-9_-]+/g, '_')}.xlsx`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(objectUrl);
+  } catch (error) {
+    msg.innerHTML = alertHtml(error.message, 'error');
+  }
 }
 
 async function deleteCIT() {
@@ -1954,9 +2539,10 @@ async function deleteCIT() {
   const msg = document.getElementById('del-msg');
   try {
     showSpinner('Eliminando...');
-    const r = await fetch(`/api/admin/cit/${encodeURIComponent(nombre)}`, { method: 'DELETE' });
+    const r = await adminFetch(`/api/admin/cit/${encodeURIComponent(nombre)}`, { method: 'DELETE' });
     const d = await r.json();
     hideSpinner();
+    if (!r.ok) throw new Error(d.detail || 'No se pudo eliminar el CIT.');
     msg.innerHTML = alertHtml(`"${nombre}" eliminado correctamente.`, 'success');
     loadAdminCITs();
     // Refrescar mapa y stats
@@ -1971,9 +2557,14 @@ async function deleteCIT() {
 
 // ── Admin – CIT upload ─────────────────────────────────────────────────────────
 function onCitFile(input) {
-  _citFile = input.files[0];
+  const selected = input.files[0];
+  _citFile = validUpload(selected) ? selected : null;
   document.getElementById('cit-fname').textContent = _citFile ? _citFile.name : '';
   document.getElementById('cit-upload-btn').disabled = !_citFile;
+  if (selected && !_citFile) {
+    document.getElementById('cit-msg').innerHTML = alertHtml('Selecciona un .xlsx válido de hasta 8 MB.', 'error');
+    input.value = '';
+  }
 }
 
 document.getElementById('cit-filtrar').addEventListener('change', function() {
@@ -2001,7 +2592,7 @@ async function uploadCIT() {
   msg.innerHTML = '';
 
   try {
-    const r = await fetch('/api/admin/upload-cit', { method: 'POST', body: fd });
+    const r = await adminFetch('/api/admin/upload-cit', { method: 'POST', body: fd });
     const ct = r.headers.get('content-type') || '';
     const raw = await r.text();
     let d = {};
@@ -2048,9 +2639,14 @@ async function uploadCIT() {
 
 // ── Admin – Directorio upload ──────────────────────────────────────────────────
 function onDirFile(input) {
-  _dirFile = input.files[0];
+  const selected = input.files[0];
+  _dirFile = validUpload(selected) ? selected : null;
   document.getElementById('dir-fname').textContent = _dirFile ? _dirFile.name : '';
   document.getElementById('dir-upload-btn').disabled = !_dirFile;
+  if (selected && !_dirFile) {
+    document.getElementById('dir-up-msg').innerHTML = alertHtml('Selecciona un .xlsx válido de hasta 8 MB.', 'error');
+    input.value = '';
+  }
 }
 
 async function uploadDir() {
@@ -2065,7 +2661,7 @@ async function uploadDir() {
   msg.innerHTML = '';
 
   try {
-    const r = await fetch('/api/admin/upload-directorio', { method: 'POST', body: fd });
+    const r = await adminFetch('/api/admin/upload-directorio', { method: 'POST', body: fd });
     const d = await r.json();
     hideSpinner();
 
@@ -2105,18 +2701,114 @@ async function loadCITNames() {
 
 function applyMapFilter() {
   const sel = document.getElementById('map-cit-filter');
+  const typeSel = document.getElementById('map-type-filter');
   const iframe = document.getElementById('map-iframe');
   if (!sel || !iframe) return;
   const cit = sel.value;
-  iframe.src = cit ? `/map?cit=${encodeURIComponent(cit)}` : '/map';
+  const tipo = typeSel?.value || '';
+  const params = new URLSearchParams();
+  if (cit) params.set('cit', cit);
+  if (tipo) params.set('tipo', tipo);
+  iframe.src = params.size ? `/map?${params.toString()}` : '/map';
+  if (cit) openCITDrawer(cit); else closeCITDrawer();
 }
 
 function resetMapFilter() {
   const sel = document.getElementById('map-cit-filter');
+  const typeSel = document.getElementById('map-type-filter');
   const iframe = document.getElementById('map-iframe');
   if (sel) sel.value = '';
+  if (typeSel) typeSel.value = '';
   if (iframe) iframe.src = '/map';
+  closeCITDrawer();
 }
+
+// ── Event binding (sin manejadores JavaScript inline) ─────────────────────────
+document.addEventListener('click', event => {
+  const pageButton = event.target.closest('[data-page]');
+  if (pageButton) { setPage(pageButton.dataset.page); return; }
+
+  const sortHeader = event.target.closest('[data-sort-column]');
+  if (sortHeader) { sortStats(sortHeader.dataset.sortColumn); return; }
+
+  const dirView = event.target.closest('[data-dir-view]');
+  if (dirView) { setDirView(dirView.dataset.dirView); return; }
+
+  const citMap = event.target.closest('[data-cit-map-id]');
+  if (citMap) { viewCITOnMapById(Number(citMap.dataset.citMapId)); return; }
+
+  const citMapButton = event.target.closest('button[data-cit-map-name]');
+  if (citMapButton && citMapButton.dataset.citMapName) { viewCITOnMap(citMapButton.dataset.citMapName); return; }
+
+  const citMapRow = event.target.closest('tr[data-cit-map-name]');
+  if (citMapRow && !event.target.closest('a, button, input, select') && citMapRow.dataset.citMapName) {
+    viewCITOnMap(citMapRow.dataset.citMapName);
+    return;
+  }
+
+  const citStats = event.target.closest('[data-open-cit-stats]');
+  if (citStats) { openCITStats(Number(citStats.dataset.openCitStats)); return; }
+
+  const statsPage = event.target.closest('[data-stats-page]');
+  if (statsPage && !statsPage.disabled) { goStatsPage(Number(statsPage.dataset.statsPage)); return; }
+
+  const territory = event.target.closest('[data-territory-id]');
+  if (territory) { toggleTerritory(territory.dataset.territoryId); return; }
+
+  const extra = event.target.closest('[data-dir-extra-id]');
+  if (extra) {
+    toggleDirExtra(extra.dataset.dirExtraId, extra, Number(extra.dataset.dirExtraCount));
+    return;
+  }
+
+  const citDrop = event.target.closest('#cit-drop');
+  if (citDrop && event.target.id !== 'cit-file') {
+    document.getElementById('cit-file').click();
+    return;
+  }
+  const dirDrop = event.target.closest('#dir-drop');
+  if (dirDrop && event.target.id !== 'dir-file') {
+    document.getElementById('dir-file').click();
+  }
+});
+
+document.getElementById('map-apply-filter').addEventListener('click', applyMapFilter);
+document.getElementById('map-reset-filter').addEventListener('click', resetMapFilter);
+document.getElementById('drawer-close').addEventListener('click', closeCITDrawer);
+document.getElementById('map-cit-filter').addEventListener('change', applyMapFilter);
+document.getElementById('map-type-filter').addEventListener('change', applyMapFilter);
+document.getElementById('stats-search').addEventListener('input', () => { _statsPage = 1; applyStatsFilters(); });
+document.getElementById('stats-tipo').addEventListener('change', () => { _statsPage = 1; applyStatsFilters(); });
+document.getElementById('stats-sort').addEventListener('change', applyStatsFilters);
+document.getElementById('dir-search').addEventListener('input', renderDir);
+document.getElementById('dir-territorio').addEventListener('change', renderDir);
+document.getElementById('dir-contacto').addEventListener('change', renderDir);
+document.getElementById('login-code').addEventListener('keydown', event => {
+  if (event.key === 'Enter') doLogin();
+});
+document.getElementById('login-submit').addEventListener('click', doLogin);
+document.getElementById('logout-submit').addEventListener('click', doLogout);
+document.getElementById('cit-file').addEventListener('change', event => onCitFile(event.currentTarget));
+document.getElementById('dir-file').addEventListener('change', event => onDirFile(event.currentTarget));
+document.getElementById('cit-upload-btn').addEventListener('click', uploadCIT);
+document.getElementById('dir-upload-btn').addEventListener('click', uploadDir);
+document.getElementById('download-cit').addEventListener('click', downloadCITExcel);
+document.getElementById('delete-cit').addEventListener('click', deleteCIT);
+
+document.addEventListener('keydown', event => {
+  const row = event.target.closest('[data-cit-map-id], [data-cit-map-name]');
+  if (row && !event.target.closest('button, a, input, select') && (event.key === 'Enter' || event.key === ' ')) {
+    event.preventDefault();
+    if (row.dataset.citMapId) viewCITOnMapById(Number(row.dataset.citMapId));
+    else if (row.dataset.citMapName) viewCITOnMap(row.dataset.citMapName);
+    return;
+  }
+  const brand = event.target.closest('.brand[data-page]');
+  if (brand && (event.key === 'Enter' || event.key === ' ')) {
+    event.preventDefault();
+    setPage('home');
+  }
+});
 
 // ── Boot ───────────────────────────────────────────────────────────────────────
 loadStats();
@@ -2128,6 +2820,12 @@ loadCITNames();
 <!-- Footer -->
 <footer style="background:var(--navy);color:rgba(255,255,255,.55);text-align:center;padding:.9rem 2rem;font-size:.78rem;margin-top:3rem;">
   &copy; 2026 Oficina Técnica NODO CIT MITECO-CIUDEN. Todos los derechos reservados.
+  <span aria-hidden="true"> · </span>
+  <a href="{{LEGAL_NOTICE_URL}}" rel="noopener noreferrer" style="color:inherit;">Aviso legal</a>
+  <span aria-hidden="true"> · </span>
+  <a href="{{PRIVACY_POLICY_URL}}" rel="noopener noreferrer" style="color:inherit;">Privacidad</a>
+  <span aria-hidden="true"> · </span>
+  <a href="{{COOKIE_POLICY_URL}}" rel="noopener noreferrer" style="color:inherit;">Cookies</a>
 </footer>
 
 </body>

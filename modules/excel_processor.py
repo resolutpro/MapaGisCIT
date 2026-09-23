@@ -1,6 +1,9 @@
 import pandas as pd
-import streamlit as st
+import logging
 from typing import Dict, List, Optional
+
+
+LOGGER = logging.getLogger("cit_mapper.excel")
 
 class ExcelProcessor:
     """
@@ -24,7 +27,7 @@ class ExcelProcessor:
         Procesa un archivo Excel y extrae la información necesaria
         
         Args:
-            uploaded_file: Archivo subido por Streamlit
+            uploaded_file: Flujo binario validado con atributo ``name``
             
         Returns:
             Dict con datos procesados o None si hay error
@@ -40,9 +43,7 @@ class ExcelProcessor:
             column_map = self._identify_columns(df.columns.tolist())
             
             if not self._validate_required_columns(column_map):
-                st.error("El archivo no contiene las columnas requeridas.")
-                st.warning(f"Columnas encontradas en el Excel: **{', '.join(df.columns.tolist())}**")
-                st.info("Se necesita al menos una columna de municipios. Nombres aceptados: municipio, municipios, nombre, localidad, ciudad, pueblo, denominacion, entidad, mun")
+                LOGGER.warning("El Excel no contiene una columna reconocida de municipios")
                 return None
             
             # Extraer nombre del CIT del archivo (prioritario)
@@ -60,8 +61,8 @@ class ExcelProcessor:
                 'municipios': municipios_info
             }
             
-        except Exception as e:
-            st.error(f"❌ Error leyendo archivo Excel: {str(e)}")
+        except Exception:
+            LOGGER.exception("No se pudo procesar el Excel validado")
             return None
     
     def _identify_columns(self, columns: List[str]) -> Dict[str, Optional[str]]:
