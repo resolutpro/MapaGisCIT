@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>CIT Mapper · Funciones de la aplicación</title>
+  <style>
+    @page { size: A4; margin: 0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fff; color: #1f3048; font-family: Arial, Helvetica, sans-serif; }
+    .sheet { width: 210mm; min-height: 297mm; padding: 23mm 21mm 20mm; }
+    .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #3478a5; }
+    h1 { margin: 9px 0 7px; font-size: 29px; letter-spacing: -.9px; color: #112b48; }
+    .subtitle { margin: 0 0 24px; color: #516478; font-size: 12px; line-height: 1.5; }
+    .rule { height: 3px; width: 52px; background: #238cba; margin-bottom: 23px; }
+    .section { display: flex; gap: 15px; margin: 0 0 20px; break-inside: avoid; }
+    .number { flex: 0 0 29px; width: 29px; height: 29px; border-radius: 7px; background: #e8f3f9; color: #126588; font-size: 12px; font-weight: 700; text-align: center; line-height: 29px; }
+    h2 { margin: 1px 0 5px; font-size: 15px; color: #143653; }
+    p { margin: 0; font-size: 11.2px; line-height: 1.56; }
+    .note { margin-top: 17px; border-left: 3px solid #238cba; background: #f3f8fb; padding: 11px 14px; font-size: 10.7px; line-height: 1.5; }
+    .footer { margin-top: 25px; padding-top: 10px; border-top: 1px solid #dbe5ec; color: #768595; font-size: 9px; }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <div class="eyebrow">Red CIT · Resumen funcional</div>
+    <h1>CIT Mapper</h1>
+    <p class="subtitle">Aplicación para consultar la cobertura territorial de los Centros de Innovación Territorial (CIT) y gestionar sus datos.</p>
+    <div class="rule"></div>
+
+    <section class="section">
+      <div class="number">01</div>
+      <div>
+        <h2>Mapa interactivo</h2>
+        <p>Muestra los CIT, sus sedes y antenas, los municipios y las áreas de influencia. Permite explorar los elementos del mapa, activar o desactivar capas y filtrar por centro o por tipo de acuerdo (convenio o protocolo). Al seleccionar un CIT se muestra su ficha.</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="number">02</div>
+      <div>
+        <h2>Indicadores y estadísticas</h2>
+        <p>Resume el número de centros, sedes, municipios cubiertos y habitantes. La sección de estadísticas permite comparar centros mediante rankings y una tabla con búsqueda, filtros y ordenación.</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="number">03</div>
+      <div>
+        <h2>Directorio</h2>
+        <p>Consulta los centros y sus datos de contacto disponibles por territorio. Incluye búsqueda, filtros y vistas en tarjetas o lista. La información visible depende de los datos publicados.</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="number">04</div>
+      <div>
+        <h2>Administración de datos</h2>
+        <p>Con acceso de administración se pueden subir archivos Excel de municipios y sedes, elegir el tipo de acuerdo y aplicar un filtro de distancia a las sedes (30 km por defecto). La aplicación geocodifica los municipios y actualiza el mapa. También permite reemplazar el directorio de contactos, descargar los datos de un CIT en Excel y eliminar un CIT.</p>
+      </div>
+    </section>
+
+    <div class="note"><strong>Importante:</strong> el Excel descargado desde administración se reconstruye a partir de los datos guardados; no es necesariamente una copia idéntica del archivo original subido. El radio de 30 km es configurable durante la carga.</div>
+    <div class="footer">CIT Mapper · Descripción breve de funciones</div>
+  </main>
+</body>
+</html>

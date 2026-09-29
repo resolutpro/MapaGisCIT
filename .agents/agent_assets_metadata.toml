@@ -6,9 +6,25 @@ id = "FUbd_vuu2F4ODqEuy8gz5"
 uri = "file://CIT_Mapper_Guia_de_uso.docx"
 type = "word_document"
 title = "CIT Mapper — Guía de uso"
+logical_id = "0dae600e-e77f-4e2c-afc9-d96fd1814260"
 
 [[outputs]]
 id = "X3S7KBarPoJNO2dKicXSU"
 uri = "file://README.md"
 type = "text"
 title = "README — CIT Mapper"
+logical_id = "99f9bf08-755f-4f6d-a8f4-912869e25971"
+
+[[outputs]]
+id = "XmdW9mu7mIp4rt06I6Ge6"
+uri = "file://docs/funciones-cit-mapper.pdf"
+type = "pdf"
+title = "Funciones de CIT Mapper"
+description = "Resumen de una página en PDF sobre mapa, estadísticas, directorio y administración."
+logical_id = "766d91ca-e6d9-40b0-b911-a0dc12319ca7"
+content_hash = "sha256:0c45ab247c03b7ae8b77f69d714418302cc1fd117ef40b88cec9069bd94c4faa"
+size = 32583
+mtime_ms = 1790682885677
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:d3f63be4-c89d-467e-ac7c-d64c08e22649/766d91ca-e6d9-40b0-b911-a0dc12319ca7/e42b42f4-4421-4828-98b7-3f3267fee75b"
+storage_version_token = "1790682902816288"
+content_type = "application/pdf"
